@@ -97,6 +97,9 @@ tap_text Sound
 see 'text="Tone"' "the sound settings open"
 screen | grep -oE 'text="(Sound delay|Version)[^"]+"' || true
 shot settings
+# It is at the end of the settings, below the edge of a small screen.
+adb shell input swipe $(((l + r) / 2)) $((t + (b - t) * 3 / 4)) $(((l + r) / 2)) $((t - 100)) 300
+sleep 1
 tap_text "Licences and source code"
 see 'text="[^"]*GNU General Public License' "the licences can be read"
 tap_text Close
