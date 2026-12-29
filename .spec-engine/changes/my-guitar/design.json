@@ -1,0 +1,240 @@
+{
+  "modules": [
+    {
+      "name": "strings",
+      "paths": [
+        "app/src/main/cpp/strings",
+        "tests/native/strings",
+        "app/src/main/java/com/myguitar/strings"
+      ],
+      "mayImport": []
+    },
+    {
+      "name": "fretboard",
+      "paths": [
+        "app/src/main/java/com/myguitar/fretboard",
+        "app/src/test/java/com/myguitar/fretboard"
+      ],
+      "mayImport": [
+        "chords"
+      ]
+    },
+    {
+      "name": "chords",
+      "paths": [
+        "app/src/main/java/com/myguitar/chords",
+        "app/src/test/java/com/myguitar/chords"
+      ],
+      "mayImport": []
+    },
+    {
+      "name": "effects",
+      "paths": [
+        "app/src/main/cpp/effects",
+        "tests/native/effects",
+        "app/src/main/java/com/myguitar/effects",
+        "app/src/test/java/com/myguitar/effects"
+      ],
+      "mayImport": []
+    },
+    {
+      "name": "audio output",
+      "paths": [
+        "app/src/main/cpp/output",
+        "app/src/main/cpp/CMakeLists.txt",
+        "tests/native/output",
+        "tests/native/CMakeLists.txt",
+        "tests/native/run.sh",
+        "app/src/main/java/com/myguitar/output",
+        "app/src/test/java/com/myguitar/output"
+      ],
+      "mayImport": [
+        "strings",
+        "effects",
+        "chords"
+      ]
+    },
+    {
+      "name": "app",
+      "paths": [
+        "app/src/main/java/com/myguitar/app",
+        "app/src/test/java/com/myguitar/app",
+        "app/src/main/res",
+        "app/src/main/AndroidManifest.xml",
+        "app/src/main/assets/help",
+        "app/src/main/assets/licences.txt"
+      ],
+      "mayImport": [
+        "fretboard",
+        "chords",
+        "strings",
+        "effects",
+        "audio output"
+      ]
+    },
+    {
+      "name": "install and update",
+      "paths": [
+        ".github",
+        "scripts",
+        "docs",
+        "gradle",
+        "tests/phone",
+        "third_party",
+        "build.gradle.kts",
+        "settings.gradle.kts",
+        "gradle.properties",
+        "app/build.gradle.kts",
+        "README.md",
+        "LICENSE",
+        ".gitignore",
+        "app/src/main/assets/plugins",
+        "app/src/main/jniLibs"
+      ],
+      "mayImport": []
+    },
+    {
+      "name": "sounds",
+      "paths": [
+        "app/src/main/java/com/myguitar/sounds",
+        "app/src/test/java/com/myguitar/sounds",
+        "app/src/main/assets/sounds"
+      ],
+      "mayImport": [
+        "app",
+        "effects",
+        "audio output",
+        "strings"
+      ]
+    },
+    {
+      "name": "add a plugin",
+      "paths": [
+        "app/src/main/java/com/myguitar/files",
+        "app/src/test/java/com/myguitar/files"
+      ],
+      "mayImport": [
+        "app",
+        "effects",
+        "audio output"
+      ]
+    },
+    {
+      "name": "tunings",
+      "paths": [
+        "app/src/main/java/com/myguitar/tunings",
+        "app/src/test/java/com/myguitar/tunings"
+      ],
+      "mayImport": [
+        "app",
+        "fretboard",
+        "chords"
+      ]
+    },
+    {
+      "name": "recording",
+      "paths": [
+        "app/src/main/java/com/myguitar/recording",
+        "app/src/test/java/com/myguitar/recording",
+        "app/src/main/cpp/recording",
+        "tests/native/recording"
+      ],
+      "mayImport": [
+        "app",
+        "audio output",
+        "strings",
+        "sounds"
+      ]
+    },
+    {
+      "name": "practice tools",
+      "paths": [
+        "app/src/main/java/com/myguitar/practice",
+        "app/src/test/java/com/myguitar/practice",
+        "app/src/main/cpp/practice",
+        "tests/native/practice"
+      ],
+      "mayImport": [
+        "app",
+        "audio output"
+      ]
+    },
+    {
+      "name": "midi",
+      "paths": [
+        "app/src/main/java/com/myguitar/midi",
+        "app/src/test/java/com/myguitar/midi"
+      ],
+      "mayImport": [
+        "app",
+        "audio output",
+        "fretboard",
+        "sounds"
+      ]
+    },
+    {
+      "name": "companion",
+      "paths": [
+        "app/src/main/java/com/myguitar/companion",
+        "app/src/test/java/com/myguitar/companion",
+        "app/src/main/assets/exercises"
+      ],
+      "mayImport": [
+        "app",
+        "fretboard",
+        "chords",
+        "recording",
+        "practice tools",
+        "audio output"
+      ]
+    }
+  ],
+  "uses": {
+    "table": [],
+    "tool": [
+      "lilv",
+      "sfizz",
+      "GxPlugins.lv2",
+      "mda-lv2",
+      "neural-amp-modeler-lv2",
+      "zconvo.lv2",
+      "signalsmith-stretch"
+    ],
+    "package": [
+      "androidx.compose*",
+      "androidx.core:core-ktx",
+      "androidx.activity:activity-compose",
+      "androidx.lifecycle:lifecycle-runtime-ktx",
+      "com.google.oboe:oboe",
+      "org.jetbrains.kotlinx:kotlinx-serialization-json",
+      "junit:junit"
+    ],
+    "key": [
+      "SIGNING_KEY*"
+    ],
+    "format": [
+      "settings",
+      "sound",
+      "chord",
+      "recording",
+      "performance",
+      "exercise",
+      "parts",
+      "WAV",
+      "M4A",
+      "MIDI",
+      "NAM",
+      "AIDA-X"
+    ]
+  },
+  "storedData": [
+    "app/src/main/java/com/myguitar/app/store",
+    "app/src/main/java/com/myguitar/sounds/store",
+    "app/src/main/java/com/myguitar/files/store",
+    "app/src/main/java/com/myguitar/recording/store"
+  ],
+  "generated": [
+    "app/src/main/jniLibs",
+    "app/src/main/assets/plugins"
+  ]
+}

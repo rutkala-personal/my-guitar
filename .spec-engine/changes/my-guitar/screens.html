@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>my-guitar: the design</title>
+<meta name="claude:search" content="The draft design of my-guitar, a guitar app for Android: every screen as a picture, with its empty, waiting and broken states, and the main technical choices in plain words.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Roboto:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191413);--ink:light-dark(#201816,#f3ece8);--soft:light-dark(#5e504b,#bfb0a8);--line:light-dark(#ddd3ce,#43352f);--acc:light-dark(#0b6b75,#6fd3dd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+main,header>div{max-width:1120px;margin:auto;padding:0 20px}
+header{background:#3a2519;color:#fbf3ee;padding:36px 0 30px}header p{color:#e9d8cd}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 12px}h2{font-size:27px;line-height:1.15;margin:48px 0 10px}h3{font-size:20px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}ul{margin:0;padding-left:22px}li{margin:6px 0;max-width:66ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}
+figure{margin:0 0 40px}figcaption{margin-top:12px}.small{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 28px}
+.scroll{overflow-x:auto}.scroll>.ph{min-width:500px}
+a{color:var(--acc)}footer{border-top:1px solid var(--line);margin:20px 0 40px;padding-top:16px;color:var(--soft);font-size:15px}
+/* the phone: every length is in dp of a 900 x 405 screen */
+.ph{container-type:inline-size;aspect-ratio:900/405;border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.ph.up{aspect-ratio:600/960;max-width:420px}
+.s{--u:calc(100cqw/900);position:absolute;inset:0;font-family:Roboto,sans-serif;line-height:1.25;background:#14110f;color:#ece0d6;--sf:#241c18;--on:#6a4520;--ont:#ffe3c4;--pr:#f2b36b;--mu:#b9a99d;--ln:#4a3a31;--er:#5c1f1a}
+.up .s{--u:calc(100cqw/600)}
+.s.lt{background:#fff8f3;color:#231a14;--sf:#f6e7db;--on:#ffdcbd;--ont:#2d1600;--pr:#87501a;--mu:#6b5a4e;--ln:#d8c2b2}
+.s div{position:absolute}.s .f{position:static;display:flex;align-items:center}
+</style></head><body>
+<header><div><h1>my-guitar: the design</h1>
+<p>A draft for your approval. Every screen is here, with what it shows when it is empty, waiting or broken. The pictures show the layout and the look I propose; small things can still move when they are built.</p></div></header>
+<main>
+<div class="two"><section><h2>The idea</h2><ul>
+<li>The neck stays the whole app. Everything else is one panel that slides over the right half.</li>
+<li>The left half stays playable while the panel is open, so you hear each change with your own notes.</li>
+<li>Two things are always one tap away: the sound and the record button.</li></ul></section>
+<section><h2>What a yes means</h2><ul>
+<li>I write the list of work from this, and it gets its own yes.</li>
+<li>Nothing is built, paid or published by it.</li>
+<li>Still open: whether Electric sounds good, and when the app goes to Google Play. The design works either way.</li></ul></section></div>
+<h2>Screens</h2><div id="big"></div><div class="small" id="sm"></div>
+<h2>When something is empty, waiting or broken</h2><div class="small" id="st"></div>
+<h2>How it is built, in short</h2>
+<ul>
+<li><b>Real plugins for every effect:</b> overdrive and amps from Guitarix, delay and reverb from MDA, one plugin for amp models (it reads both kinds, NAM and AIDA-X) and one for recorded cabinets. All are free and fit the GPL 3.</li>
+<li><b>The string can be exchanged</b> without touching the rest: today's formula, or recordings played by a sampler plugin. Your answer after playing decides.</li>
+<li><b>Everything stays on the phone.</b> The app has no access to the internet at all.</li>
+<li><b>It costs nothing.</b> No part has a price, and building stays free on GitHub.</li></ul>
+<h2>Weak points</h2>
+<ul>
+<li>Four things need a short trial on your phone before their issues are fixed: how muting feels, how you choose another bass note, how much power amp models need, and whether seven samplers run at once.</li>
+<li>For Acoustic no free recording with a proven licence was found. Until then today's string gets a body from a recorded wooden box, and that recording must still be found too.</li>
+<li>The panel covers the high frets while it is open.</li>
+<li>Playing with a screen reader is possible in this design, but slow. Nobody who needs it has tried it.</li></ul>
+<footer>The full text: <a href="https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/01_SRS.md">the approved specification</a>. The technical design is in the pull request of the design step. 29 December 2026.</footer>
+</main>
+<script>{
+const u=n=>`calc(${n}*var(--u))`;
+const B=(x,y,w,h,c='',s='',r=8,e='')=>`<div style="left:${u(x)};top:${u(y)};width:${u(w)};height:${u(h)};border-radius:${u(r)};${c?`background:${c};`:''}${e}">${s}</div>`;
+const T=(x,y,s,z=15,c='inherit',w=0,e='')=>`<div style="left:${u(x)};top:${u(y)};font-size:${u(z)};color:${c};${w?`width:${u(w)};`:'white-space:nowrap;'}${e}">${s}</div>`;
+const btn=(x,y,w,s,on=0,h=40,z=14)=>B(x,y,w,h,on?'var(--on)':'transparent',`<span class="f" style="height:100%;justify-content:center;font-size:${u(z)};font-weight:500;color:${on?'var(--ont)':'inherit'}">${s}</span>`,20,on?'':'border:1px solid var(--ln);');
+const wood='#3a2519';
+const neck=(o={})=>{const {x=56,y=56,w=836,h=294,fr=7,names=1,zero=1,hi=[],first=1,n0=76}=o;const fw=(w-n0)/fr;let s=B(x,y,w,h,wood,'',0)+B(x,y,n0,h,'#4a3426','',0)+(names?B(x,y+h*4/6,w,h/3,'#5a3b22','',0):'');
+for(let i=0;i<=fr;i++)s+=B(x+n0+i*fw-(i?1:3),y,i?2:6,h,'#b9b2a8','',0);
+for(let i=0;i<fr;i++){const f=first+i;if([3,5,7,9,15,17,19,21].includes(f))s+=B(x+n0+(i+.5)*fw-7,y+h/2-7,14,14,'#e8dcc866','',7);if(f==12)s+=B(x+n0+(i+.5)*fw-7,y+h/3-7,14,14,'#e8dcc866','',7)+B(x+n0+(i+.5)*fw-7,y+h*2/3-7,14,14,'#e8dcc866','',7);s+=T(x+n0+(i+1)*fw-20,y+h-16,f,11,'#c9b7ab')}
+for(let i=0;i<6;i++)s+=B(x,y+h*(i+.5)/6-1,w,1.4+i*.35,'#e3d6be','',0);
+if(names&&first==1){const K=[['Am','A♯5','B°','C','C♯5','Dm','D♯5','Em'],['Em','F','F♯5','G','G♯5','Am','A♯5','B°']];K.forEach((k,j)=>k.slice(0,fr+1).forEach((c,i)=>{const cx=i?x+n0+(i-.5)*fw:x+n0/2;s+=B(cx-20,y+h*(j+4.5)/6-11,40,22,'#2a1a12',`<span class="f" style="height:100%;justify-content:center;color:#ece0d6;font-size:${u(14)};opacity:${c.includes('5')?.5:1}">${c}</span>`,5)}))}
+for(const [st,f,c='#f2b36bcc',l='']of hi){const cx=f?x+n0+(f-first+.5)*fw:x+n0/2;s+=B(cx-17,y+h*(st+.5)/6-17,34,34,c,`<span class="f" style="height:100%;justify-content:center;font-size:${u(14)};font-weight:500;color:#2a1800">${l}</span>`,17)}
+return s};
+const top=(snd='Crunch',rec=0)=>['m','maj','7','m7','maj7','dim','m7♭5','sus4','5'].map((c,i)=>B(56+i*61,6,57,44,'#6a4520',`<span class="f" style="height:100%;justify-content:center;font-size:${u(14)};color:#ffe3c4">${c}</span>`)).join('')+btn(612,6,150,snd+' ▾',0,44)+B(770,4,48,48,rec?'#b3261e':'transparent',`<span class="f" style="height:100%;justify-content:center;font-size:${u(rec?12:22)};color:${rec?'#fff':'#ff8a80'}">${rec?'0:42':'●'}</span>`,24,'border:1px solid var(--ln);')+btn(828,6,60,'☰',0,44,20);
+const mini=(p=0)=>{let s=B(56,358,600,40,wood,'',8);for(let i=1;i<23;i++)s+=B(56+i*26,358,1,40,'#6b5548','',0);return s+B(56+p*26,358,208,40,'transparent','',8,'border:2px solid var(--pr);')+btn(668,358,104,'A minor')+btn(780,358,108,'♩ 90')};
+const play=(o={})=>top(o.snd,o.rec)+neck(o)+mini();
+const G=['Sounds','Effects','Chords','Neck','Tuning','Playing','Record','More'];
+const panel=(g,body,ti='')=>B(388,0,512,405,'var(--bgp,#1b1512)','',0,'box-shadow:0 0 24px #0009;')+B(388,0,96,405,'var(--sf)','',0)+G.map((n,i)=>B(392,10+i*49,88,40,i==g?'var(--on)':'transparent',`<span class="f" style="height:100%;justify-content:center;font-size:${u(13)};color:${i==g?'var(--ont)':'var(--mu)'}">${n}</span>`,20)).join('')+T(500,14,ti?'‹ '+ti:G[g],20)+T(864,10,'✕',20,'var(--mu)')+body;
+const X=500,W=384;
+const row=(y,a,c='',on=0,h=44)=>B(X,y,W,h,on?'var(--on)':'var(--sf)',`<span class="f" style="height:100%;padding:0 ${u(14)};justify-content:space-between;font-size:${u(15)};color:${on?'var(--ont)':'inherit'}"><span>${a}</span><span style="color:${on?'var(--ont)':'var(--mu)'};font-size:${u(13)}">${c}</span></span>`,10);
+const sl=(x,y,w,n,val,v)=>T(x,y,n,14)+T(x+w-70,y,val,14,'var(--mu)',70,'text-align:right;')+B(x,y+30,w,4,'var(--ln)','',2)+B(x,y+30,w*v,4,'var(--pr)','',2)+B(x+w*v-10,y+22,20,20,'var(--pr)','',10);
+const sw=(y,n,on)=>T(X,y+6,n,15)+B(X+W-48,y,48,28,on?'var(--pr)':'var(--ln)','',14)+B(X+W-(on?24:44),y+4,20,20,on?'#2a1800':'#cbb9ab','',10);
+const note=(y,s)=>T(X,y,s,13,'var(--mu)',W);
+const scr=(s,c='')=>`<div class="ph"><div class="s ${c}">${s}</div></div>`;
+const bg=play();
+const fx=(sel)=>['Overdrive|GxSD1','Amp|GxPlexi','Cabinet|GxUltraCab','Delay|MDA','Reverb|MDA'].map((p,i)=>{const [a,b]=p.split('|');return B(X+i*78,48,72,66,i==sel?'var(--on)':'var(--sf)',`<span class="f" style="height:100%;flex-direction:column;justify-content:center;font-size:${u(13)};color:${i==sel?'var(--ont)':'inherit'}">${a}<span style="font-size:${u(10.5)};opacity:.75">${b}</span></span>`,10)+(i<4?T(X+i*78+72,72,'›',11,'var(--mu)'):'')}).join('');
+const big=[
+['Playing','Always there: nine chord buttons for the left hand, the name of the sound, the record button and the menu. Below: the small neck, the key and the metronome. A tap on either end of the small neck moves by one fret.',play({hi:[[2,5],[5,3]],rec:1})],
+['Sounds','One tap changes the sound, also while you play. A star puts it first. Two sounds follow Metallica and Eric Johnson; the small text says so.',bg+panel(0,btn(716,8,136,'Save as new',1,36)+row(50,'★ Crunch','classic rock',1)+row(98,'★ My sound 1','yours')+row(146,'Clean','bright, no amp drive')+row(194,'Metal rhythm','modelled on Metallica')+row(242,'Singing lead','modelled on Eric Johnson')+row(290,'Acoustic','wood, a little room')+row(338,'Jazz','dark and round'))],
+['Effects','The way of the sound from left to right. Tap a part to set, exchange or switch it off. Start value brings back what the part came with.',bg+panel(1,fx(1)+T(X,130,'Amp: GxPlexi',16)+btn(700,120,96,'Exchange',0,36)+btn(804,120,80,'Off',0,36)+sl(X,172,180,'Volume','5.0',.5)+sl(704,172,180,'Tone','6.2',.62)+sl(X,240,180,'Master','4.0',.4)+btn(704,250,84,'More',0,36)+btn(796,250,88,'Start value',0,36,13)+B(X,308,W,1,'var(--ln)','',0)+T(X,322,'Loudness of this sound',14)+sl(X,344,W,'','0 dB',.5))]];
+const sm=[
+['Chords','Which strings play chords, the key, and which nine buttons stand on top.',bg+panel(2,T(X,50,'Strings that play chords',14)+btn(X,72,70,'None',0,36)+btn(576,72,56,'2',1,36)+btn(638,72,56,'3',0,36)+T(X,120,'Key',14)+btn(X,142,84,'A ▾',1,36)+btn(592,142,150,'Minor ▾',1,36)+note(186,'Major, minor, harmonic minor and the modes')+T(X,214,'Buttons, tap one to exchange it',14)+['m','maj','7','m7','maj7','dim','m7♭5','sus4','5'].map((c,i)=>btn(X+(i%5)*77,238+(i>4)*44,71,c,1,38)).join('')+btn(808,282,76,'Own +',0,38)+sw(336,'Chord names on the neck',1))],
+['Neck','How the neck looks and which hand you use.',bg+panel(3,sl(X,52,W,'Visible frets','7',.44)+sw(114,'Left-handed',0)+T(X,162,'Show on the neck',14)+btn(X,186,110,'Nothing',1,36)+btn(618,186,110,'Notes',0,36)+btn(736,186,148,'Notes of the key',0,36)+sw(246,'Short vibration on a stroke',0)+note(292,'From 12 visible frets on, the app says when frets get narrower than a finger.')+btn(X,344,170,'Back to the start',0,38))],
+['Tuning','The open strings. Notes and chords on the neck follow.',bg+panel(4,row(50,'Standard','E A D G B E',1,40)+row(94,'Drop D','D A D G B E',0,40)+row(138,'DADGAD','D A D G A D',0,40)+row(182,'Half a step down','E♭ A♭ D♭ G♭ B♭ E♭',0,40)+row(226,'Own tuning','set each string',0,40)+sl(X,288,W,'Whole guitar higher or lower','0',.5)+note(346,'More: open D, open G, open E'))],
+['Playing','How strongly your movements work. Set by ear while you play on the left half.',bg+panel(5,sl(X,50,W,'Vibrato','middle',.5)+sl(X,108,W,'Bend','middle',.5)+sl(X,166,W,'Pull for loudness','middle',.5)+sw(232,'Play along with other apps',0)+note(268,'Off: music from other apps stops when you play.')+T(X,306,'Delay of the sound: 14 ms. No gaps.',14)+btn(X,344,170,'Back to the start',0,38))],
+['Recordings','Keep turns the last two minutes into a recording.',bg+panel(6,btn(X,46,240,'Keep the last two minutes',1,40)+row(96,'▶  Riff in A minor','today, 0:42',1)+btn(X,146,60,'Cut',0,36)+btn(566,146,122,'Other sound',0,36)+btn(694,146,76,'Share',0,36)+btn(776,146,108,'Delete',0,36)+row(196,'▶  Slow idea','yesterday, 1:15')+row(244,'▶  Tuesday evening','22 Dec, 2:00')+note(300,'Share sends the sound as a file, or what you played as MIDI.'))],
+['Practice','The metronome and a sound file of yours. The metronome button under the neck opens it.',bg+panel(7,sl(X,50,200,'Tempo','90',.25)+btn(716,54,74,'Tap',0,40)+btn(798,54,86,'Start',1,40)+T(X,112,'Beats',14)+['2','3','4','6'].map((c,i)=>btn(X+60+i*54,102,48,c,c=='4',36)).join('')+sw(152,'Click in recordings',0)+B(X,194,W,1,'var(--ln)','',0)+row(208,'▶  backing-track.mp3','change')+sl(X,264,W,'Speed, same pitch','80 percent',.43)+T(X,326,'Loop',14)+B(X+50,330,W-50,14,'var(--sf)','',7)+B(X+120,330,110,14,'var(--pr)','',7)+note(356,'From 0:40 to 1:05'),'Practice')],
+['Files','Your own amp models and cabinets. Exchange in Effects opens it too.',bg+panel(7,btn(756,8,96,'Add',1,36)+row(52,'Bright combo','amp model, 280 KB')+row(100,'Heavy stack','amp model, 1.2 MB')+row(148,'4x12 loudspeaker','cabinet, 96 KB')+note(206,'You find free models on tone3000.com. Check there what their licence allows. The app does not go online itself.')+note(270,'A new plugin comes with an update of the app.'),'Files')],
+['More','Everything you need rarely.',bg+panel(7,[['Practice','metronome, play along'],['Exercises','scales, chord changes, licks'],['Files','your amp models and cabinets'],['MIDI devices','none connected'],['Help','every way to play, with pictures'],['About','version, address, licences'],['All settings back to the start','can be undone']].map((r,i)=>row(44+i*44,r[0],r[1],0,41)).join('')+note(358,'my-guitar collects nothing and has no access to the internet.'))],
+['An exercise','The next notes light up. Follow me waits until you play the right one. The neck moves along.',B(56,6,250,44,'var(--sf)',`<span class="f" style="height:100%;padding:0 ${u(14)};font-size:${u(15)}">A minor scale, one octave</span>`,10)+btn(316,6,60,'❚❚',1,44)+btn(384,6,120,'Follow me',1,44)+btn(512,6,90,'Loop',0,44)+T(622,20,'80 beats a minute',14)+btn(828,6,60,'✕',0,44)+neck({names:0,hi:[[5,5,'#f2b36b','1'],[5,7,'#f2b36b99','2'],[4,3,'#f2b36b77','3'],[4,5,'#f2b36b55','4']]})+mini()],
+['MIDI devices','Each string goes out on its own channel, so bends stay right.',bg+panel(7,row(56,'Computer by cable','connected',1)+sw(164,'Send what I play',1)+sw(204,'Foot switch changes the sound',0)+note(250,'Bluetooth devices: Android asks for a permission first.')+btn(X,290,190,'Find Bluetooth device',0,40),'MIDI devices')],
+['The first start','The neck at once. The three hints go away by playing and come back from Help.',play({snd:'Clean'})+B(330,122,226,40,'#f2b36b',`<span class="f" style="height:100%;justify-content:center;font-size:${u(15)};color:#2a1800">Touch a fret: it plays</span>`,20)+B(142,176,260,40,'#f2b36b',`<span class="f" style="height:100%;justify-content:center;font-size:${u(15)};color:#2a1800">‹ Slide down here to strum</span>`,20)+B(120,64,300,40,'#f2b36b',`<span class="f" style="height:100%;justify-content:center;font-size:${u(15)};color:#2a1800">Hold one of these to change the chord</span>`,20)],
+['Light phones','Panels follow the light or dark setting of the phone. The neck keeps its wood.',`<div style="inset:0;--bgp:#fff8f3">${top('Clean').replace(/#ff8a80/g,'#b3261e')+neck()+mini()+panel(0,btn(716,8,136,'Save as new',1,36)+row(50,'★ Crunch','classic rock',1)+row(98,'Clean','bright, no amp drive')+row(146,'Metal rhythm','modelled on Metallica')+row(194,'Singing lead','modelled on Eric Johnson'))}</div>`,'lt']];
+const msg=(y,a,b,c)=>B(X,y,W,b.length>75?116:98,'var(--sf)','',12)+T(X+16,y+12,a,16)+T(X+16,y+36,b,13,'var(--mu)',W-32)+(c?btn(X+16,y+(b.length>75?74:56),190,c,1,34,13):'');
+const bar=(s,c='#5c1f1a')=>B(56,56,836,38,c,`<span class="f" style="height:100%;padding:0 ${u(14)};justify-content:space-between;font-size:${u(14)};color:#fff"><span>${s}</span><span>✕</span></span>`,0);
+const st=[
+['No recordings yet','An empty list says how to fill it.',bg+panel(6,btn(X,46,240,'Keep the last two minutes',1,40)+msg(110,'No recordings yet','Tap ● above the neck, or keep what you just played.',''))],
+['The sound is loading','The neck is there at once. After two seconds this line shows.',play({snd:'Crunch'})+bar('The sound of the strings is loading, a few seconds more.','#4a3426')],
+['A part is missing','Named, and it plays on without it.',play({})+bar('The amp GxPlexi could not start. You hear the guitar without it.')],
+['A part needs too much power','Switched off by itself, the rest goes on.',play({})+bar('The amp model "Heavy stack" is too much for this phone and is off now.')],
+['A file is refused','With the reason, and nothing has changed.',bg+panel(7,msg(52,'This file was not added','"song.wav" is 3 minutes long. A cabinet recording is shorter than 2 seconds.','Choose another file')+row(172,'Bright combo','amp model, 280 KB'),'Files')],
+['The phone is full','What was recorded is kept.',play({})+bar('Recording stopped: the phone is full. The first 4:12 are kept.')],
+['Bluetooth headphones','Once for each pair.',play({})+bar('Bluetooth makes the sound late. A cable or the speaker is better for playing.','#4a3426')],
+['After a crash','At the next start, in plain words.',play({})+bar('The app stopped last time. The amp model "Heavy stack" is off now. Share a report?')]];
+const fig=([a,p,s,c])=>`<figure><div class="scroll">${scr(s,c)}</div><figcaption><h3>${a}</h3><p>${p}</p></figcaption></figure>`;
+big.map(fig);
+document.getElementById('big').innerHTML=big.map(fig).join('');document.getElementById('sm').innerHTML=sm.map(fig).join('')+`<figure><div class="ph up"><div class="s">${B(0,0,600,960,'#14110f','',0)+['m','maj','7','m7','maj7','dim','m7♭5','sus4','5'].map((c,i)=>btn(16+(i%5)*76,16+(i>4)*52,70,c,1,46)).join('')+btn(404,16,180,'Crunch ▾',0,46)+btn(404,68,86,'●',0,46,20)+btn(498,68,86,'☰',0,46,20)+neck({x:16,y:132,w:568,h:360,fr:5,n0:70})+B(16,506,568,44,wood,'',8)+B(16,506,140,44,'transparent','',8,'border:2px solid var(--pr);')+B(0,566,600,394,'#1b1512','',0)+T(20,584,'Sounds',20)+['★ Crunch|classic rock','★ My sound 1|yours','Clean|bright, no amp drive','Metal rhythm|modelled on Metallica','Singing lead|modelled on Eric Johnson','Jazz|dark and round'].map((r,i)=>{const[a,c]=r.split('|');return B(20,622+i*54,560,48,i?'var(--sf)':'var(--on)',`<span class="f" style="height:100%;padding:0 ${u(16)};justify-content:space-between;font-size:${u(16)}"><span>${a}</span><span style="color:var(--mu)">${c}</span></span>`,10)}).join('')}</div></div><figcaption><h3>Tablet held upright</h3><p>Android no longer lets an app force tablets to turn. There the panel sits below the neck. On phones it stays horizontal, as you decided.</p></figcaption></figure>`;
+document.getElementById('st').innerHTML=st.map(fig).join('');
+}</script></body></html>
