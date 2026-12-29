@@ -5,7 +5,7 @@
 How it was checked:
 * A script opens every page and looks for the exact words. It runs on GitHub whenever this file changes (`quotes.yml`). Its last report, `quotes-report.txt`, names each quote whose page it could not read; those were read through a page reader only.
 * A second Claude, which did not write this file, tried to disprove every line. Nothing was invented. 13 lines were dropped as empty or outdated, 6 quotes were corrected, 17 lines got another topic and about 30 new ones were added.
-* Links to developer.android.com carry `hl=en`: without it the site answers in changing languages, and the same quote is found once and missed the next time.
+* Links to developer.android.com and source.android.com carry `hl=en`: without it the sites answer in changing languages, and the same quote is found once and missed the next time.
 * R-139 to R-150 were added after the list for musical instruments was accepted: practice for MIDI, and elements the first research did not cover. No second Claude has read them.
 * Searched for mistakes with MIDI: two web searches, the MIDI pages of Android, midi.org and the Android MIDI group. Not opened: the full MPE specification and the Bluetooth MIDI specification.
 
@@ -98,7 +98,7 @@ How to read some lines:
 - R-65 | audio output | standard | "A media or game app that uses audio focus shouldn't play audio after it loses focus." | https://developer.android.com/media/optimize/audio-focus?hl=en | 2026-12-29
 - R-66 | audio output | standard | "indicates a continuous output latency of 45 ms or less." | https://developer.android.com/ndk/guides/audio/audio-latency?hl=en | 2026-12-29
 - R-67 | audio output | standard | "Mode 1 for adults: 80 dB for 40 hours per week." | https://who.int/publications/i/item/9789241515276 | 2026-12-29
-- R-68 | audio output | standard | "the audio framework analyzes and computes CSD" | https://source.android.com/docs/core/audio/sound-dose | 2026-12-29
+- R-68 | audio output | standard | "the audio framework analyzes and computes CSD" | https://source.android.com/docs/core/audio/sound-dose?hl=en | 2026-12-29
 - R-69 | audio output | standard | "All apps running on Android 17 that have these background audio interactions must have a visible activity" | https://developer.android.com/about/versions/17/changes/bg-audio?hl=en | 2026-12-29
 - R-145 | audio output | standard | "avoid communicating important information using only sound." | https://developer.apple.com/design/human-interface-guidelines/playing-audio.md | 2026-12-29
 - R-146 | audio output | standard | "When the app plays audio in the background, app must create a notification styled with MediaStyle." | https://developer.android.com/docs/quality-guidelines/core-app-quality?hl=en | 2026-12-29
