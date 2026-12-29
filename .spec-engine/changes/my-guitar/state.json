@@ -33,6 +33,13 @@
         "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#controls-missing-on-the-screens",
         "date": "2026-12-29"
       }
+    },
+    "backlog": {
+      "seal": "9ca7b39a9d63ddea872f6efb343fdfca301d8025f5d03454230172ff9d515de8",
+      "report": {
+        "link": "https://claude.ai/artifact/BtMfshLFUs7SwQiBnASALc",
+        "date": "2026-12-29"
+      }
     }
   }
 }

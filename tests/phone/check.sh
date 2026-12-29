@@ -22,8 +22,8 @@ clear_way() {
   local now
   now=$(screen)
   if grep -q 'text="my-guitar isn' <<< "$now"; then fail "the app hangs"; fi
-  if grep -q "isn't responding\|isn&apos;t responding" <<< "$now"; then tap_text Wait; fi
-  if grep -q 'text="Got it"' <<< "$now"; then tap_text "Got it"; fi
+  if grep -q "isn't responding\|isn&apos;t responding" <<< "$now"; then tap_text Wait "$now"; fi
+  if grep -q 'text="Got it"' <<< "$now"; then tap_text "Got it" "$now"; fi
 }
 # grep -q stops reading early, which would fail the pipe: so no pipes into it.
 shows() { grep -qE "$1" <<< "$(screen)"; }
@@ -36,9 +36,9 @@ see() {
   fail "$2"
 }
 not_see() { if shows "$1"; then fail "$2"; else echo "ok: $2"; fi; }
-tap_text() {
+tap_text() { # the text, and the screen where it was already seen: a second look can miss a tip that still moves
   local b
-  b=$(screen | grep -E "text=\"$1\"" | grep -oE 'bounds="[^"]+"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ') || true
+  b=$(echo "${2:-$(screen)}" | grep -E "text=\"$1\"" | grep -oE 'bounds="[^"]+"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ') || true
   [ -n "$b" ] || fail "no button $1"
   # shellcheck disable=SC2086
   set -- $b
