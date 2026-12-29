@@ -2,7 +2,7 @@
 
 Radek decided on 29 Dec 2026 to build the first working version now. This text says what that version does. It is not approved, and the gates of the framework (research, questions, full specification, design, backlog) are not closed. The earlier 11 tickets, `sound-vst-plan.md` and the app-shell prototype are not in this repository; when they arrive, they are compared with this text.
 
-Decided by Radek: a native Android app, offline, free, no sign-in; effects only from VST or LV2 plugins; open source under the GPL. Everything marked **assumed** is a choice of the builder that he can change.
+Decided by Radek: a native Android app, offline, free, no sign-in; effects only from VST or LV2 plugins; open source under the GPL; you play the neck on the screen, not a connected guitar (29 Dec 2026). Everything marked **assumed** is a choice of the builder that he can change.
 
 ## What it does
 
@@ -34,9 +34,8 @@ Decided by Radek: a native Android app, offline, free, no sign-in; effects only 
 - "Acoustic" is a plain string without the body of an acoustic guitar.
 
 ## Open, for Radek
-1. What he plays: the neck on the screen, a real guitar plugged in, or both. This version is built for the first.
-2. Whether v1 is accepted, after he has played it on his phone.
-3. Where the app is offered: GitHub, F-Droid, Google Play.
+1. Whether v1 is accepted, after he has played it on his phone.
+2. Where the app is offered: GitHub, F-Droid, Google Play.
 
 ## Later, not started
 More plugins (GxSD1, GxPlexi, NAM, AIDA-X, reverb and delay) and adding one's own plugin, from the old README of 19 Dec 2026. Their order comes from the research and his answers.
