@@ -22,14 +22,14 @@ class FretboardTest {
         assertEquals(Spot(5, 0), board.spotAt(5f, 5f))
         assertEquals(Spot(0, 0), board.spotAt(5f, 599f))
         assertEquals(Spot(5, 1), board.spotAt(board.openWidth + 1, 5f))
-        assertEquals(Spot(5, 7), board.spotAt(board.strumStart - 1, 5f))
-        assertEquals(Spot(0, null), board.spotAt(999f, 700f))
+        assertEquals(Spot(5, 7), board.spotAt(board.width - 1, 5f))
+        assertEquals(Spot(0, 7), board.spotAt(1200f, 700f))
     }
 
     @Test
     fun lastPositionEndsAtFret22AndFretZeroStays() {
         val high = board.copy(position = Guitar.LAST_POSITION)
-        assertEquals(Spot(5, 22), high.spotAt(high.strumStart - 1, 5f))
+        assertEquals(Spot(5, 22), high.spotAt(high.width - 1, 5f))
         assertEquals(Spot(5, 0), high.spotAt(5f, 5f))
         assertNull(high.fretX(15))
     }
@@ -51,15 +51,15 @@ class FretboardTest {
         hands.down(1, Spot(1, 2))
         hands.down(2, Spot(2, 2))
         played.clear()
-        hands.down(3, Spot(0, null))
-        hands.move(3, Spot(5, null)) // so fast that four strings were skipped
+        hands.down(3, Spot(0, 0))
+        hands.move(3, Spot(5, 0)) // so fast that four strings were skipped
         assertEquals(listOf(0 to 0, 1 to 2, 2 to 2, 3 to 0, 4 to 0, 5 to 0), played)
     }
 
     @Test
     fun upstrumRunsTheOtherWay() {
-        hands.down(3, Spot(5, null))
-        hands.move(3, Spot(3, null))
+        hands.down(3, Spot(5, 0))
+        hands.move(3, Spot(3, 0))
         assertEquals(listOf(5 to 0, 4 to 0, 3 to 0), played)
     }
 
@@ -83,9 +83,20 @@ class FretboardTest {
     }
 
     @Test
-    fun movingFromFretsToStrumAreaPlaysOnlyThatString() {
+    fun movingFromAFretToFretZeroPlaysOnlyThatString() {
         hands.down(1, Spot(5, 7))
-        hands.move(1, Spot(2, null))
+        hands.move(1, Spot(2, 0))
         assertEquals(listOf(5 to 7, 2 to 0), played)
+    }
+
+    @Test
+    fun touchingFretZeroPlaysTheHeldFret() {
+        hands.down(1, Spot(3, 4))
+        played.clear()
+        hands.down(2, Spot(3, 0))
+        hands.up(1)
+        hands.up(2)
+        hands.down(2, Spot(3, 0))
+        assertEquals(listOf(3 to 4, 3 to 0), played)
     }
 }

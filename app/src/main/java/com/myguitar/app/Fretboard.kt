@@ -19,18 +19,17 @@ object Guitar {
     val dots = setOf(3, 5, 7, 9, 12, 15, 17, 19, 21)
 }
 
-/** Where a finger is. [fret] is null in the strum area. */
-data class Spot(val string: Int, val fret: Int?)
+/** Where a finger is. */
+data class Spot(val string: Int, val fret: Int)
 
 /**
- * Left to right: fret 0 (always there), seven frets, the strum area.
+ * Left to right: fret 0 (always there), then seven frets.
  * The high E string is on top, as in tablature.
  * [position] is the number of frets hidden behind fret 0.
  */
 data class BoardLayout(val width: Float, val height: Float, val position: Int) {
     val openWidth = width * OPEN_PART
-    val strumStart = width * (1 - STRUM_PART)
-    val fretWidth = (strumStart - openWidth) / Guitar.VISIBLE_FRETS
+    val fretWidth = (width - openWidth) / Guitar.VISIBLE_FRETS
     val rowHeight = height / Guitar.STRINGS
 
     fun spotAt(x: Float, y: Float): Spot {
@@ -38,7 +37,6 @@ data class BoardLayout(val width: Float, val height: Float, val position: Int) {
         val string = Guitar.STRINGS - 1 - row
         return when {
             x < openWidth -> Spot(string, 0)
-            x >= strumStart -> Spot(string, null)
             else -> {
                 val column = ((x - openWidth) / fretWidth).toInt()
                     .coerceIn(0, Guitar.VISIBLE_FRETS - 1)
@@ -59,20 +57,20 @@ data class BoardLayout(val width: Float, val height: Float, val position: Int) {
 
     private companion object {
         const val OPEN_PART = 0.09f
-        const val STRUM_PART = 0.17f
     }
 }
 
 /**
  * Turns fingers into notes. Touching a fret plays it and holds it. Sliding
- * plays every fret or string the finger reaches. In the strum area each
- * crossed string sounds with the fret held on it, or open.
+ * plays every fret or string the finger reaches. Fret 0 is also where you
+ * strum: a string touched or crossed there sounds with the highest fret held
+ * on it, or open.
  */
 class Hands(private val pluck: (string: Int, fret: Int, velocity: Float) -> Unit) {
     private val fingers = mutableMapOf<Long, Spot>()
 
     fun heldFret(string: Int): Int =
-        fingers.values.filter { it.string == string }.maxOfOrNull { it.fret ?: 0 } ?: 0
+        fingers.values.filter { it.string == string }.maxOfOrNull { it.fret } ?: 0
 
     fun down(finger: Long, spot: Spot) {
         fingers[finger] = spot
@@ -83,7 +81,7 @@ class Hands(private val pluck: (string: Int, fret: Int, velocity: Float) -> Unit
         val before = fingers[finger] ?: return
         if (before == spot) return
         fingers[finger] = spot
-        val sameArea = (before.fret == null) == (spot.fret == null)
+        val sameArea = (before.fret == 0) == (spot.fret == 0)
         if (sameArea && before.string != spot.string) {
             // A fast finger skips strings between two touch events.
             val step = if (spot.string > before.string) 1 else -1
@@ -94,7 +92,7 @@ class Hands(private val pluck: (string: Int, fret: Int, velocity: Float) -> Unit
                 string += step
             }
         } else {
-            play(spot, if (spot.fret == null) STRUM else TAP)
+            play(spot, if (spot.fret == 0) STRUM else TAP)
         }
     }
 
@@ -105,7 +103,7 @@ class Hands(private val pluck: (string: Int, fret: Int, velocity: Float) -> Unit
     fun release() = fingers.clear()
 
     private fun play(spot: Spot, velocity: Float) =
-        pluck(spot.string, spot.fret ?: heldFret(spot.string), velocity)
+        pluck(spot.string, if (spot.fret == 0) heldFret(spot.string) else spot.fret, velocity)
 
     companion object {
         const val TAP = 0.2f

@@ -77,7 +77,6 @@ private val colours = darkColorScheme(
 )
 private val wood = Color(0xFF3A2519)
 private val nutWood = Color(0xFF4A3426)
-private val strumWood = Color(0xFF251A14)
 private val wire = Color(0xFFB9B2A8)
 private val dot = Color(0x66E8DCC8)
 private val stringColour = Color(0xFFE3D6BE)
@@ -178,7 +177,6 @@ private fun Fretboard(
 
     val measurer = rememberTextMeasurer()
     val label = TextStyle(color = wire, fontSize = 12.sp)
-    val strum = stringResource(R.string.strum)
     val description = stringResource(R.string.fretboard_description)
     Canvas(
         modifier
@@ -219,11 +217,6 @@ private fun Fretboard(
                 ),
             )
         }
-        val strumText = measurer.measure(strum, label)
-        drawText(
-            strumText,
-            topLeft = Offset(size.width - strumText.size.width - 4.dp.toPx(), size.height - strumText.size.height),
-        )
         for (string in 0 until Guitar.STRINGS) {
             drawString(board, string, ringing[string], now)
         }
@@ -233,11 +226,6 @@ private fun Fretboard(
 private fun DrawScope.drawNeck(board: BoardLayout) {
     drawRect(wood)
     drawRect(nutWood, size = Size(board.openWidth, size.height))
-    drawRect(
-        strumWood,
-        topLeft = Offset(board.strumStart, 0f),
-        size = Size(size.width - board.strumStart, size.height),
-    )
     for (i in 0..Guitar.VISIBLE_FRETS) {
         val x = board.openWidth + i * board.fretWidth
         val thick = if (i == 0) 6.dp else 2.dp

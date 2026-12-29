@@ -8,8 +8,7 @@
     <string name="master">Master</string>
     <string name="close">Zamknij</string>
     <string name="electric_only">Działają w trybie Elektryczna.</string>
-    <string name="strum">bicie</string>
-    <string name="fretboard_description">Gryf. Dotknij progu, żeby go zagrać. Trzymaj progi i przesuń palcem po prawej stronie, żeby uderzyć struny.</string>
+    <string name="fretboard_description">Gryf. Dotknij progu, żeby go zagrać. Trzymaj progi i przesuń palcem po progu 0, żeby uderzyć struny.</string>
     <string name="neck_description">Miejsce na gryfie</string>
     <string name="neck_position">Progi od %1$d do %2$d</string>
     <string name="starting">Uruchamiam dźwięk…</string>

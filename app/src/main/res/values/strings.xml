@@ -9,8 +9,7 @@
     <string name="master">Master</string>
     <string name="close">Close</string>
     <string name="electric_only">These work in Electric.</string>
-    <string name="strum">strum</string>
-    <string name="fretboard_description">Fretboard. Touch a fret to play it, hold frets and slide over the right side to strum.</string>
+    <string name="fretboard_description">Fretboard. Touch a fret to play it, hold frets and slide over fret 0 to strum.</string>
     <string name="neck_description">Place on the neck</string>
     <string name="neck_position">Frets %1$d to %2$d</string>
     <string name="starting">Starting the sound…</string>

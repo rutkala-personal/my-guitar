@@ -61,7 +61,7 @@ sleep 0.25; shot portrait; wait
 tap_text Electric
 sleep 2
 not_see 'not complete' "the amp and the cabinet are loaded"
-adb shell input swipe $((r - 60)) $((t + 20)) $((r - 60)) $((b - 20)) 300
+adb shell input swipe $((l + 40)) $((t + 20)) $((l + 40)) $((b - 20)) 300
 sleep 0.3
 echo "-- output level, from Android:"
 adb shell dumpsys media.audio_flinger | grep -iA12 'signal power history' | head -40 || true
@@ -75,7 +75,7 @@ adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 sleep 3
 read -r l t r b <<< "$(board)"
-adb shell input swipe $((r - 90)) $((t + 20)) $((r - 90)) $((b - 20)) 250
+adb shell input swipe $((l + 60)) $((t + 20)) $((l + 60)) $((b - 20)) 250
 shot landscape
 alive
 

@@ -11,7 +11,7 @@ Decided by Radek: a native Android app, offline, free, no sign-in; effects only 
 | P-1 | Shows a neck with six strings in standard tuning and frets 0 to 22. Seven frets are visible; fret 0 always is. **Assumed** | touch tests |
 | P-2 | Touching a fret plays it; several fingers play at once | touch tests; phone, by hand |
 | P-3 | Sliding plays every fret and string the finger reaches | touch tests |
-| P-4 | Sliding over the right side strums: each crossed string sounds with the highest fret held on it, or open. **Assumed** | touch tests |
+| P-4 | Fret 0 is where you strum: a string touched or crossed there sounds with the highest fret held on it, or open. No separate strum area; the frets from 1 up use that space (Radek, 29 Dec 2026) | touch tests |
 | P-5 | A small neck below moves the visible part. **Assumed** | phone, by hand |
 | P-6 | Works upright and sideways | phone check |
 | S-1 | Every fret of every string is in tune within 1 cent | sound tests |
@@ -30,7 +30,7 @@ Decided by Radek: a native Android app, offline, free, no sign-in; effects only 
 
 ## Known limits
 - The neck is one picture with one description, so a blind player can't choose a fret with a screen reader.
-- The delay between touch and sound has no target yet. The app shows the part it can measure.
+- The delay between touch and sound has no target in numbers. On Radek's phone the sound came at once and did not crackle (29 Dec 2026). The app shows the part it can measure.
 - "Acoustic" is a plain string without the body of an acoustic guitar.
 
 ## Open, for Radek
