@@ -43,6 +43,7 @@
 - PRF-3 | build | exists as a count of gaps
 - PRF-4 | build | plugins and recordings load beside the start
 - PRF-5 | build | a measurement on the emulated phone, then on Radek's
+- PRF-6 | build | helper threads load and save; a test build stops when the sound thread waits or asks for memory
 - DAT-1 | build | files in the app's own folder
 - DAT-2 | build | each file has a version number
 - DAT-3 | build | write beside, then rename

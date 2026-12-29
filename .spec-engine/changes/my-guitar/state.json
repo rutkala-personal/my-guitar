@@ -25,6 +25,14 @@
         "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#eight-points",
         "date": "2026-12-29"
       }
+    },
+    "design": {
+      "seal": "d485822f6badcbec5ff1b44976f19ec10de786a419b6195a9630767a898e38aa",
+      "approval": {
+        "words": "Add them as drawn",
+        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#controls-missing-on-the-screens",
+        "date": "2026-12-29"
+      }
     }
   }
 }
