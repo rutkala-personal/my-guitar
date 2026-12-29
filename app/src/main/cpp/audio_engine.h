@@ -3,7 +3,7 @@
 // Threads:
 //  - control (one Kotlin executor): loadPlugins, start, stop, refresh. May
 //    block; guarded by controlMutex_ against Oboe's error thread.
-//  - UI: pluck, strum, setMode, setCabBypassed, setAmpParam. Never blocks.
+//  - UI: pluck, bend, release, strum, setMode, setCabBypassed, setAmpParam. Never blocks.
 //  - audio: render. No lock, no allocation, no file access.
 #pragma once
 
@@ -42,6 +42,10 @@ public:
     void refresh();
 
     void pluck(int stringIndex, double frequencyHz, float velocity);
+    // The finger pulls the ringing string to this pitch.
+    void bend(int stringIndex, double frequencyHz);
+    // The finger leaves the string, which dies away quickly.
+    void release(int stringIndex);
     // One chord, lowest note first; at most StringBank::kChordVoices notes.
     void strum(const double* frequenciesHz, int count, float velocity);
     void setMode(ChainMode mode) { chain_.setMode(mode); }
@@ -66,17 +70,18 @@ public:
 #endif
 
 private:
-    struct Pluck {
-        int stringIndex = 0;  // kChord: the notes are a chord
+    enum class Action { kPluck, kBend, kRelease, kStrum };
+    struct Touch {
+        Action action = Action::kPluck;
+        int stringIndex = 0;  // not used by kStrum
         int count = 0;
         std::array<double, StringBank::kChordVoices> frequenciesHz{};
         float velocity = 0.0f;
     };
-    static constexpr int kChord = -1;
-    static constexpr std::size_t kQueueSize = 64;  // power of 2
+    static constexpr std::size_t kQueueSize = 256;  // power of 2
 
-    void enqueue(const Pluck& pluck);
-    void applyPlucks();
+    void enqueue(const Touch& touch);
+    void applyTouches();
     bool instantiatePlugins(int sampleRate);
     void prepare(int sampleRate);
     void setError(const std::string& message);
@@ -108,7 +113,7 @@ private:
     std::atomic<bool> knobsChanged_{true};
 
     // One producer (UI thread), one consumer (audio thread).
-    std::array<Pluck, kQueueSize> queue_{};
+    std::array<Touch, kQueueSize> queue_{};
     std::atomic<std::size_t> queueWrite_{0};
     std::atomic<std::size_t> queueRead_{0};
 #ifdef __ANDROID__

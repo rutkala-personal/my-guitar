@@ -175,6 +175,53 @@ void chordsStandBesideTheMelody() {
     check(left < 0.1, "a new chord ends the old one (" + num(left) + " left)");
 }
 
+// What a finger does on a ringing string.
+void fingersOnTheString() {
+    const double hz = midi(76);
+    const auto play = [&](auto&& each) {  // one second in touch-screen steps
+        StringBank bank;
+        bank.init(kRate);
+        bank.pluck(5, hz, 0.2f);
+        Sound s(kRate);
+        for (int i = 0; i * kBurst < kRate; ++i) {
+            each(bank, i);
+            bank.process(&s[static_cast<std::size_t>(i * kBurst)], kBurst);
+        }
+        return s;
+    };
+    const double whole = hz * std::pow(2.0, 2 / 12.0);
+    const Sound still = play([](StringBank&, int) {});
+    const Sound bent = play([&](StringBank& b, int i) {  // a whole tone in 0.2 s
+        if (i >= 25 && i <= 75) b.bend(5, hz * std::pow(2.0, 2.0 * (i - 25) / 50 / 12));
+    });
+    const Sound later(bent.begin() + kRate / 2, bent.end());
+    check(std::fabs(centsOff(later, whole, kRate)) < 2,
+          "a bend lands on the pitch (" + num(centsOff(later, whole, kRate)) + " cents off)");
+    const Sound wobble = play([&](StringBank& b, int i) {
+        b.bend(5, hz * std::pow(2.0, 40 * std::sin(2 * kPi * 5.5 * i * kBurst / kRate) / 1200));
+    });
+    check(biggestStep(bent, 4800, kRate) < biggestStep(still, 4800, kRate) * 1.3 &&
+              biggestStep(wobble, 4800, kRate) < biggestStep(still, 4800, kRate) * 1.3,
+          "bend and vibrato do not crackle");
+    const auto level = [](const Sound& s, std::size_t from) {
+        return rms(Sound(s.begin() + static_cast<long>(from), s.begin() + static_cast<long>(from) + 4800));
+    };
+    check(level(wobble, 40000) > 0.5 * level(still, 40000), "vibrato does not eat the note");
+    for (int string : {0, 5}) {
+        StringBank bank;
+        bank.init(kRate);
+        bank.pluck(string, kOpen[string], 0.2f);
+        Sound s(kRate);
+        renderInto([&](float* p, int n) {
+            if (p == &s[24000 / kBurst * kBurst]) bank.release(string);
+            bank.process(p, n);
+        }, s);
+        check(level(s, 36000) < 0.01 * level(s, 18000) &&
+                  biggestStep(s, 23800, 25000) <= biggestStep(s, 12000, 23800) * 1.1,
+              "lifting the finger silences string " + std::to_string(string) + " without a click");
+    }
+}
+
 void setUp(AudioEngine& e, const std::string& dir, ChainMode mode, bool cab) {
     e.setMode(mode);
     e.setCabBypassed(!cab);
@@ -289,6 +336,21 @@ void knobWorks(const std::string& dir) {
     check(rms(s[1]) > rms(s[0]) * 1.5, "the amp's volume knob works");
 }
 
+void harderIsLouder(const std::string& dir) {
+    for (ChainMode mode : {ChainMode::kDry, ChainMode::kElectric}) {
+        double level[2];
+        for (int i = 0; i < 2; ++i) {
+            AudioEngine e;
+            setUp(e, dir, mode, true);
+            e.pluck(4, midi(69), i == 0 ? 0.2f : 0.35f);
+            level[i] = rms(render(e, 0.4));
+        }
+        const double db = 20 * std::log10(level[1] / level[0]);
+        check(db > 2, std::string(mode == ChainMode::kDry ? "acoustic" : "electric") +
+                          ": a pulled string is louder (" + num(db) + " dB)");
+    }
+}
+
 void switchingDoesNotClick(const std::string& dir) {
     // The same strum without and with switching; a cut shows as a larger step.
     double steady = 0, switching = 0;
@@ -319,6 +381,8 @@ void audioThreadNeverAllocates(const std::string& dir) {
     g_forbidAlloc = true;
     for (int i = 0; i < 2000; ++i) {
         e.pluck(i % 6, kOpen[i % 6] * (1 + i % 3), 0.2f);
+        e.bend(i % 6, kOpen[i % 6] * (1 + 0.001 * (i % 60)));
+        if (i % 11 == 0) e.release(i % 6);
         if (i % 7 == 0) e.strum(kOpen, 3 + i % 4, 0.11f);
         if (i % 50 == 0) e.setAmpParam("TONE", static_cast<float>(i % 100) / 100);
         if (i % 70 == 0) e.setMode(i % 140 ? ChainMode::kElectric : ChainMode::kDry);
@@ -347,8 +411,10 @@ int main(int argc, char** argv) {
     everyFretInTune();
     newNoteDoesNotClick();
     chordsStandBesideTheMelody();
+    fingersOnTheString();
     ampAndCabinetAreHeard(dir, argc > 2 ? argv[2] : "");
     knobWorks(dir);
+    harderIsLouder(dir);
     switchingDoesNotClick(dir);
     audioThreadNeverAllocates(dir);
     std::printf("%s\n", g_failed == 0 ? "ALL PASSED" : "SOME FAILED");

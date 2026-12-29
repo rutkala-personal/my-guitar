@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
                     settings.position = it
                 },
                 status = status,
-                onPluck = AudioEngine::pluck,
+                strings = AudioEngine,
                 onStrum = AudioEngine::strum,
             )
         }

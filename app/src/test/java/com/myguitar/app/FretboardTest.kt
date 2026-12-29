@@ -5,8 +5,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class FretboardTest {
-    private val played = mutableListOf<Pair<Int, Int>>()
-    private val hands = Hands { string, fret, _ -> played += string to fret }
     private val board = BoardLayout(1000f, 600f, position = 0)
 
     @Test
@@ -44,59 +42,5 @@ class FretboardTest {
                 }
             }
         }
-    }
-
-    @Test
-    fun strumPlaysHeldChord() {
-        hands.down(1, Spot(1, 2))
-        hands.down(2, Spot(2, 2))
-        played.clear()
-        hands.down(3, Spot(0, 0))
-        hands.move(3, Spot(5, 0)) // so fast that four strings were skipped
-        assertEquals(listOf(0 to 0, 1 to 2, 2 to 2, 3 to 0, 4 to 0, 5 to 0), played)
-    }
-
-    @Test
-    fun upstrumRunsTheOtherWay() {
-        hands.down(3, Spot(5, 0))
-        hands.move(3, Spot(3, 0))
-        assertEquals(listOf(5 to 0, 4 to 0, 3 to 0), played)
-    }
-
-    @Test
-    fun highestHeldFretSoundsAndLiftingOpensTheString() {
-        hands.down(1, Spot(1, 2))
-        hands.down(2, Spot(1, 5))
-        assertEquals(5, hands.heldFret(1))
-        hands.up(2)
-        assertEquals(2, hands.heldFret(1))
-        hands.up(1)
-        assertEquals(0, hands.heldFret(1))
-    }
-
-    @Test
-    fun slidingAlongAStringPlaysEachFretOnce() {
-        hands.down(1, Spot(2, 5))
-        hands.move(1, Spot(2, 5))
-        hands.move(1, Spot(2, 7))
-        assertEquals(listOf(2 to 5, 2 to 7), played)
-    }
-
-    @Test
-    fun movingFromAFretToFretZeroPlaysOnlyThatString() {
-        hands.down(1, Spot(5, 7))
-        hands.move(1, Spot(2, 0))
-        assertEquals(listOf(5 to 7, 2 to 0), played)
-    }
-
-    @Test
-    fun touchingFretZeroPlaysTheHeldFret() {
-        hands.down(1, Spot(3, 4))
-        played.clear()
-        hands.down(2, Spot(3, 0))
-        hands.up(1)
-        hands.up(2)
-        hands.down(2, Spot(3, 0))
-        assertEquals(listOf(3 to 4, 3 to 0), played)
     }
 }

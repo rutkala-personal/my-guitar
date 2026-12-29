@@ -9,6 +9,9 @@ constexpr double kPi = 3.14159265358979323846;
 constexpr float kSilence = 1.0e-4f;       // -80 dBFS
 constexpr double kPickPosition = 0.14;    // part of the string, from the bridge
 constexpr double kFadeSeconds = 0.003;
+constexpr double kGlideSeconds = 0.010;   // smooths the steps of the touch screen
+constexpr double kReleaseSeconds = 0.18;  // to -60 dB after the finger lifts
+constexpr std::size_t kReach = 4;         // samples the reading needs around it
 }  // namespace
 
 double PluckedString::ringSeconds(double f) {
@@ -18,41 +21,59 @@ double PluckedString::ringSeconds(double f) {
 void PluckedString::init(int sampleRate, unsigned int seed) {
     sampleRate_ = sampleRate > 0 ? sampleRate : 48000;
     const auto longest =
-        static_cast<std::size_t>(sampleRate_ / kMinFrequencyHz) + 4;
+        static_cast<std::size_t>(sampleRate_ / kMinFrequencyHz) + 2 * kReach;
     line_.assign(longest, 0.0f);
     burst_.assign(longest, 0.0f);
     seed_ = seed;
     write_ = 0;
-    lpPrev_ = apInPrev_ = apOutPrev_ = lastOut_ = tail_ = 0.0f;
+    lpPrev_ = lastOut_ = tail_ = 0.0f;
     tailCoeff_ = static_cast<float>(std::exp(-1.0 / (kFadeSeconds * sampleRate_)));
+    glideCoeff_ = 1.0 - std::exp(-1.0 / (kGlideSeconds * sampleRate_));
+    gainCoeff_ = static_cast<float>(1.0 - std::exp(-1.0 / (kFadeSeconds * sampleRate_)));
     active_ = false;
+}
+
+// The whole loop must last one period; the low-pass already takes its part.
+double PluckedString::delayFor(double frequencyHz) const {
+    const double f = std::clamp(frequencyHz, kMinFrequencyHz, sampleRate_ / 8.0);
+    const double w = 2.0 * kPi * f / sampleRate_;
+    const double damp = damp_;
+    const double lpDelay =
+        std::atan2(damp * std::sin(w), (1.0 - damp) + damp * std::cos(w)) / w;
+    return std::clamp(sampleRate_ / f - lpDelay, 3.0,
+                      static_cast<double>(line_.size() - kReach));
+}
+
+// Reads between samples through four neighbours (Lagrange, third order).
+void PluckedString::setDelay(double delay) {
+    delay_ = delay;
+    whole_ = static_cast<std::size_t>(delay);
+    const auto d = static_cast<float>(delay - static_cast<double>(whole_));
+    taps_[0] = -d * (d - 1.0f) * (d - 2.0f) / 6.0f;
+    taps_[1] = (d + 1.0f) * (d - 1.0f) * (d - 2.0f) / 2.0f;
+    taps_[2] = -(d + 1.0f) * d * (d - 2.0f) / 2.0f;
+    taps_[3] = (d + 1.0f) * d * (d - 1.0f) / 6.0f;
 }
 
 void PluckedString::tune(double frequencyHz) {
     const double f =
         std::clamp(frequencyHz, kMinFrequencyHz, sampleRate_ / 8.0);
     const double w = 2.0 * kPi * f / sampleRate_;
-    const double period = sampleRate_ / f;
+    frequencyHz_ = f;
 
     // Fewer trips round the loop per second on low strings, so they need more
     // damping per trip to lose their highs at a natural speed.
     const double damp = std::clamp(0.30 * std::pow(82.41 / f, 0.8), 0.03, 0.30);
+    damp_ = static_cast<float>(damp);
     const double re = (1.0 - damp) + damp * std::cos(w);
     const double im = damp * std::sin(w);
-    const double lpGain = std::sqrt(re * re + im * im);
-    const double lpDelay = std::atan2(im, re) / w;
-
     const double wanted = std::pow(10.0, -3.0 / (f * ringSeconds(f)));
-    // Below 1 at every frequency (the low-pass never exceeds 1), so stable.
-    loopGain_ = static_cast<float>(std::min(wanted / lpGain, 0.99995));
-    damp_ = static_cast<float>(damp);
-
-    const double rest = period - lpDelay;
-    const auto whole = static_cast<std::size_t>(rest - 0.5);
-    const double frac = rest - static_cast<double>(whole);  // 0.5 .. 1.5
-    allpass_ = static_cast<float>(std::sin((w - w * frac) / 2.0) /
-                                  std::sin((w + w * frac) / 2.0));
-    delay_ = std::clamp<std::size_t>(whole, 2, line_.size() - 1);
+    // Below 1 at every frequency (the low-pass and the reading never exceed
+    // 1), so stable.
+    loopGain_ = loopGainTarget_ =
+        static_cast<float>(std::min(wanted / std::sqrt(re * re + im * im), 0.99995));
+    delayTarget_ = delayFor(f);
+    setDelay(delayTarget_);
 }
 
 float PluckedString::nextNoise() {
@@ -64,7 +85,7 @@ void PluckedString::excite(float velocity) {
     // One period of noise, softened like a pick, with the comb that comes from
     // where the string is plucked. The mean is removed: a constant would stay
     // in the loop as an inaudible offset that eats headroom.
-    const std::size_t n = delay_;
+    const std::size_t n = whole_;
     const auto pick = std::max<std::size_t>(
         1, static_cast<std::size_t>(static_cast<double>(n) * kPickPosition));
     float smooth = 0.0f;
@@ -72,21 +93,22 @@ void PluckedString::excite(float velocity) {
         smooth += 0.55f * (nextNoise() - smooth);
         burst_[i] = smooth;
     }
+    // The burst also stands before its own start, for the reading around it.
+    float* const start = line_.data() + kReach;
     float mean = 0.0f;
     for (std::size_t i = 0; i < n; ++i) {
-        const float v = burst_[i] - burst_[(i + n - pick) % n];
-        line_[i] = v;
-        mean += v;
+        start[i] = burst_[i] - burst_[(i + n - pick) % n];
+        mean += start[i];
     }
     mean /= static_cast<float>(n);
     float peak = 1.0e-6f;
     for (std::size_t i = 0; i < n; ++i) {
-        line_[i] -= mean;
-        peak = std::max(peak, std::fabs(line_[i]));
+        start[i] -= mean;
+        peak = std::max(peak, std::fabs(start[i]));
     }
-    const float scale = velocity / peak;
-    for (std::size_t i = 0; i < n; ++i) line_[i] *= scale;
-    write_ = n % line_.size();
+    for (std::size_t i = 0; i < n; ++i) start[i] *= velocity / peak;
+    for (std::size_t i = 0; i < kReach; ++i) line_[i] = start[(i + kReach * n - kReach) % n];
+    write_ = (n + kReach) % line_.size();
 }
 
 void PluckedString::pluck(double frequencyHz, float velocity) {
@@ -94,9 +116,20 @@ void PluckedString::pluck(double frequencyHz, float velocity) {
     tail_ += lastOut_;
     tune(frequencyHz);
     excite(std::clamp(velocity, 0.0f, kMaxPluckVelocity));
-    lpPrev_ = apInPrev_ = apOutPrev_ = lastOut_ = 0.0f;
+    lpPrev_ = lastOut_ = 0.0f;
     quiet_ = 0;
     active_ = true;
+}
+
+void PluckedString::bend(double frequencyHz) {
+    if (active_) delayTarget_ = delayFor(frequencyHz);
+}
+
+void PluckedString::release() {
+    if (!active_) return;
+    loopGainTarget_ = std::min(
+        loopGainTarget_,
+        static_cast<float>(std::pow(10.0, -3.0 / (frequencyHz_ * kReleaseSeconds))));
 }
 
 void PluckedString::mute() {
@@ -116,12 +149,17 @@ void PluckedString::process(float* out, int n) {
     if (!active_) return;
     const std::size_t size = line_.size();
     for (int i = 0; i < n; ++i) {
-        const float x = line_[(write_ + size - delay_) % size];
-        const float low = loopGain_ * ((1.0f - damp_) * x + damp_ * lpPrev_);
+        if (delay_ != delayTarget_) {
+            const double step = (delayTarget_ - delay_) * glideCoeff_;
+            setDelay(std::fabs(step) < 1.0e-7 ? delayTarget_ : delay_ + step);
+        }
+        loopGain_ += (loopGainTarget_ - loopGain_) * gainCoeff_;
+        const std::size_t at = write_ + size - whole_;
+        const float x = taps_[0] * line_[(at + 1) % size] + taps_[1] * line_[at % size] +
+                        taps_[2] * line_[(at + size - 1) % size] +
+                        taps_[3] * line_[(at + size - 2) % size];
+        const float y = loopGain_ * ((1.0f - damp_) * x + damp_ * lpPrev_);
         lpPrev_ = x;
-        const float y = allpass_ * (low - apOutPrev_) + apInPrev_;
-        apInPrev_ = low;
-        apOutPrev_ = y;
         line_[write_] = y;
         write_ = (write_ + 1) % size;
         out[i] += y;
@@ -145,6 +183,16 @@ void StringBank::init(int sampleRate) {
 void StringBank::pluck(int stringIndex, double frequencyHz, float velocity) {
     if (stringIndex < 0 || stringIndex >= kNumStrings) return;
     strings_[stringIndex].pluck(frequencyHz, velocity);
+}
+
+void StringBank::bend(int stringIndex, double frequencyHz) {
+    if (stringIndex < 0 || stringIndex >= kNumStrings) return;
+    strings_[stringIndex].bend(frequencyHz);
+}
+
+void StringBank::release(int stringIndex) {
+    if (stringIndex < 0 || stringIndex >= kNumStrings) return;
+    strings_[stringIndex].release();
 }
 
 void StringBank::strum(const double* frequenciesHz, int count, float velocity) {

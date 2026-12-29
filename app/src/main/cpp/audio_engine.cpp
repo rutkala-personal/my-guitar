@@ -208,41 +208,49 @@ void AudioEngine::onErrorAfterClose(oboe::AudioStream* stream,
 #endif
 
 void AudioEngine::pluck(int stringIndex, double frequencyHz, float velocity) {
-    if (stringIndex < 0) return;
-    Pluck p;
-    p.stringIndex = stringIndex;
-    p.count = 1;
-    p.frequenciesHz[0] = frequencyHz;
-    p.velocity = velocity;
-    enqueue(p);
+    enqueue(Touch{Action::kPluck, stringIndex, 1, {frequencyHz}, velocity});
+}
+
+void AudioEngine::bend(int stringIndex, double frequencyHz) {
+    enqueue(Touch{Action::kBend, stringIndex, 1, {frequencyHz}, 0.0f});
+}
+
+void AudioEngine::release(int stringIndex) {
+    enqueue(Touch{Action::kRelease, stringIndex, 0, {}, 0.0f});
 }
 
 void AudioEngine::strum(const double* frequenciesHz, int count, float velocity) {
-    Pluck p;
-    p.stringIndex = kChord;
-    p.count = std::clamp(count, 0, StringBank::kChordVoices);
-    std::copy(frequenciesHz, frequenciesHz + p.count, p.frequenciesHz.begin());
-    p.velocity = velocity;
-    enqueue(p);
+    Touch t{Action::kStrum, 0, std::clamp(count, 0, StringBank::kChordVoices), {}, velocity};
+    std::copy(frequenciesHz, frequenciesHz + t.count, t.frequenciesHz.begin());
+    enqueue(t);
 }
 
-void AudioEngine::enqueue(const Pluck& pluck) {
+void AudioEngine::enqueue(const Touch& touch) {
     const std::size_t write = queueWrite_.load(std::memory_order_relaxed);
     const std::size_t next = (write + 1) & (kQueueSize - 1);
     if (next == queueRead_.load(std::memory_order_acquire)) return;  // full
-    queue_[write] = pluck;
+    queue_[write] = touch;
     queueWrite_.store(next, std::memory_order_release);
 }
 
-void AudioEngine::applyPlucks() {
+void AudioEngine::applyTouches() {
     std::size_t read = queueRead_.load(std::memory_order_relaxed);
     const std::size_t write = queueWrite_.load(std::memory_order_acquire);
     while (read != write) {
-        const Pluck& p = queue_[read];
-        if (p.stringIndex == kChord) {
-            strings_.strum(p.frequenciesHz.data(), p.count, p.velocity);
-        } else {
-            strings_.pluck(p.stringIndex, p.frequenciesHz[0], p.velocity);
+        const Touch& t = queue_[read];
+        switch (t.action) {
+            case Action::kPluck:
+                strings_.pluck(t.stringIndex, t.frequenciesHz[0], t.velocity);
+                break;
+            case Action::kBend:
+                strings_.bend(t.stringIndex, t.frequenciesHz[0]);
+                break;
+            case Action::kRelease:
+                strings_.release(t.stringIndex);
+                break;
+            case Action::kStrum:
+                strings_.strum(t.frequenciesHz.data(), t.count, t.velocity);
+                break;
         }
         read = (read + 1) & (kQueueSize - 1);
     }
@@ -255,7 +263,7 @@ void AudioEngine::render(float* out, int numFrames) {
             amp_->setParam(kAmpKnobs[i], knobs_[i].load());
         }
     }
-    applyPlucks();
+    applyTouches();
     strings_.process(out, numFrames);
     chain_.process(out, numFrames);
 }

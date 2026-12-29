@@ -34,6 +34,10 @@ JNI(void, nativeRefresh)(JNIEnv*, jobject) { engine().refresh(); }
 JNI(void, nativePluck)(JNIEnv*, jobject, jint string, jdouble hz, jfloat velocity) {
     engine().pluck(string, hz, velocity);
 }
+JNI(void, nativeBend)(JNIEnv*, jobject, jint string, jdouble hz) {
+    engine().bend(string, hz);
+}
+JNI(void, nativeRelease)(JNIEnv*, jobject, jint string) { engine().release(string); }
 JNI(void, nativeStrum)(JNIEnv* env, jobject, jdoubleArray notes, jfloat velocity) {
     jdouble hz[myguitar::StringBank::kChordVoices];
     const jint count =

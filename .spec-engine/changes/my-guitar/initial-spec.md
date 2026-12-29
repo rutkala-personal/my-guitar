@@ -10,19 +10,24 @@ Decided by Radek: a native Android app, offline, free, no sign-in; effects only 
 | :--- | :--- | :--- |
 | P-1 | Shows a neck with six strings in standard tuning and frets 0 to 22. Seven frets are visible; fret 0 always is. **Assumed** | touch tests |
 | P-2 | Touching a fret plays it; several fingers play at once | touch tests; phone, by hand |
-| P-3 | Sliding plays every fret and string the finger reaches | touch tests |
+| P-3 | Sliding along a string plays every fret the finger reaches | touch tests |
 | P-4 | Fret 0 is where you strum: a string touched or crossed there sounds with the highest fret held on it, or open. No separate strum area; the frets from 1 up use that space (Radek, 29 Dec 2026) | touch tests |
+| M-1 | A note on a melody string sounds while the finger holds it, fading like on a guitar, and stops when the finger lifts (Radek, 29 Dec 2026). Open strings ring on. **Assumed** | touch tests; sound tests |
+| M-2 | Moving the finger a little both ways along the string is vibrato (Radek, 29 Dec 2026) | touch tests; sound tests |
+| M-3 | Dragging slowly across the string bends the note up without a new pluck: a whole tone for the distance to the next string, three semitones at most (Radek, 29 Dec 2026; the amounts are **assumed**) | touch tests; sound tests |
+| M-4 | Tapping with a quick pull across the string is louder, the more the faster (Radek, 29 Dec 2026). Leaving with the pull lets the note ring on. **Assumed** | touch tests; sound tests |
+| M-5 | Lifting one of two fingers on a string sounds the other one's fret softly, like a pull-off. **Assumed** | touch tests |
 | P-5 | A small neck below moves the visible part. **Assumed** | phone, by hand |
 | P-6 | Horizontal only (Radek, 29 Dec 2026) | phone check |
 | C-1 | The right hand plays: the thumb plays bass and chords on the lowest strings, the four fingers play melodies on the others, as before (Radek, 29 Dec 2026) | touch tests |
 | C-2 | The two lowest strings, E and A, play chords. None or three can be set instead. The touched note is the root of the chord | chord tests |
 | C-3 | A key is set, A minor at first. Each fret in the key plays the chord the key builds there: Am, B°, C, Dm, Em, F, G (Radek, 29 Dec 2026) | chord tests |
-| C-4 | A fret outside the key plays root and fifth, and its name is dimmed. **Assumed**, asked | chord tests |
+| C-4 | A fret outside the key plays root and fifth (Radek, 29 Dec 2026), and its name is dimmed | chord tests |
 | C-5 | The type can be switched while playing, in more than one way: hold one of nine buttons with the left hand, build the key's chords with sevenths, or keep the last button tapped. **Assumed**: which ways and which nine types | chord tests; phone, by hand |
-| C-6 | A chord sounds from low to high like a short strum. A new chord ends the old one and never cuts a melody note. **Assumed** | sound tests |
+| C-6 | A chord sounds from low to high like a short strum. A new chord ends the old one, a lifted thumb does not, and neither cuts a melody note. **Assumed** | sound tests |
 | C-7 | The chord strings show the name of the chord on each fret; this can be switched off. **Assumed** | phone check |
 | S-1 | Every fret of every string is in tune within 1 cent | sound tests |
-| S-2 | A note rings after the finger lifts, longer on low strings; playing it again does not click | sound tests |
+| S-2 | A held note rings longer on low strings; playing it again does not click | sound tests |
 | S-3 | Acoustic is the clean string. Electric goes through GxBlueAmp and GxUltraCab and sounds clearly different | sound tests; ear |
 | S-4 | In Electric: cabinet on and off, amp volume, tone, master | sound tests |
 | S-5 | Never louder than -1 dBFS | sound tests |

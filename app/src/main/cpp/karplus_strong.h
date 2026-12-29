@@ -2,9 +2,10 @@
 // (see lv2_host.h); this file must not grow an "electric" waveshaper.
 //
 // Extended Karplus-Strong: a delay line, a gentle low-pass (high partials die
-// first, as on a real string) and a tuning all-pass whose phase delay is
-// solved for the exact period, so every fret is in tune. The loop gain comes
-// from a wanted ring time instead of a fixed factor, so high notes ring too.
+// first, as on a real string) and a read position between two samples, solved
+// for the exact period, so every fret is in tune and a bend glides. The loop
+// gain comes from a wanted ring time instead of a fixed factor, so high notes
+// ring too.
 #pragma once
 
 #include <cstddef>
@@ -15,15 +16,19 @@ namespace myguitar {
 class PluckedString {
 public:
     static constexpr double kMinFrequencyHz = 60.0;
-    // Peak of one pluck before the amp.
-    static constexpr float kMaxPluckVelocity = 0.2f;
+    // Peak of the hardest pluck before the amp.
+    static constexpr float kMaxPluckVelocity = 0.4f;
 
     // Allocates. Call off the audio thread, or while the stream is stopped.
     void init(int sampleRate, unsigned int seed);
     // Audio thread: no allocation. A new pluck replaces the ringing note; what
     // the old note still held fades out over a few milliseconds (no click).
     void pluck(double frequencyHz, float velocity);
-    // Audio thread: ends the note, with the same short fade.
+    // Audio thread: moves the ringing note to this pitch, without a new pluck.
+    void bend(double frequencyHz);
+    // Audio thread: the finger lifts and the string dies away quickly.
+    void release();
+    // Audio thread: ends the note at once, with the same short fade.
     void mute();
     // Adds n samples into out.
     void process(float* out, int n);
@@ -33,6 +38,8 @@ public:
     static double ringSeconds(double frequencyHz);
 
 private:
+    double delayFor(double frequencyHz) const;
+    void setDelay(double delay);
     void tune(double frequencyHz);
     void excite(float velocity);
     float nextNoise();
@@ -41,13 +48,17 @@ private:
     std::vector<float> burst_;
     int sampleRate_ = 48000;
     std::size_t write_ = 0;
-    std::size_t delay_ = 2;
+    std::size_t whole_ = 2;    // delay_ = whole_ + a part covered by taps_
+    double delay_ = 2.0;
+    double delayTarget_ = 2.0;
+    float taps_[4] = {0.0f, 1.0f, 0.0f, 0.0f};
+    double glideCoeff_ = 0.0;
+    double frequencyHz_ = 110.0;
     float loopGain_ = 0.0f;
+    float loopGainTarget_ = 0.0f;
+    float gainCoeff_ = 0.0f;
     float damp_ = 0.0f;       // low-pass: (1-damp)*x[n] + damp*x[n-1]
-    float allpass_ = 0.0f;
     float lpPrev_ = 0.0f;
-    float apInPrev_ = 0.0f;
-    float apOutPrev_ = 0.0f;
     float lastOut_ = 0.0f;
     float tail_ = 0.0f;
     float tailCoeff_ = 0.0f;
@@ -64,6 +75,8 @@ public:
     static constexpr int kChordVoices = 6;
     void init(int sampleRate);  // allocates and silences
     void pluck(int stringIndex, double frequencyHz, float velocity);
+    void bend(int stringIndex, double frequencyHz);
+    void release(int stringIndex);
     // Plays the notes one after another, kStrumSeconds apart.
     void strum(const double* frequenciesHz, int count, float velocity);
     void process(float* out, int n);  // overwrites out

@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -104,7 +105,7 @@ fun PlayScreen(
     position: Int,
     onPosition: (Int) -> Unit,
     status: SoundStatus?,
-    onPluck: (string: Int, fret: Int, velocity: Float) -> Unit,
+    strings: Strings,
     onStrum: (chord: Chord, velocity: Float) -> Unit,
 ) {
     var showSound by rememberSaveable { mutableStateOf(false) }
@@ -140,7 +141,7 @@ fun PlayScreen(
                 TextButton(onClick = { showSound = true }) { Text(stringResource(R.string.sound)) }
             }
             Problem(status, sound.electric)
-            Fretboard(position, chords, held, onPluck, onStrum, Modifier.weight(1f).fillMaxWidth())
+            Fretboard(position, chords, held, strings, onStrum, Modifier.weight(1f).fillMaxWidth())
             NeckStrip(position, onPosition)
         }
         if (showSound) {
@@ -241,7 +242,7 @@ private fun Fretboard(
     position: Int,
     chords: ChordSettings,
     held: ChordType?,
-    onPluck: (Int, Int, Float) -> Unit,
+    strings: Strings,
     onStrum: (Chord, Float) -> Unit,
     modifier: Modifier,
 ) {
@@ -249,21 +250,37 @@ private fun Fretboard(
     var now by remember { mutableLongStateOf(0L) }
     var plucks by remember { mutableLongStateOf(0L) }
     val currentPosition by rememberUpdatedState(position)
-    val currentPluck by rememberUpdatedState(onPluck)
     val currentStrum by rememberUpdatedState(onStrum)
     val currentChords by rememberUpdatedState(chords)
     val currentHeld by rememberUpdatedState(held)
+    val pulled = remember { mutableStateMapOf<Int, Float>() } // cents per string
     val hands = remember {
-        Hands { string, fret, velocity ->
-            // Sound first, picture after.
-            if (string < currentChords.strings) {
-                currentStrum(currentChords.chordAt(string, fret, currentHeld), velocity)
-            } else {
-                currentPluck(string, fret, velocity)
-            }
-            ringing[string] = Ringing(fret, System.nanoTime())
-            plucks++
-        }
+        // Sound first, picture after.
+        Hands(
+            object : Strings {
+                override fun pluck(string: Int, fret: Int, velocity: Float) {
+                    if (string < currentChords.strings) {
+                        currentStrum(currentChords.chordAt(string, fret, currentHeld), velocity)
+                    } else {
+                        strings.pluck(string, fret, velocity)
+                    }
+                    pulled.remove(string)
+                    ringing[string] = Ringing(fret, System.nanoTime())
+                    plucks++
+                }
+
+                override fun bend(string: Int, fret: Int, cents: Float) {
+                    strings.bend(string, fret, cents)
+                    if (cents == 0f) pulled.remove(string) else pulled[string] = cents
+                }
+
+                override fun release(string: Int) {
+                    strings.release(string)
+                    pulled.remove(string)
+                    ringing[string] = null
+                }
+            },
+        ) { currentChords.strings }
     }
     LaunchedEffect(plucks) {
         val end = System.nanoTime() + RING_NANOS
@@ -286,20 +303,20 @@ private fun Fretboard(
                     while (true) {
                         val event = awaitPointerEvent()
                         val board = BoardLayout(
-                            size.width.toFloat(), size.height.toFloat(), currentPosition,
+                            size.width.toFloat(), size.height.toFloat(), currentPosition, density,
                         )
                         for (change in event.changes) {
                             val finger = change.id.value
-                            val spot = board.spotAt(change.position.x, change.position.y)
+                            val at = Point(change.position.x, change.position.y, change.uptimeMillis)
                             when {
-                                change.changedToDown() -> hands.down(finger, spot)
-                                change.pressed -> hands.move(finger, spot)
-                                else -> hands.up(finger)
+                                change.changedToDown() -> hands.down(finger, at, board)
+                                change.pressed -> hands.move(finger, at, board)
+                                else -> hands.up(finger, at)
                             }
                             change.consume()
                         }
                         // Also ends touches the system took away.
-                        if (event.changes.none { it.pressed }) hands.release()
+                        if (event.changes.none { it.pressed }) hands.cancel()
                     }
                 }
             },
@@ -322,7 +339,7 @@ private fun Fretboard(
             )
         }
         for (string in 0 until Guitar.STRINGS) {
-            drawString(board, string, ringing[string], now)
+            drawString(board, string, ringing[string], pulled[string] ?: 0f, now)
         }
         if (chords.names) {
             for (string in 0 until chords.strings) {
@@ -367,32 +384,38 @@ private fun DrawScope.drawNeck(board: BoardLayout) {
     }
 }
 
-private fun DrawScope.drawString(board: BoardLayout, string: Int, ringing: Ringing?, now: Long) {
+private fun DrawScope.drawString(
+    board: BoardLayout, string: Int, ringing: Ringing?, cents: Float, now: Long,
+) {
     val y = board.stringY(string)
     val thick = (1.2f + (Guitar.STRINGS - 1 - string) * 0.5f).dp.toPx()
     val age = if (ringing == null) RING_NANOS else (now - ringing.since).coerceAtLeast(0)
-    if (ringing == null || age >= RING_NANOS) {
+    if (ringing == null || (age >= RING_NANOS && cents == 0f)) {
         drawLine(stringColour, Offset(0f, y), Offset(size.width, y), thick)
         return
     }
-    val strength = 1f - age / RING_NANOS.toFloat()
+    val strength = (1f - age / RING_NANOS.toFloat()).coerceAtLeast(0f)
     val from = board.fretX(ringing.fret) ?: 0f
+    // A bent string is drawn pulled towards the middle of the neck.
+    val side = if (string >= Guitar.STRINGS / 2) 1 else -1
+    val pull = side * cents / Hands.WHOLE_TONE * board.rowHeight * 0.6f
     val swing = board.rowHeight * 0.10f * strength * sin(age / 1e9 * 2 * PI * 22).toFloat()
-    drawLine(stringColour, Offset(0f, y), Offset(from, y), thick)
-    var last = Offset(from, y)
+    drawLine(stringColour, Offset(0f, y), Offset(from, y + pull), thick)
+    var last = Offset(from, y + pull)
     val steps = 24
     for (i in 1..steps) {
         val part = i / steps.toFloat()
         val next = Offset(
             from + (size.width - from) * part,
-            y + swing * sin(part * PI).toFloat(),
+            y + pull * (1 - part) + swing * sin(part * PI).toFloat(),
         )
         drawLine(stringColour, last, next, thick)
         last = next
     }
     if (board.fretX(ringing.fret) != null) {
         val radius = minOf(board.rowHeight * 0.36f, 18.dp.toPx())
-        drawCircle(colours.primary.copy(alpha = strength), radius, Offset(from, y))
+        val shine = if (cents == 0f) strength else 0.8f
+        drawCircle(colours.primary.copy(alpha = shine), radius, Offset(from, y + pull))
     }
 }
 

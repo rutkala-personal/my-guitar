@@ -3,6 +3,7 @@ package com.myguitar.app
 import android.content.Context
 import java.io.File
 import java.util.concurrent.Executors
+import kotlin.math.pow
 
 /** What the player sees about the sound. */
 data class SoundStatus(
@@ -18,7 +19,7 @@ data class SoundStatus(
  * the UI. Loading, starting and stopping can take long and run on one own
  * thread, in order.
  */
-object AudioEngine {
+object AudioEngine : Strings {
     private val control = Executors.newSingleThreadExecutor { Thread(it, "sound-control") }
     /** Of each note, against a melody note: five notes together are louder. */
     private const val CHORD_LEVEL = 0.55f
@@ -56,8 +57,14 @@ object AudioEngine {
         )
     }
 
-    fun pluck(string: Int, fret: Int, velocity: Float) =
+    override fun pluck(string: Int, fret: Int, velocity: Float) =
         nativePluck(string, Guitar.frequency(string, fret), velocity)
+
+    /** Moves the ringing note [cents] away from its fret. */
+    override fun bend(string: Int, fret: Int, cents: Float) =
+        nativeBend(string, Guitar.frequency(string, fret) * 2.0.pow(cents / 1200.0))
+
+    override fun release(string: Int) = nativeRelease(string)
 
     fun strum(chord: Chord, velocity: Float) = nativeStrum(
         DoubleArray(chord.notes.size) { Guitar.frequency(chord.notes[it]) },
@@ -77,6 +84,8 @@ object AudioEngine {
     private external fun nativeStop()
     private external fun nativeRefresh()
     private external fun nativePluck(string: Int, frequencyHz: Double, velocity: Float)
+    private external fun nativeBend(string: Int, frequencyHz: Double)
+    private external fun nativeRelease(string: Int)
     private external fun nativeStrum(frequenciesHz: DoubleArray, velocity: Float)
     private external fun nativeSetElectric(on: Boolean)
     private external fun nativeSetCabinet(on: Boolean)

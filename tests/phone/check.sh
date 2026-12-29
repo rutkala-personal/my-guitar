@@ -83,6 +83,9 @@ screen | grep -oE 'text="(Sound delay|Version)[^"]+"' || true
 shot settings
 tap_text Close
 
+# A slow drag on the B string: a bend.
+adb shell input swipe $((l + (r - l) * 69 / 100)) $((t + (b - t) / 4)) $((l + (r - l) * 69 / 100)) $((t + (b - t) / 2)) 2500 &
+sleep 2.4; shot bend; wait
 tap_text "A minor"
 see 'text="From the key"' "the chord settings open"
 shot chords
