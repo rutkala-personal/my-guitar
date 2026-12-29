@@ -17,6 +17,15 @@
     },
     "questions": {
       "seal": "361f8d4b096a251329459ed4a182c99d6e988aed31d8dab8ed5a9d2acfe5f057"
+    },
+    "specification": {
+      "seal": "312940fe2179b1711bf9675bfc1ee95dcfac804dbe99b9f3a8a75535befcb1c0",
+      "decision": {
+        "what": "The specification with 163 requirements is taken as it stands: 22 rest on Radek's words, 66 on the research, 75 on neither. Its head lists what Claude changed after Radek's approval and cards, and Radek has not read that.",
+        "why": "Every wish of Radek is met, as a second Claude found by comparing them with the text; what is only a proposal is marked as one; none was dropped.",
+        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/decisions.md",
+        "date": "2026-12-29"
+      }
     }
   }
 }

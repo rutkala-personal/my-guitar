@@ -1,12 +1,10 @@
 # Software requirements specification: my-guitar
 
-**Approved by Radek on 29 December 2026** ("Yes, approve and merge", on a card in the project; pull request 5). Two things stay open and are not decided by this: whether Electric sounds good enough, and when and where the app is offered later (`questions.md`). How the string is made is decided since (`decisions.md`); whether it sounds good is still not known. The permanent key is put off.
+**What Radek approved, on 29 December 2026:** the first full text ("Yes, approve and merge") and then eight points ("Add all eight"): PRA-1, PRF-3, PRF-6, FRB-18, STR-6, SAF-1, STD-2 and PLG-5. Both answers are in `approvals.md`.
 
-**Changed on the same day, with Radek's yes** ("Add all eight", `approvals.md`). The framework got a list of standard elements for musical instruments, so the step was opened again and compared with it (`elements.md`). Eight points were added: PRA-1, PRF-3, PRF-6, FRB-18, STR-6, SAF-1, STD-2 and PLG-5. Everything else is as approved before.
+**What Claude changed after that, and Radek has not approved or read** (`decisions.md`): the texts of STR-1, FRB-17, INS-5, PRF-1, PRF-3 and PLG-5; small additions to FRB-2, CHD-1, CHD-7, EFF-1 and EFF-2, which say what Radek had asked for and the text had left out (`owner-check.md`); the parts 1.2, 1.5, 1.7, 1.8, 4 and 5 where they spoke for Radek, and the sources: 30 requirements that rested on a report of another tool, on a wrong link, or on more than Radek had said are marked as proposals of Claude. None was dropped. Unknown and left out: which phone Radek has, how Radek listens, and whether the sound is good (`questions.md`).
 
-**Changed once more on the same day by Claude** (`decisions.md`). Radek has not approved this changed text, so the step stays open. 31 requirements that rested only on a report of Muse, the tool used before, on a wrong link, or on more than Radek had said are now marked as proposals of Claude; none was dropped. No phone and no way of listening is assumed any more (PRF-1, PRF-3). STR-1, FRB-17 and INS-5 no longer wait for Radek to judge something before a release.
-
-**Four parts were Claude's proposals and are approved with it.** Radek can still change or strike each one. They are marked "proposal 1" to "proposal 4":
+**Four parts were Claude's proposals and were on the first card.** Radek can still change or strike each one. They are marked "proposal 1" to "proposal 4":
 1. Recording what you play, with the last two minutes always kept (module recording).
 2. A metronome, and playing along with a sound file of your own (module practice tools).
 3. You add amp models and cabinet recordings as files; a new plugin program comes with an update of the app (module add a plugin).
@@ -81,7 +79,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 ## 2. References
 - `input.md`: review of the product and what was approved before. `first-version.md`: what the first version does in detail.
-- `research.md`: findings R-1 to R-150. `questions.md`: open questions.
+- `research.md`: findings R-1 to R-150. `questions.md`: open questions and how each ended.
 - LV2, the Android quality guidelines, WCAG 2.2 AA, WHO and ITU-T H.870 on safe listening, GPL 3, ISO/IEC/IEEE 29148:2018, ISO/IEC 25010:2023.
 
 ## 3. Specified requirements
@@ -132,7 +130,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 - **FRB-1** The neck has six strings and frets 0 to 22, with marks at the usual frets and two at fret 12.
   Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, existing app/src/main/java/com/myguitar/app/PlayScreen.kt, proposal
   Status: built
-- **FRB-2** Fret 0 keeps its size and place while the rest of the neck moves.
+- **FRB-2** Fret 0 keeps its size and place while the rest of the neck moves. There is no separate area for strumming; the frets from 1 up use all the space beside fret 0.
   Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyGUKf2gTkWGk2Bti6BFh5yu, existing app/src/main/java/com/myguitar/app/Fretboard.kt
   Status: built
 - **FRB-3** A small neck below shows where you are; dragging it moves the neck.
@@ -193,7 +191,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 #### Core: chords
 ##### Feature: chord strings
-- **CHD-1** The lowest two strings play whole chords; the touched note is the root. None or three can be chosen in the settings.
+- **CHD-1** The lowest two strings play whole chords; the touched note is the root. So the thumb plays bass and chords there, and the four fingers play the melody on the other strings. None or three can be chosen in the settings.
   Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyVPVctNijky3fru29rryHSD, existing app/src/main/java/com/myguitar/app/Chords.kt
   Status: built
 - **CHD-2** In the chosen key each fret plays the chord of that key, A minor at first.
@@ -212,7 +210,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: R-29, proposal
   Status: new
 ##### Feature: change the type
-- **CHD-7** The left hand holds one of nine buttons and changes the type while it holds. Two other ways: the key with sevenths, or the last button stays.
+- **CHD-7** The left hand holds one of nine buttons, among them minor, major and 7, and changes the type while it holds. Two other ways: the key with sevenths, or the last button stays.
   Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyVPVctNijky3fru29rryHSD, existing app/src/main/java/com/myguitar/app/Chords.kt, existing app/src/main/java/com/myguitar/app/PlayScreen.kt, proposal
   Status: built
 - **CHD-8** The buttons can be exchanged for others: at least sus2, add9, 6, m6, 9, 7sus4, augmented and diminished seventh.
@@ -230,10 +228,10 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 #### Core: effects
 ##### Feature: the chain
-- **EFF-1** Electric goes through an amp and a cabinet, both real LV2 plugins.
-  Source: existing app/src/main/cpp/plugin_chain.cpp, existing app/src/main/cpp/lv2_host.cpp, proposal
+- **EFF-1** The player chooses Electric or Acoustic. Electric goes through an amp and a cabinet, both real LV2 plugins.
+  Source: existing app/src/main/cpp/plugin_chain.cpp, existing app/src/main/cpp/lv2_host.cpp, owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyLZNznZrB9rMPY3bFpTE7jd, proposal
   Status: built
-- **EFF-2** The chain is overdrive, amp, cabinet, delay, reverb. Each can be switched off, exchanged for another of its kind, and set. Acoustic uses delay and reverb, not the amp.
+- **EFF-2** The chain is overdrive, amp, cabinet, delay, reverb. Each can be switched off (the cabinet not after an amp model, see EFF-4), exchanged for another of its kind, and set. Acoustic uses delay and reverb, not the amp.
   Source: existing app/src/main/cpp/plugin_chain.cpp, R-39, R-41, proposal
   Status: change
 - **EFF-3** The parts of the first set: GxSD1 as overdrive, GxPlexi and GxBlueAmp as amps, GxUltraCab as cabinet, and the reverb and delay of MDA.
@@ -532,8 +530,8 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 - **PRF-2** This time varies by 1 ms at best and never by more than 3 ms while playing.
   Source: R-53, R-55, proposal
   Status: new
-- **PRF-3** No gap in the sound in ten minutes of playing six strings with the full chain. The app counts the gaps on the phone it runs on and shows them. It is promised for no phone by name; before it is promised for a kind of phone, the weakest one is named and tried. Buffer and sample rate fit the phone.
-  Source: R-55, proposal
+- **PRF-3** No gap in the sound in ten minutes of playing six strings with the full chain. The app counts the gaps on the phone it runs on and shows them. It is promised first for the phone Radek plays on, whichever that is; before it is promised for others, the weakest one is named and tried. Buffer and sample rate fit the phone.
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68Ry2zZz6uqqVEer2qs6dC6Ssz, R-55, proposal
   Status: new
 - **PRF-4** The neck is playable within two seconds after the first tap on the icon; a longer wait for sound files is shown.
   Source: existing app/src/main/java/com/myguitar/app/MainActivity.kt, proposal
