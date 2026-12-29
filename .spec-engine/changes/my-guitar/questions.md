@@ -1,8 +1,11 @@
 # Questions for Radek
 
-Nothing here holds up the specification: Radek approved it on 29 December with both points named as open. It covers both outcomes, so neither is recorded as answered.
+Nothing here holds up the specification: Radek approved it on 29 December with Q-1 and Q-2 named as open. It covers both outcomes, so neither is recorded as answered. The questions below came afterwards and are answered. All answers with the full questions are in `approvals.md`.
 
-- none
+- Q-3 | app | Add the missing controls to the screens? | not in: input, research
+  Answer: "Add them as drawn" | https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#controls-missing-on-the-screens
+- Q-4 | audio output | Add the eight points that the list for musical instruments asks for? | not in: input, research
+  Answer: "Add all eight" | https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#eight-points
 
 ## Open, to be decided later
 
