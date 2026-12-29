@@ -1,14 +1,14 @@
 # Architecture: my-guitar
 
-**Approved by Radek on 29 December 2026** ("Yes, approve and merge", on a card in the project; pull request 6). As that card said, a second Claude then checked it; its technical corrections are in this text. Later the same day the specification got eight more points ("Add all eight", `approvals.md`); the beat marks and the points under "Rules of the sound thread" come from there. The controls it found missing on the screens were added as Radek chose on a second card ("Add them as drawn", `approvals.md`). Building is not part of this approval. The text follows the approved specification `01_SRS.md`. All screens are in `screens.html`; open it in a browser. What is built and what is taken is in `feasibility.md`. The folders and what may use what are in `design.json`.
+**Approved by Radek on 29 December 2026** ("Yes, approve and merge", on a card in the project; pull request 6). As that card said, a second Claude then checked it; its technical corrections are in this text. Later the same day the specification got eight more points ("Add all eight", `approvals.md`); the beat marks and the points under "Rules of the sound thread" come from there. The controls it found missing on the screens were added as Radek chose on a second card ("Add them as drawn", `approvals.md`). Building is not part of this approval. Then Claude changed how the string is made, the promise of no gaps and one line on the page Playing (`decisions.md`); Radek has not reviewed that. The text follows the specification `01_SRS.md`. All screens are in `screens.html`; open it in a browser. What is built and what is taken is in `feasibility.md`. The folders and what may use what are in `design.json`.
 
 ## 1. Introduction and Goals
-What the app must do is in `01_SRS.md`. The order of what matters, from Radek: usable, free, fast. The design is led by three qualities:
+What the app must do is in `01_SRS.md`. The order of what matters: usable, free, fast. The design is led by three qualities:
 1. Sound at once and without gaps (PRF-1 to PRF-3).
 2. A part can be added or fail without touching the rest (FLX-1, REL-1).
 3. The neck stays the app (USE-2, APP-2).
 
-Radek decides what the product does and approves this design. Claude decides the technical part.
+Claude takes the recommended decisions and writes them down; what stays with Radek is in `01_SRS.md`, 1.5.
 
 ## 2. Architecture Constraints
 Native Android, offline, free, no sign-in, GPL 3. Effects only as LV2 plugins. One processor type: 64-bit ARM. Android 8 and newer. Programs are only loaded from the installed app, never from a folder the app can write to (R-106, R-107, R-110).
@@ -108,7 +108,7 @@ One Android app file, built by GitHub from the main branch and offered there, as
 
 ### Rules of the sound thread
 - Files, waiting, memory requests and other one-time work never run in it (PRF-6). A test build stops when one of them does.
-- The stream takes the sample rate the phone gives, and its buffer is a small multiple of the block the phone asks for; it grows when a gap is counted (PRF-3). The promise of no gaps holds for Radek's phone until the weakest other one is named and tried.
+- The stream takes the sample rate the phone gives, and its buffer is a small multiple of the block the phone asks for; it grows when a gap is counted (PRF-3). The promise of no gaps holds first for the phone Radek plays on; before it is made for others, the weakest one is named and tried.
 - A touch taken back sends its own command that ends the note with a short fade. The engine knows the finger of each held note, so a held note can't stay on without one; open strings and chords ring on as before (FRB-18, FRB-9).
 - The app never calls Android's functions that set the volume; a script looks for them in each build (SAF-1).
 - Only plugins that say in their own file that they are made for live sound (`hardRTCapable`) are taken; a script checks it (PLG-5).
@@ -161,7 +161,7 @@ The engine reports a number and the name of the part; the app words it in the la
 Checked before any plugin sees them: kind by content, not by name; size (amp model up to 20 MB, cabinet up to 2 seconds of sound, backing track up to 20 minutes); numbers finite. Then the plugin gets a test tone on a helper thread. The limits are proposals.
 
 ## 9. Architecture Decisions
-1. **The string is exchangeable** (Q-1 is open). `StringSource` has two forms, the formula and the sampler. Cost: every string test runs twice. Gain: Radek's answer changes a setting, not the app.
+1. **The string is exchangeable** (STR-1). `StringSource` has two forms, the formula and the sampler. Cost: every string test runs twice. Gain: the recordings come later without a change of the rest, and the formula plays when they can't be loaded.
 2. **One sampler for each string, and one for chords.** Each string must bend alone, and we expect a sampler to bend all its notes together (not checked; if it can bend them apart, one is enough). Cost: memory; the trial measures it.
 3. **One plugin for all amp models.** neural-amp-modeler-lv2 reads NAM and AIDA-X files. AIDA-X's own plugin is left out. It does not convert the sample rate (R-44): if the phone does not run at the rate of the model, the host converts before and after it.
 4. **Recorded cabinets through zconvo.lv2**, because it converts the sample rate and its licence is clear.
@@ -169,13 +169,13 @@ Checked before any plugin sees them: kind by content, not by name; size (amp mod
 6. **A panel over half of the neck, not full pages,** so that each change is heard while playing (APP-2). Cost: the high frets are covered meanwhile.
 7. **JSON files, no database.** There are tens of small things, not thousands.
 8. **`ServiceLoader` for the modules,** so that the core names none of them. No further library is needed.
-9. **Compose and Oboe stay.** Both are in use and work on Radek's phone.
+9. **Compose and Oboe stay.** Both are in use and work in the first version.
 10. **The assembly line can't build this app yet** (rutkala-lab/spec-engine-template, issue 153). The backlog is written in its format, so it can move there; until then Claude writes the code.
 
 ## 10. Quality Requirements
 The numbers are in `01_SRS.md`, 3.4. How each is measured:
 - Delay: the moment the app receives a touch, as PRF-1 says, against the time stamp Oboe gives for the block that holds its note. Shown under "Playing", with the variation. The time since Android's own stamp of the touch is measured apart.
-- Gaps: counted by Oboe; a test plays six strings for ten minutes with the full chain on Radek's phone.
+- Gaps: counted by Oboe; a test plays six strings for ten minutes with the full chain on a real phone, and the app counts them on every phone.
 - Clicks, pitch, loudness, difference of sounds: the engine tests with the real plugins.
 - Contrast and touch areas: tests over the colour file and the screens.
 
@@ -183,7 +183,7 @@ The numbers are in `01_SRS.md`, 3.4. How each is measured:
 | Risk | What is done |
 | :--- | :--- |
 | Amp models may need too much of the phone | trial 1, before their issues are fixed; the light setting of the plugin; EFF-9 |
-| Seven samplers may need too much memory | trial 2, only if Radek wants recordings |
+| Seven samplers may need too much memory | trial 2, before the recordings are built in |
 | Muting may feel wrong | trial 3: a second finger that rests on the same string near fret 0, against a flat finger |
 | Another bass note may be hard to reach | trial 4: two chord strings touched together, the lower one is the bass |
 | No free recording of an acoustic guitar or of a wooden body with a proven licence was found | Until a recorded guitar is found, today's string gets a recorded body; until that is found too, Acoustic stays as it is and STR-2 is open |
