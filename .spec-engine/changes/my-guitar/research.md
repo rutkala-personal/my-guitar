@@ -3,17 +3,17 @@
 29 December 2026. Three to nine sources for each module and topic, each with the exact words, a link and the day. What follows from them is in `01_SRS.md`.
 
 How it was checked:
-- A script opened every page it could reach and looked for the exact words. The pages of apple.com, tone3000.com, support.google.com, freepats.zenvoid.org and others refuse scripts here; their quotes were read through a page reader only. They are **not checked by a script**: R-1, R-2, R-3, R-4, R-5, R-6, R-9, R-10, R-11, R-16, R-17, R-18, R-19, R-20, R-22, R-23, R-24, R-25, R-26, R-29, R-30, R-31, R-32, R-33, R-34, R-35, R-36, R-37, R-38, R-40, R-41, R-45, R-46, R-49, R-50, R-53, R-54, R-60, R-61, R-67, R-68, R-70, R-79, R-80, R-88, R-92, R-93, R-95, R-98, R-99, R-101, R-102, R-103, R-108, R-110, R-112, R-113, R-114, R-115, R-116, R-117, R-119, R-120, R-121, R-122, R-127, R-128, R-129, R-132, R-133, R-134, R-135, R-136, R-137
-- A second Claude, which did not write this file, tried to disprove every line. Nothing was invented. 13 lines were dropped as empty or outdated, 6 quotes were corrected, 17 lines got another topic and about 30 new ones were added.
+* A script opened every page it could reach and looked for the exact words. The pages of apple.com, tone3000.com, support.google.com, freepats.zenvoid.org and others refuse scripts here; their quotes were read through a page reader only. They are **not checked by a script**: R-1, R-2, R-3, R-4, R-5, R-6, R-9, R-10, R-11, R-16, R-17, R-18, R-19, R-20, R-22, R-23, R-24, R-25, R-26, R-29, R-30, R-31, R-32, R-33, R-34, R-35, R-36, R-37, R-38, R-40, R-41, R-45, R-46, R-49, R-50, R-53, R-54, R-60, R-61, R-67, R-68, R-70, R-79, R-80, R-88, R-92, R-93, R-95, R-98, R-99, R-101, R-102, R-103, R-108, R-110, R-112, R-113, R-114, R-115, R-116, R-117, R-119, R-120, R-121, R-122, R-127, R-128, R-129, R-132, R-133, R-134, R-135, R-136, R-137
+* A second Claude, which did not write this file, tried to disprove every line. Nothing was invented. 13 lines were dropped as empty or outdated, 6 quotes were corrected, 17 lines got another topic and about 30 new ones were added.
 
 How to read some lines:
-- Reviews in an app store (mute, tunings, sus2, "does not really help") are what one user wrote, not a fact.
-- The 10 ms in the study on delay was measured on tiles that are struck, not on a phone. The finger alone needs about 20 ms on a phone, so it is a target for the part behind the touch.
-- The study on touch guitars had a sensor in place of the strings: it says something about the strumming hand, not about fretting.
-- Android 17 rules for apps that target it (library files, dynamic code) hold for the next target version, not for today's.
-- F-Droid allows downloaded programs when the user agrees first; Google Play does not allow them at all.
-- Not found: a freely licensed recording of an acoustic guitar with a proven licence page. One author says in a forum that theirs is CC0; the files themselves were not opened.
-- Not measured: how much of a phone's power an amp model of the NAM kind needs.
+* Reviews in an app store (mute, tunings, sus2, "does not really help") are what one user wrote, not a fact.
+* The 10 ms in the study on delay was measured on tiles that are struck, not on a phone. The finger alone needs about 20 ms on a phone, so it is a target for the part behind the touch.
+* The study on touch guitars had a sensor in place of the strings: it says something about the strumming hand, not about fretting.
+* Android 17 rules for apps that target it (library files, dynamic code) hold for the next target version, not for today's.
+* F-Droid allows downloaded programs when the user agrees first; Google Play does not allow them at all.
+* Not found: a freely licensed recording of an acoustic guitar with a proven licence page. One author says in a forum that theirs is CC0; the files themselves were not opened.
+* Not measured: how much of a phone's power an amp model of the NAM kind needs.
 
 ## fretboard
 - R-1 | fretboard | product | "You can also bend strings vertically to bend the pitch of a note up." | https://support.apple.com/guide/garageband-iphone/chs39282a88/ios | 2026-12-29
@@ -179,12 +179,15 @@ Source: R-126
 - R-131 | practice tools | practice | "The click stays out of recordings and exports." | https://raw.githubusercontent.com/Varcain/GuitarRackCraft/main/README.md | 2026-12-29
 - none | practice tools | standard | no standard for a metronome was found; the rules for sound are in the module audio output
 
+- none | practice tools | layout | a metronome is one panel with a tempo, a beat and a volume; no source on its layout was found
+
 ## Module: tunings
 Source: R-132
 - R-132 | tunings | product | "Support for world scales and temperaments, including Indian ragas, Arabic scales, and Balinese scales" | https://apps.apple.com/us/app/id1064769019?l=en-us | 2026-12-29
 - R-133 | tunings | product | "i wish there were more tuning options and a way to mute strums consistently." | https://apps.apple.com/us/app/-/id1148690279 | 2026-12-29
 - R-134 | tunings | practice | "The low E string is tuned down one whole step (to D) and the rest of the strings remain in standard tuning." | https://en.wikipedia.org/wiki/Guitar_tunings | 2026-12-29
 - R-135 | tunings | practice | "An open tuning allows the guitarist to play a chord by strumming the open strings (no strings fretted)." | https://en.wikipedia.org/wiki/Guitar_tunings | 2026-12-29
+- none | tunings | standard | tunings are a custom of players, not a standard; see practice
 - none | tunings | layout | a tuning is chosen from a list in the settings; no source on its layout was found
 
 ## Module: midi
@@ -192,5 +195,6 @@ Source: R-136
 - R-136 | midi | product | "MIDI/MPE In/Out support" | https://apps.apple.com/us/app/id1064769019?l=en-us | 2026-12-29
 - R-137 | midi | product | "MIDI Support: Connect your MIDI devices for enhanced control." | https://apps.apple.com/us/app/-/id1148690279 | 2026-12-29
 - R-138 | midi | standard | "Provides classes for sending and receiving messages using the standard MIDI" | https://developer.android.com/reference/android/media/midi/package-summary | 2026-12-29
+- none | midi | practice | no source on mistakes was looked for; to do before the design of this module
 - none | midi | layout | one switch and a list of devices; no source on its layout was found
 

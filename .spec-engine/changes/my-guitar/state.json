@@ -6,13 +6,13 @@
   ],
   "steps": {
     "input": {
-      "seal": "96ff42956232ca60eab6a2212eae438ddacedd0864b5e9f9b9045a6a6adf341d"
+      "seal": "cd05f467afc6d10437c85be5b347302d6fde74023800832acf81f50ae43f71ff"
     },
     "initial": {
-      "seal": "b0a39f48d607a87366c90aea460ed073536a9bb69b4885c5edf25f7ee3aa4c45"
+      "seal": "87ddc3f7b3235b2c01337f2301f70c40914c1a94f974404040a33e5ef9e51c6d"
     },
     "research": {
-      "seal": "61547f7e9b85e40b5f232ae6f5fa52cff0126e0e13be6950fe4c42034b9bd03a"
+      "seal": "d698a658b1545c92ca9f95fdba1fb7f5c02018db0bfd0a1639476c9bff1afba3"
     }
   }
 }
