@@ -16,8 +16,18 @@ fail() {
   adb logcat -d -t 400 | grep -iE 'myguitar|AndroidRuntime|linker|DEBUG|AAudio' | tail -80 || true
   exit 1
 }
+# Closes what Android itself puts over the app: its one-time tip about full
+# screen, and messages that another app of a slow emulator hangs.
+clear_way() {
+  local now
+  now=$(screen)
+  if grep -q 'text="my-guitar isn' <<< "$now"; then fail "the app hangs"; fi
+  if grep -q "isn't responding\|isn&apos;t responding" <<< "$now"; then tap_text Wait; fi
+  if grep -q 'text="Got it"' <<< "$now"; then tap_text "Got it"; fi
+}
 see() {
   for _ in $(seq 20); do
+    clear_way
     if screen | grep -qE "$1"; then echo "ok: $2"; return; fi
     sleep 1
   done
@@ -47,10 +57,8 @@ open() { adb shell am start -W -n $app/.MainActivity >/dev/null; }
 
 adb install -r "$apk"
 adb logcat -c
+adb shell settings put global hide_error_dialogs 1 # hangs and crashes of ours are read from the log
 open
-sleep 5
-# Android's own tip about full screen, once per phone.
-if screen | grep -q 'text="Got it"'; then tap_text "Got it"; fi
 see 'content-desc="Fretboard' "the play screen opens"
 sleep 3
 not_see 'Trying again|Starting the sound' "the sound output is open"
@@ -91,5 +99,5 @@ not_see 'Trying again|Starting the sound|not complete' "the sound works after a 
 screen | grep -E 'text="Electric"|checked="true"|selected="true"' | cut -c1-400
 screen | tr -d '\n' | grep -qE '(checked|selected)="true"[^/]*(/>)?[^/]*text="Electric"|text="Electric"[^>]*(checked|selected)="true"' \
   && echo "ok: Electric was remembered" || fail "Electric was not remembered"
-if adb logcat -d | grep -E 'FATAL EXCEPTION|Fatal signal'; then fail "the app crashed"; fi
+if adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal|ANR in $app"; then fail "the app crashed or hung"; fi
 echo "PHONE CHECK PASSED"
