@@ -41,7 +41,7 @@ Kept, and not in the app yet:
 * Tunings: standard, Drop D, DADGAD, each up to 12 semitones lower or higher; open strings follow the tuning.
 * The number of visible frets can be set, 3 to 12.
 * Ready sounds in the manner of Metallica and Eric Johnson, and a full list of genres. In the old app the list was short and changed no sound.
-* The sound plan he said yes to ("Do all from the list you proposed"): amps, cabinet and overdrive from Guitarix; amp models of the NAM and AIDA-X kind; reverb and delay from MDA. Later the sampler Sfizz, more Guitarix parts, and recorded cabinets. GxUltraCab takes no recorded cabinet; Jester's Brutal Pack was named as a free one.
+* The sound plan he said yes to ("Do all from the list you proposed"): amps, cabinet and overdrive from Guitarix (GxSD1, GxPlexi, GxBlueAmp, GxUltraCab, GxMicroAmp); amp models of the NAM and AIDA-X kind; reverb and delay from MDA. Later the sampler Sfizz, more Guitarix parts (GxSupersonic, GxCreamMachine, fuzz pedals), and recorded cabinets. GxUltraCab takes no recorded cabinet; Jester's Brutal Pack was named as a free one.
 * He wants to get plugins, "you or me", and add them to the app.
 * Settings: hidden panels for guitar, playing, frets, sound, tuning, presets; a way back to the defaults.
 * Offered in Google Play, phone in the hand, offline, free, no sign-in. Order of what matters: usable, free, fast. The greatest risk is delay.
@@ -81,4 +81,4 @@ Changed by Claude in the first version, not asked for:
 - settings.gradle.kts | names the one module of the build
 - tests/native | tests of the engine with the real plugins, on Linux
 - tests/phone/check.sh | installs and plays the app on an emulated phone
-- third_party/README.md | where the parts of others come from, and their licences
+- third_party/README.md | says in one sentence what is fetched there

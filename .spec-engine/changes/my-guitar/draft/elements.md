@@ -1,6 +1,6 @@
 # Standard elements
 
-Compared with the lists for every product and for Android of 28 December 2026.
+Compared with the lists for every product and for Android of 28 December 2026. No list for musical instruments exists yet; a first draft of one was made from this research, and the comparison with it is open.
 
 - CORE-01 | does not apply | nothing needs a sign-in
 - CORE-02 | does not apply | nothing needs a sign-in
@@ -13,10 +13,10 @@ Compared with the lists for every product and for Android of 28 December 2026.
 - CORE-09 | MNT-3
 - CORE-10 | SEC-6
 - CORE-11 | does not apply | nothing needs a sign-in
-- CORE-12 | does not apply | the maker of the app gets no data; the app says so (APP-8)
-- CORE-13 | does not apply | the maker of the app gets no data
-- CORE-14 | does not apply | the maker of the app gets no data; the player deletes own files in the app
-- CORE-15 | does not apply | the maker of the app holds no data that could leak
+- CORE-12 | APP-8, INS-9
+- CORE-13 | SEC-5
+- CORE-14 | does not apply | the maker gets only a mail or report a player sends by own choice, and it is deleted (SEC-5); own files are deleted in the app
+- CORE-15 | does not apply | the maker holds no data of players beyond a mail they send by own choice (SEC-5)
 - CORE-16 | USE-2, USE-3, USE-5
 - CORE-17 | USE-9, EFF-8
 - CORE-18 | APP-5, APP-6
@@ -32,14 +32,14 @@ Compared with the lists for every product and for Android of 28 December 2026.
 - AND-01 | INS-6, OPS-3
 - AND-02 | INS-6, INS-2
 - AND-03 | INS-3
-- AND-04 | INS-6
-- AND-05 | INS-6, APP-8
-- AND-06 | INS-6
-- AND-07 | INS-5, INS-6
+- AND-04 | INS-9
+- AND-05 | INS-9, APP-8
+- AND-06 | INS-9
+- AND-07 | INS-5, INS-9
 - AND-08 | does not apply | nothing needs a sign-in
-- AND-09 | INS-6
-- AND-10 | INS-6, APP-8
-- AND-11 | INS-6
+- AND-09 | INS-10
+- AND-10 | INS-9, APP-8
+- AND-11 | INS-9
 - AND-12 | INS-8
 - AND-13 | does not apply | there are no accounts
 - AND-14 | SEC-1
@@ -71,3 +71,5 @@ Compared with the lists for every product and for Android of 28 December 2026.
 - AND-40 | MNT-2
 - AND-41 | MNT-1
 - AND-42 | does not apply | nothing is sold
+
+AND-24 asks for upright too. On phones the app is horizontal only: Radek, 29 December.
