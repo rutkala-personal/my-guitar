@@ -2,7 +2,8 @@
   "change_id": "my-guitar",
   "kind": "existing",
   "sets": [
-    "android"
+    "android",
+    "instrument"
   ],
   "steps": {
     "input": {
