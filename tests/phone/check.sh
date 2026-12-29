@@ -48,6 +48,9 @@ open() { adb shell am start -W -n $app/.MainActivity >/dev/null; }
 adb install -r "$apk"
 adb logcat -c
 open
+sleep 5
+# Android's own tip about full screen, once per phone.
+if screen | grep -q 'text="Got it"'; then tap_text "Got it"; fi
 see 'content-desc="Fretboard' "the play screen opens"
 sleep 3
 not_see 'Trying again|Starting the sound' "the sound output is open"
