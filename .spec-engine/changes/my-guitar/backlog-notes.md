@@ -1,6 +1,6 @@
 # Notes of the second reading
 
-A second Claude, which did not write the issues, read them once on 29 December 2026: 82 issues, 21 notes. An earlier reading of 81 issues gave 25 notes, which were corrected before. The corrected issues were checked by script; no one has read them again.
+A second Claude, which did not write the issues, read them once on 29 December 2026: 82 issues, 21 notes. An earlier reading of 81 issues gave 25 notes, which were corrected before. The corrected issues were checked by script. Then another Claude read the 21 corrections again: 13 held and 9 faults were found, listed at the end. Those last corrections were checked by script and not read again.
 
 - STRING-003 | "a stroke without waiting, release or silence drops those that still wait" | R-02: on really fast slides the first fret of the next report drops the frets that still wait (FRB-11).
   Answer: Corrected in NECK-002 and STRING-003: a finger that slides on queues behind its own frets; only a new touch, a release or silence drops them.
@@ -44,3 +44,21 @@ A second Claude, which did not write the issues, read them once on 29 December 2
   Answer: Corrected: two licences added to the list.
 - FX-009 | "a later crash is the matter of FX-008" | R-03: the design keeps the note until five seconds of clean sound.
   Answer: Corrected: the last note stays for five seconds of sound.
+- APP-020 | "lose every text that no file of the app uses" | R-06: SOUND-005 and SOUND-006 come later and need texts of APP-005 that would be gone.
+  Answer: Corrected. APP-020 removes only texts that were there before APP-005.
+- OUT-008 | "blamed, which asks StartNote and then the crash note" | R-04: the last loaded part could be blamed for a crash of another one.
+  Answer: Corrected. The crash note is asked first. FX-006 now counts what it has played, so FX-009 can tell the five seconds.
+- OUT-009 | "NO_OUTPUT, PART_MISSING, PART_TOO_SLOW, PART_CRASHED" | R-06: the sentence for a failed exchange could never be chosen.
+  Answer: Corrected. A fifth kind, EXCHANGE_FAILED, comes from state 4.
+- APP-017 | "it puts the id of the old part back into the settings" | R-02: the old part would come back without its values (REL-1, APP-1).
+  Answer: Corrected. takeBack of APP-019 puts the whole place back, with a scenario in APP-017.
+- SOUND-005 | "it chooses Clean at the first start" | R-06: the file of Clean comes from SOUND-007, which it did not wait for.
+  Answer: Corrected. SOUND-005 waits for SOUND-007.
+- APP-003 | "no sound is in use" | R-02: a new phone and settings taken over looked the same, so Clean could replace the player's own values (DAT-2).
+  Answer: Corrected. The new value chooseFirst tells them apart.
+- APP-019 | "tells the listeners given to listen(function)" | R-04: a saved "play along" was not in force after a new start.
+  Answer: Corrected. listen calls the function at once with the present settings.
+- APP-005 | "Also needed, though no picture shows them" | R-06: the note on brands, the variation of the delay, the gaps and the sentence for no output were missing.
+  Answer: Corrected. Added. APP-010 uses the words of the approved picture for the loading sound.
+- FX-010 | "Polish is used only for Polish" | R-07: the scenario passed also when the language was ignored.
+  Answer: Corrected. It uses a control whose names differ, TREBLE of GxPlexi.

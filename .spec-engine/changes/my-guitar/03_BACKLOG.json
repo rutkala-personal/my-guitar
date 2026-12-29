@@ -210,7 +210,7 @@
    "ticket_id": "FX-001",
    "title": "One list of all parts",
    "release": 2,
-   "objective": "app/src/main/assets/parts.json is the one list of parts. \"chain\" holds the six plugins of the first set: id, place (overdrive, amp, cabinet, delay, reverb), name, uri, whether it is stereo, and its controls. A control has the symbol of the plugin, \"names\" with a plain name for each language ({\"en\": ..., \"pl\": ...}), lowest, highest and start value, unit, and \"main\": true for those that show at once. The symbols, ranges and start values are those of the plugin descriptions: GxSD1 DRIVE 0 to 1 (0.5), LEVEL -20 to 4 (-16), TONE 100 to 1000 (400); GxPlexi VOLUME (0.15), BASS, MID, TREBLE (0.5), PRESENSE (0.15), MASTER (0.4), all 0 to 1; GxBlueAmp VOLUME, TONE, MASTER 0 to 1 (0.5); GxUltraCab GAIN, SIZE, PUNCH, MIDS, TOP, RESONANCE 0 to 1 (0.5); MDA Delay l_delay, r_delay, feedback, fb_tone, fx_mix, output 0 to 1 (0.5, 0.27, 0.7, 0.5, 0.33, 0.5); MDA Ambience size, hf_damp, mix, output 0 to 1 (0.7, 0.7, 0.9, 0.5). The main controls are those a guitarist knows: for GxPlexi VOLUME (\"Volume\"), TREBLE (\"Tone\") and MASTER (\"Master\"). BYPASS is left out of the controls. \"software\" holds every part of others with name, version, licence, source and owner of the brand.",
+   "objective": "app/src/main/assets/parts.json is the one list of parts. \"chain\" holds the six plugins of the first set: id, place (overdrive, amp, cabinet, delay, reverb), name, uri, whether it is stereo, and its controls. A control has the symbol of the plugin, \"names\" with a plain name for each language ({\"en\": ..., \"pl\": ...}), lowest, highest and start value, unit, and \"main\": true for those that show at once. The symbols, ranges and start values are those of the plugin descriptions: GxSD1 DRIVE 0 to 1 (0.5), LEVEL -20 to 4 (-16), TONE 100 to 1000 (400); GxPlexi VOLUME (0.15), BASS, MID, TREBLE (0.5), PRESENSE (0.15), MASTER (0.4), all 0 to 1; GxBlueAmp VOLUME, TONE, MASTER 0 to 1 (0.5); GxUltraCab GAIN, SIZE, PUNCH, MIDS, TOP, RESONANCE 0 to 1 (0.5); MDA Delay l_delay, r_delay, feedback, fb_tone, fx_mix, output 0 to 1 (0.5, 0.27, 0.7, 0.5, 0.33, 0.5); MDA Ambience size, hf_damp, mix, output 0 to 1 (0.7, 0.7, 0.9, 0.5). The main controls are those a guitarist knows: for GxPlexi VOLUME (\"Volume\"), TREBLE (\"Tone\", in Polish \"Barwa\") and MASTER (\"Master\"). BYPASS is left out of the controls. \"software\" holds every part of others with name, version, licence, source and owner of the brand.",
    "module": "effects",
    "feature": "the chain",
    "requirements": [
@@ -378,12 +378,12 @@
     {
      "id": "S-FX-010-1",
      "given": "the list of parts",
-     "when": "the control MASTER of GxPlexi is asked for its name in Polish and in German",
+     "when": "the control TREBLE of GxPlexi is asked for its name in Polish and in German",
      "then": "Polish is used only for Polish",
      "examples": [
       {
        "input": "name(\"pl\"), name(\"de\")",
-       "result": "Master, Master"
+       "result": "Barwa, Tone"
       }
      ]
     },
@@ -1271,7 +1271,7 @@
    "ticket_id": "FX-006",
    "title": "The chain of five places",
    "release": 2,
-   "objective": "effects/chain.h and chain.cpp hold the class Chain with five Slots of FX-004 in the order overdrive, amp, cabinet, delay, reverb. process(left, right, frames) gets the strings in left. The sound is mono up to the cabinet and stereo from the delay on. setAcoustic(true) leaves out overdrive, amp and cabinet with a fade of 10 ms. setLevel(decibels) moves the loudness smoothly over 50 ms. Each part is timed for the LoadMeter of FX-005, and a part it names is switched off and reported by takeTooSlow(). Before each part the chain calls running(part) of FX-008, and running(none) after the last one. put(place, plugin), takeOld(place), setOn(place, on) and set(place, symbol, value) pass on to the slot and its plugin. A function given at the start, changed, is called on the sound thread at the moment a part, an on or off, or the guitar really switches. clearEchoes() calls reset() of delay and reverb. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "objective": "effects/chain.h and chain.cpp hold the class Chain with five Slots of FX-004 in the order overdrive, amp, cabinet, delay, reverb. process(left, right, frames) gets the strings in left. The sound is mono up to the cabinet and stereo from the delay on. setAcoustic(true) leaves out overdrive, amp and cabinet with a fade of 10 ms. setLevel(decibels) moves the loudness smoothly over 50 ms. Each part is timed for the LoadMeter of FX-005, and a part it names is switched off and reported by takeTooSlow(). Before each part the chain calls running(part) of FX-008, and running(none) after the last one. put(place, plugin), takeOld(place), setOn(place, on) and set(place, symbol, value) pass on to the slot and its plugin. A function given at the start, changed, is called on the sound thread at the moment a part, an on or off, or the guitar really switches. clearEchoes() calls reset() of delay and reverb. played() tells how many frames the chain has worked on. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
    "module": "effects",
    "feature": "the chain",
    "requirements": [
@@ -1332,7 +1332,7 @@
    "ticket_id": "FX-009",
    "title": "Load parts on a helper thread",
    "release": 2,
-   "objective": "effects/loader.h and loader.cpp hold the class Loader(library, chain, note). request(place, id, uri, controls) returns at once. A helper thread notes the start with StartNote of FX-007, loads the plugin with PluginLibrary of FX-003, sets its controls, plays 100 ms of silence through it, and puts it into the chain of FX-006. The note goes when the next part starts, which writes its own name, or after five seconds of sound with the last one; a crash after that is the matter of FX-008. After the fade the helper thread takes the old plugin back with takeOld and deletes it. setSampleRate(rate) loads all parts again when the output has another rate. When loading fails the old part stays, and status says whether one stayed. status(place) tells: empty, loading, ready, or failed with the reason. A newer request for the same place replaces one that still waits. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "objective": "effects/loader.h and loader.cpp hold the class Loader(library, chain, note). request(place, id, uri, controls) returns at once. A helper thread notes the start with StartNote of FX-007, loads the plugin with PluginLibrary of FX-003, sets its controls, plays 100 ms of silence through it, and puts it into the chain of FX-006. The note goes when the next part starts, which writes its own name, or after five seconds of sound with the last one, counted with played() of FX-006; a crash after that is the matter of FX-008. After the fade the helper thread takes the old plugin back with takeOld and deletes it. setSampleRate(rate) loads all parts again when the output has another rate. When loading fails the old part stays, and status says whether one stayed. status(place) tells: empty, loading, ready, or failed with the reason. A newer request for the same place replaces one that still waits. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
    "module": "effects",
    "feature": "the chain",
    "requirements": [
@@ -1786,7 +1786,7 @@
    "ticket_id": "OUT-008",
    "title": "The bridge from Kotlin to the new engine",
    "release": 2,
-   "objective": "output/bridge.cpp offers the functions of the object com.myguitar.output.Engine to Kotlin, beside the old jni_bridge.cpp: load(folder, notesFolder), start, stop, silence, pluck(string, hertz, strength, receivedNanos, afterMillis), bend, release, strum, request(place, id, uri, symbols, values), beginChange, set(place, symbol, value), setOn(place, on), setAcoustic, setLevel, status as an array of 11 numbers (0: 1 when the sound runs; 1 to 5: overdrive to reverb, 0 empty, 1 loading, 2 ready, 3 failed and empty, 4 failed and the old part stayed, 5 too slow and off; 6: delay in ms or -1; 7: its variation in ms or -1; 8: gaps; 9: problem() of OUT-006; 10: the place it is about or -1), reasons as texts, and blamed, which asks StartNote and then the crash note. stop also calls left() of FX-007. A string, place or array outside its range is ignored. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "objective": "output/bridge.cpp offers the functions of the object com.myguitar.output.Engine to Kotlin, beside the old jni_bridge.cpp: load(folder, notesFolder), start, stop, silence, pluck(string, hertz, strength, receivedNanos, afterMillis), bend, release, strum, request(place, id, uri, symbols, values), beginChange, set(place, symbol, value), setOn(place, on), setAcoustic, setLevel, status as an array of 11 numbers (0: 1 when the sound runs; 1 to 5: overdrive to reverb, 0 empty, 1 loading, 2 ready, 3 failed and empty, 4 failed and the old part stayed, 5 too slow and off; 6: delay in ms or -1; 7: its variation in ms or -1; 8: gaps; 9: problem() of OUT-006; 10: the place it is about or -1), reasons as texts, and blamed, which asks the crash note of FX-008 first, because it names the part that was really running, and StartNote only when that is empty; then it clears both. stop also calls left() of FX-007. A string, place or array outside its range is ignored. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
    "module": "audio output",
    "feature": "sound at once",
    "requirements": [
@@ -2088,7 +2088,7 @@
    "ticket_id": "OUT-009",
    "title": "The engine in Kotlin",
    "release": 2,
-   "objective": "output/Engine.kt holds the object Engine in the package com.myguitar.output, made from AudioEngine.kt. It implements Strings of NECK-002 and calls the bridge of OUT-008. apply(old, new) compares two ChainSettings of FX-012 and sends only what changed: a new part is requested, a value is set. Problem(kind, part) holds the kinds NO_OUTPUT, PART_MISSING, PART_TOO_SLOW, PART_CRASHED; there is no sentence in it. apply also requests a part when its place is switched on and the part was never loaded. onStroke is a function that Engine calls before each pluck and strum; it does nothing until APP-017 sets it. status() reads the numbers of OUT-008 into EngineStatus(running, state of each place, delay, variation, gaps, problem).",
+   "objective": "output/Engine.kt holds the object Engine in the package com.myguitar.output, made from AudioEngine.kt. It implements Strings of NECK-002 and calls the bridge of OUT-008. apply(old, new) compares two ChainSettings of FX-012 and sends only what changed: a new part is requested, a value is set. Problem(kind, part) holds the kinds NO_OUTPUT, PART_MISSING, PART_TOO_SLOW, PART_CRASHED and EXCHANGE_FAILED; there is no sentence in it. State 3 of a place gives PART_MISSING, state 4 gives EXCHANGE_FAILED. apply also requests a part when its place is switched on and the part was never loaded. onStroke is a function that Engine calls before each pluck and strum; it does nothing until APP-017 sets it. status() reads the numbers of OUT-008 into EngineStatus(running, state of each place, delay, variation, gaps, problem).",
    "module": "audio output",
    "feature": "sound at once",
    "requirements": [
@@ -2610,7 +2610,7 @@
    "ticket_id": "APP-003",
    "title": "All settings in one file, the old ones taken over",
    "release": 2,
-   "objective": "app/store/AppSettings.kt holds AppSettings (guitar electric or acoustic, ChainSettings of FX-012, ChordSettings of CHORD-001, position, id of the sound in use or none, vibrato, bend and pull at their middle value, play along with others, seen headphones; on a new phone the guitar is Electric with the first settings of FX-012 and no sound is in use) and SettingsStore, which keeps them in settings.json. app/store/OldSettings.kt reads the settings of the first version from Android's store \"my-guitar\" once, turns them into AppSettings, and leaves the old store alone. The amp of the first version, GxBlueAmp, stays with its three values.",
+   "objective": "app/store/AppSettings.kt holds AppSettings (guitar electric or acoustic, ChainSettings of FX-012, ChordSettings of CHORD-001, position, id of the sound in use or none, vibrato, bend and pull at their middle value, play along with others, seen headphones; on a new phone the guitar is Electric with the first settings of FX-012 and no sound is in use; chooseFirst is true only on a new phone and false when old settings were taken over) and SettingsStore, which keeps them in settings.json. app/store/OldSettings.kt reads the settings of the first version from Android's store \"my-guitar\" once, turns them into AppSettings, and leaves the old store alone. The amp of the first version, GxBlueAmp, stays with its three values.",
    "module": "app",
    "feature": "settings",
    "requirements": [
@@ -2650,8 +2650,8 @@
      "then": "they are all there",
      "examples": [
       {
-       "input": "key, amp, tone, position",
-       "result": "E, GxBlueAmp, 0.8, 4"
+       "input": "key, amp, tone, position, chooseFirst",
+       "result": "E, GxBlueAmp, 0.8, 4, false"
       }
      ]
     },
@@ -2722,7 +2722,7 @@
    "ticket_id": "APP-005",
    "title": "All texts of this release in English",
    "release": 2,
-   "objective": "app/src/main/res/values/strings.xml gets every text of the pages Effects, Chords, Playing, Sounds, More and About, of the message line and of the empty, waiting and broken states, as the approved pictures show them. Each problem has a full sentence for each of the five places (overdrive, amp, cabinet, delay, reverb) that says what happened and what still works; the name of the part is filled in. A failed exchange has its own sentence for each place, such as \"The amp GxPlexi could not start. The old one stays.\" Also needed, though no picture shows them: the button \"Menu\"; names for a screen reader for the nine chord buttons, the small neck and the record button; \"This phone does not report the delay.\"; \"Undo\"; \"GxPlexi made the app stop last time and is off now.\"; the reasons of SOUND-004 (too large, not a sound, from a newer app, a part is missing); \"Own sound\" and \"No sound chosen\". New names begin with the page they belong to (effects_, chords_, playing_, sounds_, more_, about_, problem_, spoken_), so they never meet a name of today. The texts of today stay until APP-020.",
+   "objective": "app/src/main/res/values/strings.xml gets every text of the pages Effects, Chords, Playing, Sounds, More and About, of the message line and of the empty, waiting and broken states, as the approved pictures show them. Each problem has a full sentence for each of the five places (overdrive, amp, cabinet, delay, reverb) that says what happened and what still works; the name of the part is filled in. A failed exchange has its own sentence for each place, such as \"The amp GxPlexi could not start. The old one stays.\" Also needed, though no picture shows them: the button \"Menu\"; names for a screen reader for the nine chord buttons, the small neck and the record button; \"This phone does not report the delay.\"; \"Undo\"; \"GxPlexi made the app stop last time and is off now.\"; the reasons of SOUND-004 (too large, not a sound, from a newer app, a part is missing); \"Own sound\" and \"No sound chosen\"; \"Names of real gear belong to their owners, who have nothing to do with this app.\"; the variation of the delay (\"varies by 1 ms\") and the sentence for one gap and for more; and a sentence for NO_OUTPUT, which belongs to no place. New names begin with the page they belong to (effects_, chords_, playing_, sounds_, more_, about_, problem_, spoken_), so they never meet a name of today. The texts of today stay until APP-020.",
    "module": "app",
    "feature": "settings",
    "requirements": [
@@ -2985,7 +2985,7 @@
    "ticket_id": "APP-019",
    "title": "One place where a setting changes",
    "release": 2,
-   "objective": "app/Session.kt holds the class Session(store, engine), the only one that changes AppSettings of APP-003. change(new) sends what differs to the engine (Engine.apply, Guitar electric or acoustic), tells the listeners given to listen(function), and saves it, at most four times a second, and at once when the app is left. start(blamed) sends everything once; the blamed part is switched off first and reported as PART_CRASHED.",
+   "objective": "app/Session.kt holds the class Session(store, engine), the only one that changes AppSettings of APP-003. change(new) sends what differs to the engine (Engine.apply, Guitar electric or acoustic), tells the listeners given to listen(function), which also calls the function at once with the present settings, and saves it, at most four times a second, and at once when the app is left. When a part is exchanged, change remembers the whole place (part, on or off, values) as it was, unless that place is still loading. takeBack(place) puts it back, tells the listeners and saves, and sends nothing to the engine, where the old part still plays with its values. start(blamed) sends everything once; the blamed part is switched off first and reported as PART_CRASHED.",
    "module": "app",
    "feature": "settings",
    "requirements": [
@@ -3054,7 +3054,7 @@
    "ticket_id": "APP-010",
    "title": "The message line",
    "release": 2,
-   "objective": "app/MessageLine.kt holds the class Messages and the composable MessageLine above the neck. A Problem of OUT-009 becomes a sentence in the language of the phone. The line has one place: a problem comes before a hint, a newer problem before an older one. It can be closed, comes back only when the problem is new, and never covers the strings. The wait for the sound shows only after two seconds.",
+   "objective": "app/MessageLine.kt holds the class Messages and the composable MessageLine above the neck. A Problem of OUT-009 becomes a sentence in the language of the phone; EXCHANGE_FAILED says that the old part stays, PART_MISSING that the guitar sounds without it. The line has one place: a problem comes before a hint, a newer problem before an older one. It can be closed, comes back only when the problem is new, and never covers the strings. The wait for the sound shows only after two seconds.",
    "module": "app",
    "feature": "settings",
    "requirements": [
@@ -3090,7 +3090,7 @@
      "examples": [
       {
        "input": "text at 1.9 s, at 2.1 s",
-       "result": "none, The sound is loading, a few seconds more."
+       "result": "none, The sound of the strings is loading, a few seconds more."
       }
      ]
     },
@@ -3622,7 +3622,7 @@
    "ticket_id": "APP-017",
    "title": "The app starts with the new screen and the new engine",
    "release": 2,
-   "objective": "app/MainActivity.kt shows MainScreen of APP-016, starts output.Engine, SoundFocus of OUT-010, Outputs of OUT-011 and BluetoothHint of OUT-012, and reads the settings before the first picture. It connects Engine.onStroke to touched() of SoundFocus, playAlong of SoundFocus to Session.listen, and once a second gives the problem in Engine.status() to Messages. When an exchange failed and the old part stayed, it puts the id of the old part back into the settings. Plugins load beside the start, so the neck is there at once. Session of APP-019 is started with the part that the engine blames. The old files PlayScreen.kt, Fretboard.kt, Chords.kt, Settings.kt and AudioEngine.kt of this folder and their tests are removed; their tests live on in the folders of the modules.",
+   "objective": "app/MainActivity.kt shows MainScreen of APP-016, starts output.Engine, SoundFocus of OUT-010, Outputs of OUT-011 and BluetoothHint of OUT-012, and reads the settings before the first picture. It connects Engine.onStroke to touched() of SoundFocus, playAlong of SoundFocus to Session.listen, and once a second gives the problem in Engine.status() to Messages. When an exchange failed and the old part stayed, it calls takeBack(place) of Session, so the old part is there again with all its values. Plugins load beside the start, so the neck is there at once. Session of APP-019 is started with the part that the engine blames. The old files PlayScreen.kt, Fretboard.kt, Chords.kt, Settings.kt and AudioEngine.kt of this folder and their tests are removed; their tests live on in the folders of the modules.",
    "module": "app",
    "feature": "settings",
    "requirements": [
@@ -3690,6 +3690,18 @@
        "result": "<= 2000 ms"
       }
      ]
+    },
+    {
+     "id": "S-APP-017-3",
+     "given": "GxPlexi with MASTER 0.9 plays and the exchange for GxBlueAmp fails",
+     "when": "the settings are read",
+     "then": "the old part and its value are there",
+     "examples": [
+      {
+       "input": "id, MASTER",
+       "result": "GxPlexi, 0.9"
+      }
+     ]
     }
    ]
   },
@@ -3697,7 +3709,7 @@
    "ticket_id": "APP-020",
    "title": "The texts of the old screens go",
    "release": 2,
-   "objective": "app/src/main/res/values/strings.xml and app/src/main/res/values-pl/strings.xml lose every text that no file of the app uses since APP-017 removed the old screens. No other text changes.",
+   "objective": "app/src/main/res/values/strings.xml and app/src/main/res/values-pl/strings.xml lose every text that was there before APP-005 (its name begins with none of the groups of APP-005) and that no file of the app uses since APP-017 removed the old screens. Texts of the new groups stay, also those whose page comes in a later issue.",
    "module": "app",
    "feature": "settings",
    "requirements": [
@@ -3720,11 +3732,11 @@
     {
      "id": "S-APP-020-1",
      "given": "both files after APP-017",
-     "when": "the names are searched in app/src/main",
+     "when": "the names that belong to no group of APP-005 are searched in app/src/main",
      "then": "each one is used",
      "examples": [
       {
-       "input": "names without a use",
+       "input": "old names without a use",
        "result": "0"
       }
      ]
@@ -4343,10 +4355,72 @@
    ]
   },
   {
+   "ticket_id": "SOUND-007",
+   "title": "Ready sounds: Crunch and Clean",
+   "release": 2,
+   "objective": "New files in app/src/main/assets/sounds. Crunch (\"classic rock\"): GxPlexi with VOLUME about 0.45, GxUltraCab, a little reverb. Clean (\"bright, no amp drive\"): GxBlueAmp with VOLUME about 0.2, GxUltraCab with more TOP, reverb. The values are starting points: the sound tests set them so that the loudness measured with OUT-004 is the same as that of the others within 3 dB. Each has its name and text in English and Polish.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SND-1",
+    "SND-4"
+   ],
+   "depends_on": [
+    "SOUND-001",
+    "OUT-004",
+    "FX-001",
+    "OUT-002"
+   ],
+   "target_files": [
+    "app/src/main/assets/sounds/01-crunch.json",
+    "app/src/main/assets/sounds/02-clean.json"
+   ],
+   "new_files": [
+    "app/src/main/assets/sounds/01-crunch.json",
+    "app/src/main/assets/sounds/02-clean.json"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/assets/parts.json",
+    "app/src/main/java/com/myguitar/sounds/Sound.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-007-1",
+     "given": "the ready sounds so far",
+     "when": "the same riff is played with each at equal loudness",
+     "then": "every two differ by more than 3 dB in one octave",
+     "examples": [
+      {
+       "input": "Crunch and Clean against each one before",
+       "result": "> 3 dB in at least one octave"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-007-2",
+     "given": "the sound Clean at its loudness",
+     "when": "Crunch and Clean is played after it",
+     "then": "the loudness stays",
+     "examples": [
+      {
+       "input": "difference in LUFS",
+       "result": "<= 3"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "ticket_id": "SOUND-005",
    "title": "The page Sounds and the button above the neck",
    "release": 2,
-   "objective": "sounds/SoundsPage.kt shows the list of the approved picture: name, small text, star, the one in use marked, and \"Save as new\". One tap changes the sound with SOUND-003, also while a note rings. sounds/SoundsModule.kt makes it a Module on the first place of the menu; its button above the neck shows the name of the sound and opens the page. When a setting differs from the sound, the name gets a dot. On a new phone, where no old settings were taken over, it chooses Clean at the first start; with settings taken over from the first version the button says \"Own sound\" until one is chosen.",
+   "objective": "sounds/SoundsPage.kt shows the list of the approved picture: name, small text, star, the one in use marked, and \"Save as new\". One tap changes the sound with SOUND-003, also while a note rings. sounds/SoundsModule.kt makes it a Module on the first place of the menu; its button above the neck shows the name of the sound and opens the page. When a setting differs from the sound, the name gets a dot. When chooseFirst of APP-003 is true, it chooses Clean at the first start and sets chooseFirst to false; with settings taken over from the first version the button says \"Own sound\" until one is chosen.",
    "module": "sounds",
    "feature": "ready sounds",
    "requirements": [
@@ -4356,6 +4430,8 @@
    "depends_on": [
     "SOUND-002",
     "SOUND-003",
+    "SOUND-007",
+    "APP-003",
     "APP-017"
    ],
    "target_files": [
@@ -4374,7 +4450,8 @@
     "app/src/main/java/com/myguitar/app/Controls.kt",
     "app/src/main/java/com/myguitar/sounds/store/OwnSounds.kt",
     "app/src/main/java/com/myguitar/sounds/SoundChange.kt",
-    "app/src/main/java/com/myguitar/sounds/ReadySounds.kt"
+    "app/src/main/java/com/myguitar/sounds/ReadySounds.kt",
+    "app/src/main/java/com/myguitar/app/store/AppSettings.kt"
    ],
    "uses": [],
    "acceptance_criteria_gherkin": [
@@ -4460,68 +4537,6 @@
       {
        "input": "entries",
        "result": "Star, Send"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "ticket_id": "SOUND-007",
-   "title": "Ready sounds: Crunch and Clean",
-   "release": 2,
-   "objective": "New files in app/src/main/assets/sounds. Crunch (\"classic rock\"): GxPlexi with VOLUME about 0.45, GxUltraCab, a little reverb. Clean (\"bright, no amp drive\"): GxBlueAmp with VOLUME about 0.2, GxUltraCab with more TOP, reverb. The values are starting points: the sound tests set them so that the loudness measured with OUT-004 is the same as that of the others within 3 dB. Each has its name and text in English and Polish.",
-   "module": "sounds",
-   "feature": "ready sounds",
-   "requirements": [
-    "SND-1",
-    "SND-4"
-   ],
-   "depends_on": [
-    "SOUND-001",
-    "OUT-004",
-    "FX-001",
-    "OUT-002"
-   ],
-   "target_files": [
-    "app/src/main/assets/sounds/01-crunch.json",
-    "app/src/main/assets/sounds/02-clean.json"
-   ],
-   "new_files": [
-    "app/src/main/assets/sounds/01-crunch.json",
-    "app/src/main/assets/sounds/02-clean.json"
-   ],
-   "started_by": [],
-   "remove": [],
-   "divide": [],
-   "read": [
-    "app/src/main/assets/parts.json",
-    "app/src/main/java/com/myguitar/sounds/Sound.kt"
-   ],
-   "uses": [
-    "format: sound"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-SOUND-007-1",
-     "given": "the ready sounds so far",
-     "when": "the same riff is played with each at equal loudness",
-     "then": "every two differ by more than 3 dB in one octave",
-     "examples": [
-      {
-       "input": "Crunch and Clean against each one before",
-       "result": "> 3 dB in at least one octave"
-      }
-     ]
-    },
-    {
-     "id": "S-SOUND-007-2",
-     "given": "the sound Clean at its loudness",
-     "when": "Crunch and Clean is played after it",
-     "then": "the loudness stays",
-     "examples": [
-      {
-       "input": "difference in LUFS",
-       "result": "<= 3"
       }
      ]
     }
