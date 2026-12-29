@@ -1,0 +1,4907 @@
+{
+ "tickets": [
+  {
+   "ticket_id": "BUILD-001",
+   "title": "Build scripts know the JSON library",
+   "release": 2,
+   "objective": "The app can read and write JSON through kotlinx-serialization. `build.gradle.kts` gets the Kotlin serialization plugin in the version of the Kotlin plugin already there; `app/build.gradle.kts` applies it and adds kotlinx-serialization-json 1.7.x for Kotlin 2.x.",
+   "module": "install and update",
+   "feature": "get it",
+   "requirements": [
+    "DAT-2",
+    "INS-3"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "build.gradle.kts",
+    "app/build.gradle.kts"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [
+    "package: org.jetbrains.kotlinx:kotlinx-serialization-json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-BUILD-001-1",
+     "given": "the two build files",
+     "when": "the app is built",
+     "then": "a class marked @Serializable is written as JSON",
+     "examples": [
+      {
+       "input": "@Serializable data class P(val a: Int); Json.encodeToString(P(1))",
+       "result": "{\"a\":1}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "BUILD-002",
+   "title": "Fetch and build the overdrive, the second amp, delay and reverb",
+   "release": 2,
+   "objective": "scripts/fetch_deps.sh also fetches GxSD1.lv2 and GxPlexi.lv2 (submodules of GxPlugins.lv2) and mda-lv2 at one fixed commit. scripts/build_plugins_arm64.sh builds them for arm64 beside GxBlueAmp and GxUltraCab, without their windows. From mda-lv2 only Delay and Ambience are kept. Every library is aligned to 16 KB pages.",
+   "module": "install and update",
+   "feature": "get it",
+   "requirements": [
+    "CMT-2",
+    "CON-3"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "scripts/fetch_deps.sh",
+    "scripts/build_plugins_arm64.sh"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [
+    "tool: GxPlugins.lv2",
+    "tool: mda-lv2"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-BUILD-002-1",
+     "given": "a fresh copy of the repository",
+     "when": "both scripts have run",
+     "then": "the folder of plugins holds six bundles",
+     "examples": [
+      {
+       "input": "ls app/src/main/assets/plugins",
+       "result": "GxBlueAmp.lv2 GxPlexi.lv2 GxSD1.lv2 GxUltraCab.lv2 mda-Ambience.lv2 mda-Delay.lv2"
+      }
+     ]
+    },
+    {
+     "id": "S-BUILD-002-2",
+     "given": "the six built libraries",
+     "when": "their load segments are read with llvm-readelf",
+     "then": "each is aligned to 16 KB",
+     "examples": [
+      {
+       "input": "libgx_plexi.so",
+       "result": "LOAD align 0x4000"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "BUILD-003",
+   "title": "The list of modules is written by the build",
+   "release": 2,
+   "objective": "A task in app/build.gradle.kts searches app/src/main/java for classes that implement `com.myguitar.app.Module` and writes their full names, one per line and sorted, to META-INF/services/com.myguitar.app.Module in the generated resources of the app. No file in the repository names a module.",
+   "module": "install and update",
+   "feature": "get it",
+   "requirements": [
+    "FLX-1",
+    "MNT-2"
+   ],
+   "depends_on": [
+    "BUILD-001"
+   ],
+   "target_files": [
+    "app/build.gradle.kts"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-BUILD-003-1",
+     "given": "a class \"class SoundsModule : Module\" in the package com.myguitar.sounds",
+     "when": "the app is built",
+     "then": "the list names it",
+     "examples": [
+      {
+       "input": "unzip -p app.apk META-INF/services/com.myguitar.app.Module",
+       "result": "com.myguitar.sounds.SoundsModule"
+      }
+     ]
+    },
+    {
+     "id": "S-BUILD-003-2",
+     "given": "no class that implements Module",
+     "when": "the app is built",
+     "then": "the build passes and the list is empty",
+     "examples": [
+      {
+       "input": "size of META-INF/services/com.myguitar.app.Module",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "BUILD-004",
+   "title": "A script checks the finished app file",
+   "release": 2,
+   "objective": "scripts/check_app.sh takes an app file and refuses it, with the reason and exit code 1, when it asks for a permission outside a short list in the script (today the list holds only DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, which androidx.core adds and which belongs to the app itself), when it is debuggable or holds a class with \"Test\" at the end of its name in com.myguitar, or when a library in it is not aligned to 16 KB.",
+   "module": "install and update",
+   "feature": "get it",
+   "requirements": [
+    "SEC-2",
+    "SEC-7",
+    "CMT-2"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "scripts/check_app.sh"
+   ],
+   "new_files": [
+    "scripts/check_app.sh"
+   ],
+   "started_by": [
+    "by hand: scripts/check_app.sh app-release.apk"
+   ],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-BUILD-004-1",
+     "given": "an app file that asks for android.permission.INTERNET",
+     "when": "the script runs",
+     "then": "it refuses the file",
+     "examples": [
+      {
+       "input": "scripts/check_app.sh with-internet.apk",
+       "result": "refused: permission android.permission.INTERNET"
+      }
+     ]
+    },
+    {
+     "id": "S-BUILD-004-2",
+     "given": "an app file with a debuggable build",
+     "when": "the script runs",
+     "then": "it refuses the file",
+     "examples": [
+      {
+       "input": "scripts/check_app.sh debug.apk",
+       "result": "refused: debuggable"
+      }
+     ]
+    },
+    {
+     "id": "S-BUILD-004-3",
+     "given": "the app file of the main branch",
+     "when": "the script runs",
+     "then": "it accepts the file",
+     "examples": [
+      {
+       "input": "scripts/check_app.sh app-release.apk",
+       "result": "accepted"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-001",
+   "title": "One list of all parts",
+   "release": 2,
+   "objective": "app/src/main/assets/parts.json is the one list of parts. \"chain\" holds the six plugins of the first set: id, place (overdrive, amp, cabinet, delay, reverb), name, uri, whether it is stereo, and its controls. A control has the symbol of the plugin, \"names\" with a plain name for each language ({\"en\": ..., \"pl\": ...}), lowest, highest and start value, unit, and \"main\": true for those that show at once. The symbols, ranges and start values are those of the plugin descriptions: GxSD1 DRIVE 0 to 1 (0.5), LEVEL -20 to 4 (-16), TONE 100 to 1000 (400); GxPlexi VOLUME (0.15), BASS, MID, TREBLE (0.5), PRESENSE (0.15), MASTER (0.4), all 0 to 1; GxBlueAmp VOLUME, TONE, MASTER 0 to 1 (0.5); GxUltraCab GAIN, SIZE, PUNCH, MIDS, TOP, RESONANCE 0 to 1 (0.5); MDA Delay l_delay, r_delay, feedback, fb_tone, fx_mix, output 0 to 1 (0.5, 0.27, 0.7, 0.5, 0.33, 0.5); MDA Ambience size, hf_damp, mix, output 0 to 1 (0.7, 0.7, 0.9, 0.5). The main controls are those a guitarist knows: for GxPlexi VOLUME (\"Volume\"), TREBLE (\"Tone\") and MASTER (\"Master\"). BYPASS is left out of the controls. \"software\" holds every part of others with name, version, licence, source and owner of the brand.",
+   "module": "effects",
+   "feature": "the chain",
+   "requirements": [
+    "EFF-3",
+    "FLX-1",
+    "STD-1",
+    "STD-2"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "app/src/main/assets/parts.json"
+   ],
+   "new_files": [
+    "app/src/main/assets/parts.json"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [
+    "format: parts"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-001-1",
+     "given": "the list",
+     "when": "the parts of the place \"amp\" are read",
+     "then": "there are two, GxPlexi first",
+     "examples": [
+      {
+       "input": "chain where place = amp, names",
+       "result": "GxPlexi, GxBlueAmp"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-001-2",
+     "given": "the list",
+     "when": "the main controls of GxPlexi are read",
+     "then": "they are three with plain names",
+     "examples": [
+      {
+       "input": "main controls of GxPlexi",
+       "result": "Volume, Tone, Master"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-001-3",
+     "given": "the list",
+     "when": "the control LEVEL of GxSD1 is read",
+     "then": "its range and start value are those of the plugin",
+     "examples": [
+      {
+       "input": "LEVEL of GxSD1",
+       "result": "-20 to 4, start -16"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "BUILD-005",
+   "title": "A script checks the list of parts",
+   "release": 2,
+   "objective": "scripts/check_parts.sh compares app/src/main/assets/parts.json with the repository. It refuses, with the reason and exit code 1: a folder fetched by scripts/fetch_deps.sh that no entry of \"software\" names; an entry without version, licence or source; a licence outside MIT, BSD, ISC, Apache-2.0, Apache-2.0 WITH LLVM-exception, CC0-1.0, CC-BY-4.0, LGPL, GPL-2.0-or-later, GPL-3.0 and GPL-3.0-or-later; and any file ending in .nam, .aidax or .wav under app/src/main/assets that no entry names.",
+   "module": "install and update",
+   "feature": "get it",
+   "requirements": [
+    "STD-1",
+    "STD-3"
+   ],
+   "depends_on": [
+    "FX-001",
+    "BUILD-002"
+   ],
+   "target_files": [
+    "scripts/check_parts.sh"
+   ],
+   "new_files": [
+    "scripts/check_parts.sh"
+   ],
+   "started_by": [
+    "by hand: scripts/check_parts.sh"
+   ],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "scripts/fetch_deps.sh",
+    "app/src/main/assets/parts.json"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-BUILD-005-1",
+     "given": "the list without the entry \"lilv\"",
+     "when": "the script runs",
+     "then": "it refuses",
+     "examples": [
+      {
+       "input": "scripts/check_parts.sh",
+       "result": "refused: lilv is fetched and not in the list"
+      }
+     ]
+    },
+    {
+     "id": "S-BUILD-005-2",
+     "given": "a file app/src/main/assets/x.nam that no entry names",
+     "when": "the script runs",
+     "then": "it refuses",
+     "examples": [
+      {
+       "input": "scripts/check_parts.sh",
+       "result": "refused: x.nam is not in the list"
+      }
+     ]
+    },
+    {
+     "id": "S-BUILD-005-3",
+     "given": "the list as it is",
+     "when": "the script runs",
+     "then": "it accepts",
+     "examples": [
+      {
+       "input": "scripts/check_parts.sh",
+       "result": "accepted"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-010",
+   "title": "The list of parts in Kotlin",
+   "release": 2,
+   "objective": "effects/Parts.kt reads the \"chain\" of app/src/main/assets/parts.json into Part(id, place, name, uri, stereo, controls) and Control(symbol, names, low, high, start, unit, main); names is a map from language to name, so another language needs only the file. PartList.parse(text) needs no Android class. PartList.at(place) keeps the order of the file. Control.name(language) returns the name in that language, and the English one when it is missing.",
+   "module": "effects",
+   "feature": "the chain",
+   "requirements": [
+    "EFF-6",
+    "USE-6",
+    "FLX-1"
+   ],
+   "depends_on": [
+    "BUILD-001",
+    "FX-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/effects/Parts.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/effects/Parts.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/assets/parts.json"
+   ],
+   "uses": [
+    "format: parts",
+    "package: org.jetbrains.kotlinx:kotlinx-serialization-json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-010-1",
+     "given": "the list of parts",
+     "when": "the control MASTER of GxPlexi is asked for its name in Polish and in German",
+     "then": "Polish is used only for Polish",
+     "examples": [
+      {
+       "input": "name(\"pl\"), name(\"de\")",
+       "result": "Master, Master"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-010-2",
+     "given": "a list with one more part in the place \"delay\"",
+     "when": "it is read",
+     "then": "the part is there without a change of the program",
+     "examples": [
+      {
+       "input": "at(DELAY).size",
+       "result": "2"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-010-3",
+     "given": "the list of parts",
+     "when": "the controls of GxUltraCab are split",
+     "then": "those that are not main come second",
+     "examples": [
+      {
+       "input": "controls that are not main",
+       "result": "none is lost: 6 controls in total"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-011",
+   "title": "The plugin files of all makers are prepared",
+   "release": 2,
+   "objective": "effects/PluginFiles.kt is PluginFiles from the file AudioEngine.kt, in the package com.myguitar.effects. It copies the descriptions out and points each to its library in the folder of the installed app. New: it does so for every library name, not only for those that begin with gx_, and it writes the folder again only when the version of the app or the folder of its libraries has changed.",
+   "module": "effects",
+   "feature": "the chain",
+   "requirements": [
+    "EFF-3",
+    "PRF-4"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "app/src/main/java/com/myguitar/effects/PluginFiles.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/effects/PluginFiles.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/AudioEngine.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-011-1",
+     "given": "the line \"lv2:binary <Delay.so>\" of MDA",
+     "when": "the description is prepared for the folder /lib",
+     "then": "it points to the installed library",
+     "examples": [
+      {
+       "input": "pointTo(\"/lib\", \"lv2:binary <Delay.so>\")",
+       "result": "lv2:binary <file:///lib/libDelay.so>"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-011-2",
+     "given": "the folder was written by version 12 for the libraries in /lib",
+     "when": "version 12 starts again with /lib",
+     "then": "no file is written",
+     "examples": [
+      {
+       "input": "files written",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-012",
+   "title": "The settings of the chain",
+   "release": 2,
+   "objective": "effects/ChainSettings.kt holds ChainSettings: for each of the five places the id of the part or none, on or off, and the values of its controls; and the loudness in dB from -12 to 12. It is @Serializable. withPart(place, id) starts with the start values of that part and keeps the other places. A value outside its range is moved to the nearest end when it is read. The first settings are GxSD1 off, GxPlexi, GxUltraCab, MDA Delay off, MDA Ambience with mix 0.2.",
+   "module": "effects",
+   "feature": "the chain",
+   "requirements": [
+    "EFF-2",
+    "EFF-6",
+    "DAT-2"
+   ],
+   "depends_on": [
+    "FX-010"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/effects/ChainSettings.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/effects/ChainSettings.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/effects/Parts.kt"
+   ],
+   "uses": [
+    "format: settings"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-012-1",
+     "given": "settings with GxPlexi and MASTER 0.9",
+     "when": "withPart(AMP, \"GxBlueAmp\") is called",
+     "then": "the new part has its start values",
+     "examples": [
+      {
+       "input": "value of MASTER",
+       "result": "0.5"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-012-2",
+     "given": "saved settings with VOLUME 3.0 for GxPlexi",
+     "when": "they are read",
+     "then": "the value is inside the range",
+     "examples": [
+      {
+       "input": "value of VOLUME",
+       "result": "1.0"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-012-3",
+     "given": "the first settings",
+     "when": "the places that are on are listed",
+     "then": "overdrive and delay are off",
+     "examples": [
+      {
+       "input": "places that are on",
+       "result": "amp, cabinet, reverb"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-001",
+   "title": "The build takes every sound file of every module",
+   "release": 2,
+   "objective": "app/src/main/cpp/CMakeLists.txt and tests/native/CMakeLists.txt take all *.cpp files in the folders strings, effects and output by themselves, beside the old files as long as these exist. The one for the tests builds one program from each file tests/native/*/*_test.cpp. A new module needs no change here: every folder under app/src/main/cpp counts. The one for the tests leaves out output/stream.cpp and output/bridge.cpp, which need Android.",
+   "module": "audio output",
+   "feature": "sound at once",
+   "requirements": [
+    "FLX-1",
+    "MNT-2"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "app/src/main/cpp/CMakeLists.txt",
+    "tests/native/CMakeLists.txt"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-001-1",
+     "given": "a new file app/src/main/cpp/strings/x.cpp",
+     "when": "the engine is built",
+     "then": "the file is compiled",
+     "examples": [
+      {
+       "input": "cmake --build",
+       "result": "x.cpp.o exists"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-001-2",
+     "given": "a new file in tests/native/effects that ends in _test.cpp",
+     "when": "the tests are built",
+     "then": "there is a program with its name",
+     "examples": [
+      {
+       "input": "slot_test.cpp",
+       "result": "slot_test"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-005",
+   "title": "Notice a part that is too slow",
+   "release": 2,
+   "objective": "effects/load_meter.h holds the class LoadMeter. add(place, seconds) after each part and endBlock(blockSeconds) feed it. slowest() returns a place when one part has used more than 50 percent of the time of the blocks over one second, or when all together have used more than 80 percent; then it is the part that used most. Otherwise it returns none. It counts with fixed memory and allocates nothing. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "effects",
+   "feature": "when a part fails",
+   "requirements": [
+    "EFF-9",
+    "PRF-3"
+   ],
+   "depends_on": [
+    "OUT-001"
+   ],
+   "target_files": [
+    "app/src/main/cpp/effects/load_meter.h"
+   ],
+   "new_files": [
+    "app/src/main/cpp/effects/load_meter.h"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-005-1",
+     "given": "blocks of 4 ms",
+     "when": "the amp takes 2.4 ms in each block for one second",
+     "then": "the amp is named",
+     "examples": [
+      {
+       "input": "amp 2.4 ms of 4 ms, 250 blocks",
+       "result": "amp"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-005-2",
+     "given": "blocks of 4 ms",
+     "when": "amp 1.8 ms, reverb 0.9 ms and cabinet 0.7 ms in each block for one second",
+     "then": "the part that needs most is named",
+     "examples": [
+      {
+       "input": "together 3.4 ms of 4 ms",
+       "result": "amp"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-005-3",
+     "given": "blocks of 4 ms",
+     "when": "the amp takes 2.4 ms in one block only",
+     "then": "nothing is named",
+     "examples": [
+      {
+       "input": "1 slow block of 250",
+       "result": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-007",
+   "title": "Remember which part was starting",
+   "release": 2,
+   "objective": "effects/start_note.h holds the class StartNote(folder). begin(part) writes the id of the part to the file starting.txt and syncs it to the disk; end() removes the file; left() removes it too; the bridge of OUT-008 calls it when the sound is stopped. blamed() returns the id that an earlier start left behind, or none. One name stands there at a time. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "effects",
+   "feature": "when a part fails",
+   "requirements": [
+    "REL-1",
+    "EFF-8"
+   ],
+   "depends_on": [
+    "OUT-001"
+   ],
+   "target_files": [
+    "app/src/main/cpp/effects/start_note.h"
+   ],
+   "new_files": [
+    "app/src/main/cpp/effects/start_note.h"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-007-1",
+     "given": "begin(\"GxPlexi\") was called and the app was killed",
+     "when": "the app starts again",
+     "then": "the part is named",
+     "examples": [
+      {
+       "input": "blamed()",
+       "result": "GxPlexi"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-007-2",
+     "given": "begin(\"GxPlexi\") and then left() were called",
+     "when": "the app starts again",
+     "then": "no part is named",
+     "examples": [
+      {
+       "input": "blamed()",
+       "result": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-008",
+   "title": "Note the running part when the app crashes",
+   "release": 2,
+   "objective": "effects/crash_note.h and crash_note.cpp write the id of the part that is running to the file crashed.txt when a signal SIGSEGV, SIGBUS, SIGFPE, SIGILL or SIGABRT ends the app, and then call the handler that was there before, so Android still makes its own report. The file is opened at the start; the handler uses only write() and fsync(), and writes only when a part was running and the signal came on the sound thread. running(part) costs one atomic store; the chain of FX-006 calls it before each part, and running(none) after the last. blamed() returns the id and empties the file without removing it, and is called before the handler is set. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "effects",
+   "feature": "when a part fails",
+   "requirements": [
+    "REL-1"
+   ],
+   "depends_on": [
+    "FX-007"
+   ],
+   "target_files": [
+    "app/src/main/cpp/effects/crash_note.h",
+    "app/src/main/cpp/effects/crash_note.cpp"
+   ],
+   "new_files": [
+    "app/src/main/cpp/effects/crash_note.h",
+    "app/src/main/cpp/effects/crash_note.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/effects/start_note.h"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-008-1",
+     "given": "running(\"mda-Delay\") was called",
+     "when": "the process gets SIGSEGV",
+     "then": "the next start names the part",
+     "examples": [
+      {
+       "input": "blamed()",
+       "result": "mda-Delay"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-008-2",
+     "given": "a handler was installed before",
+     "when": "the process gets SIGSEGV",
+     "then": "that handler runs too",
+     "examples": [
+      {
+       "input": "calls of the earlier handler",
+       "result": "1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "STRING-001",
+   "title": "Six steps of touch, from soft to hard",
+   "release": 2,
+   "objective": "strings/plucked_string.h and plucked_string.cpp hold the class PluckedString from karplus_strong.h and karplus_strong.cpp, with everything it does today. New: a harder stroke is not only louder but brighter, because its burst of noise is filtered less. From the softest (0.12) to the hardest (0.38) the level rises by at least 6 dB in a smooth curve. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "strings",
+   "feature": "sound of a string",
+   "requirements": [
+    "STR-4"
+   ],
+   "depends_on": [
+    "OUT-001"
+   ],
+   "target_files": [
+    "app/src/main/cpp/strings/plucked_string.h",
+    "app/src/main/cpp/strings/plucked_string.cpp"
+   ],
+   "new_files": [
+    "app/src/main/cpp/strings/plucked_string.h",
+    "app/src/main/cpp/strings/plucked_string.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/karplus_strong.h",
+    "app/src/main/cpp/karplus_strong.cpp"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-STRING-001-1",
+     "given": "the low E",
+     "when": "it is struck with 0.12 and with 0.38",
+     "then": "the second is at least 6 dB louder and its spectral centre is higher",
+     "examples": [
+      {
+       "input": "level difference, centre difference",
+       "result": ">= 6 dB, > 0 Hz"
+      }
+     ]
+    },
+    {
+     "id": "S-STRING-001-2",
+     "given": "ten strengths in equal steps from 0.12 to 0.38",
+     "when": "each is played",
+     "then": "no two neighbours differ by more than 1 dB",
+     "examples": [
+      {
+       "input": "largest difference",
+       "result": "<= 1 dB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "STRING-002",
+   "title": "No two strokes are the same",
+   "release": 2,
+   "objective": "In strings/plucked_string.cpp each stroke starts with noise that no stroke before had, and the place where the string is struck moves by up to 3 percent of its length. Pitch and loudness stay: the level of two equal strokes differs by less than 0.5 dB.",
+   "module": "strings",
+   "feature": "sound of a string",
+   "requirements": [
+    "STR-5"
+   ],
+   "depends_on": [
+    "STRING-001"
+   ],
+   "target_files": [
+    "app/src/main/cpp/strings/plucked_string.cpp"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/strings/plucked_string.h"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-STRING-002-1",
+     "given": "one string",
+     "when": "the same note is struck twice with the same strength",
+     "then": "the two sounds are not the same",
+     "examples": [
+      {
+       "input": "largest difference of two samples in the first 50 ms",
+       "result": "> 0.001"
+      }
+     ]
+    },
+    {
+     "id": "S-STRING-002-2",
+     "given": "one string",
+     "when": "the same note is struck twenty times",
+     "then": "the level stays",
+     "examples": [
+      {
+       "input": "largest level difference",
+       "result": "< 0.5 dB"
+      }
+     ]
+    },
+    {
+     "id": "S-STRING-002-3",
+     "given": "one string",
+     "when": "fret 12 of the low E is struck twenty times",
+     "then": "it stays in tune",
+     "examples": [
+      {
+       "input": "largest error",
+       "result": "< 1 cent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "STRING-006",
+   "title": "A pickup at a quarter of the string",
+   "release": 2,
+   "objective": "PluckedString gets setPickup(on). With it on, process gives what a pickup at a quarter of the string hears: the sound minus the same sound a quarter of a period earlier, read from the line that is there already. It follows bends. Off is the sound of STRING-001. Electric uses it, Acoustic does not.",
+   "module": "strings",
+   "feature": "sound of a string",
+   "requirements": [
+    "STR-3"
+   ],
+   "depends_on": [
+    "STRING-002"
+   ],
+   "target_files": [
+    "app/src/main/cpp/strings/plucked_string.h",
+    "app/src/main/cpp/strings/plucked_string.cpp"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-STRING-006-1",
+     "given": "the open A string at 110 Hz",
+     "when": "it is struck with the pickup on and off",
+     "then": "the fourth partial nearly disappears with it",
+     "examples": [
+      {
+       "input": "level at 440 Hz, on against off",
+       "result": "<= -20 dB"
+      }
+     ]
+    },
+    {
+     "id": "S-STRING-006-2",
+     "given": "the pickup is on",
+     "when": "a note is bent by 200 cents",
+     "then": "there is no click",
+     "examples": [
+      {
+       "input": "largest step against the same bend with the pickup off",
+       "result": "<= twice as large"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "STRING-003",
+   "title": "Six strings and a chord beside them",
+   "release": 2,
+   "objective": "strings/string_bank.h and string_bank.cpp hold the class StringBank from karplus_strong.h and karplus_strong.cpp, built on strings/plucked_string.h. What it does today stays. New: setPickup(on) for all strings; silence() ends every string and chord note within 10 ms; pluck(string, hertz, strength, afterFrames) can wait, up to 22 strokes for each string, and a stroke by a new touch (its wait is 0), a release or silence drops those that still wait. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "strings",
+   "feature": "sound of a string",
+   "requirements": [
+    "STR-5",
+    "MNT-2"
+   ],
+   "depends_on": [
+    "STRING-006"
+   ],
+   "target_files": [
+    "app/src/main/cpp/strings/string_bank.h",
+    "app/src/main/cpp/strings/string_bank.cpp"
+   ],
+   "new_files": [
+    "app/src/main/cpp/strings/string_bank.h",
+    "app/src/main/cpp/strings/string_bank.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/karplus_strong.h",
+    "app/src/main/cpp/karplus_strong.cpp",
+    "app/src/main/cpp/strings/plucked_string.h"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-STRING-003-1",
+     "given": "a melody note that rings",
+     "when": "a chord of five notes is strummed",
+     "then": "the melody note rings on",
+     "examples": [
+      {
+       "input": "level of the melody note before and after",
+       "result": "difference < 1 dB"
+      }
+     ]
+    },
+    {
+     "id": "S-STRING-003-2",
+     "given": "three strokes on one string that wait 0, 8 and 16 ms",
+     "when": "the string is released after 10 ms",
+     "then": "the third one never sounds",
+     "examples": [
+      {
+       "input": "strokes heard",
+       "result": "2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "STRING-004",
+   "title": "The plain sound of an electric guitar for the amp",
+   "release": 2,
+   "objective": "strings/pickup.h holds the class Pickup: what an electric guitar sends through its cable. It is a low-pass of second order at 4 kHz with a small peak, as the coil and the cable make it, and a level at which the hardest single note reaches -12 dBFS. process(data, frames) works in place and allocates nothing. Only Electric uses it; Acoustic does not. The place of the pickup is in STRING-006, because it depends on the pitch. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "strings",
+   "feature": "sound of a string",
+   "requirements": [
+    "STR-3"
+   ],
+   "depends_on": [
+    "STRING-006"
+   ],
+   "target_files": [
+    "app/src/main/cpp/strings/pickup.h"
+   ],
+   "new_files": [
+    "app/src/main/cpp/strings/pickup.h"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-STRING-004-1",
+     "given": "white noise",
+     "when": "it goes through the pickup",
+     "then": "the highs are weaker than the middle",
+     "examples": [
+      {
+       "input": "level at 10 kHz against 1 kHz",
+       "result": "<= -12 dB"
+      }
+     ]
+    },
+    {
+     "id": "S-STRING-004-2",
+     "given": "the hardest stroke on the open low E",
+     "when": "it goes through the pickup",
+     "then": "the peak is the level amps expect",
+     "examples": [
+      {
+       "input": "peak",
+       "result": "-12 dBFS, within 2 dB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-002",
+   "title": "The sound tests use all six plugins",
+   "release": 2,
+   "objective": "tests/native/run.sh builds GxSD1, GxPlexi, MDA Delay and MDA Ambience for the computer beside the two of today, runs every test program that OUT-001 builds, and ends with exit code 1 when one of them fails.",
+   "module": "audio output",
+   "feature": "sound at once",
+   "requirements": [
+    "MNT-1"
+   ],
+   "depends_on": [
+    "OUT-001",
+    "BUILD-002"
+   ],
+   "target_files": [
+    "tests/native/run.sh"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "tests/native/CMakeLists.txt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-002-1",
+     "given": "all tests pass",
+     "when": "tests/native/run.sh runs",
+     "then": "it says so",
+     "examples": [
+      {
+       "input": "exit code",
+       "result": "0"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-002-2",
+     "given": "one of the programs fails",
+     "when": "tests/native/run.sh runs",
+     "then": "the others still run and the end is a failure",
+     "examples": [
+      {
+       "input": "exit code",
+       "result": "1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-002",
+   "title": "One loaded plugin, mono or stereo",
+   "release": 2,
+   "objective": "effects/plugin.h and plugin.cpp hold the class Plugin, made from the code of lv2_host_lilv.cpp. create(id, world, lilvPlugin, sampleRate, maxFrames, error) returns a plugin with all controls at their start values, or none with the reason in error. process(left, right, frames) works in place: a mono plugin gets left and writes both sides; a stereo one gets both. set(symbol, value) keeps the value inside the range of the control and may be called from another thread. process never allocates and never waits. id() returns the id of the part. reset() empties what still echoes in it, through deactivate and activate of LV2, and is called on the sound thread. A port named BYPASS means \"enabled\" and is set to 1. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "effects",
+   "feature": "the chain",
+   "requirements": [
+    "EFF-1",
+    "EFF-2"
+   ],
+   "depends_on": [
+    "OUT-002"
+   ],
+   "target_files": [
+    "app/src/main/cpp/effects/plugin.h",
+    "app/src/main/cpp/effects/plugin.cpp"
+   ],
+   "new_files": [
+    "app/src/main/cpp/effects/plugin.h",
+    "app/src/main/cpp/effects/plugin.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/lv2_host_lilv.cpp",
+    "app/src/main/cpp/lv2_host.h"
+   ],
+   "uses": [
+    "tool: lilv"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-002-1",
+     "given": "GxUltraCab, which has two inputs and two outputs",
+     "when": "a tone is played through it",
+     "then": "both sides carry sound",
+     "examples": [
+      {
+       "input": "left and right are the same 440 Hz tone",
+       "result": "level left > -40 dBFS, level right > -40 dBFS"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-002-2",
+     "given": "GxBlueAmp",
+     "when": "set(\"VOLUME\", 7) is called",
+     "then": "the value stays inside the range",
+     "examples": [
+      {
+       "input": "get(\"VOLUME\")",
+       "result": "1.0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-003",
+   "title": "Find and load plugins by their address",
+   "release": 2,
+   "objective": "effects/plugin_library.h and plugin_library.cpp hold the class PluginLibrary, made from the code of lv2_host_lilv.cpp: PluginLibrary(folders) reads the bundles once, load(id, uri, sampleRate, maxFrames, error) returns a Plugin of FX-002. The plugin is given the true sample rate of the output. All of it runs on the helper thread, never on the sound thread. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "effects",
+   "feature": "when a part fails",
+   "requirements": [
+    "EFF-10",
+    "EFF-8"
+   ],
+   "depends_on": [
+    "FX-002"
+   ],
+   "target_files": [
+    "app/src/main/cpp/effects/plugin_library.h",
+    "app/src/main/cpp/effects/plugin_library.cpp"
+   ],
+   "new_files": [
+    "app/src/main/cpp/effects/plugin_library.h",
+    "app/src/main/cpp/effects/plugin_library.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/lv2_host_lilv.cpp",
+    "app/src/main/cpp/effects/plugin.h"
+   ],
+   "uses": [
+    "tool: lilv"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-003-1",
+     "given": "a folder with the six bundles",
+     "when": "GxPlexi is loaded at 44100 and at 48000",
+     "then": "both times it is told that rate",
+     "examples": [
+      {
+       "input": "rates passed to lilv_plugin_instantiate",
+       "result": "44100, 48000"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-003-2",
+     "given": "an address that no bundle has",
+     "when": "load is called",
+     "then": "nothing is returned and the reason names the address",
+     "examples": [
+      {
+       "input": "load(\"x\", \"http://x/none\", 48000, 256, error)",
+       "result": "LV2 plugin not found: http://x/none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-004",
+   "title": "Exchange a plugin while it sounds",
+   "release": 2,
+   "objective": "effects/slot.h holds the class Slot, one place of the chain. put(plugin) may be called from the helper thread and takes effect at the next block: the old and the new plugin both run for 10 ms while the sound fades from one to the other. takeOld() gives the helper thread the plugin that is no longer used, so the sound thread never deletes. setOn(false) fades to the unchanged input in 10 ms. An empty slot passes the sound through. process(left, right, frames) allocates nothing. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "effects",
+   "feature": "the chain",
+   "requirements": [
+    "EFF-7"
+   ],
+   "depends_on": [
+    "FX-002"
+   ],
+   "target_files": [
+    "app/src/main/cpp/effects/slot.h"
+   ],
+   "new_files": [
+    "app/src/main/cpp/effects/slot.h"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/effects/plugin.h"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-004-1",
+     "given": "a slot that plays a 440 Hz tone through plugin A",
+     "when": "put(B) is called",
+     "then": "no step between two samples is larger than before",
+     "examples": [
+      {
+       "input": "largest step before 0.03",
+       "result": "largest step during the change <= 0.04"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-004-2",
+     "given": "the same slot",
+     "when": "the change is over",
+     "then": "the old plugin can be taken back exactly once",
+     "examples": [
+      {
+       "input": "takeOld(), takeOld()",
+       "result": "A, none"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-004-3",
+     "given": "a slot with a plugin",
+     "when": "setOn(false) is called",
+     "then": "after 10 ms the output is the input",
+     "examples": [
+      {
+       "input": "480 samples later at 48000 Hz",
+       "result": "output = input"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-006",
+   "title": "The chain of five places",
+   "release": 2,
+   "objective": "effects/chain.h and chain.cpp hold the class Chain with five Slots of FX-004 in the order overdrive, amp, cabinet, delay, reverb. process(left, right, frames) gets the strings in left. The sound is mono up to the cabinet and stereo from the delay on. setAcoustic(true) leaves out overdrive, amp and cabinet with a fade of 10 ms. setLevel(decibels) moves the loudness smoothly over 50 ms. Each part is timed for the LoadMeter of FX-005, and a part it names is switched off and reported by takeTooSlow(). Before each part the chain calls running(part) of FX-008, and running(none) after the last one. put(place, plugin), takeOld(place), setOn(place, on) and set(place, symbol, value) pass on to the slot and its plugin. A function given at the start, changed, is called on the sound thread at the moment a part, an on or off, or the guitar really switches. clearEchoes() calls reset() of delay and reverb. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "effects",
+   "feature": "the chain",
+   "requirements": [
+    "EFF-2",
+    "SAF-1"
+   ],
+   "depends_on": [
+    "FX-004",
+    "FX-005",
+    "FX-008"
+   ],
+   "target_files": [
+    "app/src/main/cpp/effects/chain.h",
+    "app/src/main/cpp/effects/chain.cpp"
+   ],
+   "new_files": [
+    "app/src/main/cpp/effects/chain.h",
+    "app/src/main/cpp/effects/chain.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/effects/slot.h",
+    "app/src/main/cpp/effects/load_meter.h",
+    "app/src/main/cpp/effects/crash_note.h",
+    "app/src/main/cpp/plugin_chain.cpp"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-006-1",
+     "given": "all five places filled",
+     "when": "setAcoustic(true) is called",
+     "then": "only delay and reverb still work on the sound",
+     "examples": [
+      {
+       "input": "places that run after 10 ms",
+       "result": "delay, reverb"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-006-2",
+     "given": "a steady tone",
+     "when": "setLevel goes from 0 to 6 dB",
+     "then": "no block of 10 ms is more than 2 dB louder than the one before",
+     "examples": [
+      {
+       "input": "largest rise in 10 ms",
+       "result": "<= 2 dB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-009",
+   "title": "Load parts on a helper thread",
+   "release": 2,
+   "objective": "effects/loader.h and loader.cpp hold the class Loader(library, chain, note). request(place, id, uri, controls) returns at once. A helper thread notes the start with StartNote of FX-007, loads the plugin with PluginLibrary of FX-003, sets its controls, plays 100 ms of silence through it, and puts it into the chain of FX-006. The note goes when the next part starts, which writes its own name, or after five seconds of sound with the last one; a crash after that is the matter of FX-008. After the fade the helper thread takes the old plugin back with takeOld and deletes it. setSampleRate(rate) loads all parts again when the output has another rate. When loading fails the old part stays, and status says whether one stayed. status(place) tells: empty, loading, ready, or failed with the reason. A newer request for the same place replaces one that still waits. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "effects",
+   "feature": "the chain",
+   "requirements": [
+    "EFF-7",
+    "PRF-4"
+   ],
+   "depends_on": [
+    "FX-003",
+    "FX-006",
+    "FX-007"
+   ],
+   "target_files": [
+    "app/src/main/cpp/effects/loader.h",
+    "app/src/main/cpp/effects/loader.cpp"
+   ],
+   "new_files": [
+    "app/src/main/cpp/effects/loader.h",
+    "app/src/main/cpp/effects/loader.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/effects/plugin_library.h",
+    "app/src/main/cpp/effects/chain.h",
+    "app/src/main/cpp/effects/start_note.h"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-009-1",
+     "given": "a chain with GxBlueAmp that sounds",
+     "when": "GxPlexi is requested",
+     "then": "the sound has no gap longer than 50 ms",
+     "examples": [
+      {
+       "input": "longest silence during the change",
+       "result": "<= 50 ms"
+      }
+     ]
+    },
+    {
+     "id": "S-FX-009-2",
+     "given": "a chain with GxBlueAmp",
+     "when": "an address that no bundle has is requested for the amp",
+     "then": "the old part stays and the status says why",
+     "examples": [
+      {
+       "input": "status(amp)",
+       "result": "failed: LV2 plugin not found: http://x/none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "STRING-007",
+   "title": "The tests of the string move with it",
+   "release": 2,
+   "objective": "tests/native/strings/string_bank_test.cpp takes over from tests/native/engine_test.cpp every test of the strings and of the chord beside them, for StringBank of STRING-003: every fret of every string within 1 cent with A at 440 Hz, low strings ring longer, bending without a new stroke, click or step, a new note without a click, and a chord that sounds from low to high and never cuts a melody note. The limits stay the same.",
+   "module": "strings",
+   "feature": "sound of a string",
+   "requirements": [
+    "MNT-1",
+    "MNT-2"
+   ],
+   "depends_on": [
+    "STRING-003",
+    "OUT-002"
+   ],
+   "target_files": [
+    "tests/native/strings/string_bank_test.cpp"
+   ],
+   "new_files": [
+    "tests/native/strings/string_bank_test.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "tests/native/engine_test.cpp",
+    "app/src/main/cpp/strings/string_bank.h"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-STRING-007-1",
+     "given": "the strings of STRING-003",
+     "when": "the sound tests run",
+     "then": "each fret is in tune",
+     "examples": [
+      {
+       "input": "largest error over 6 strings and 23 frets",
+       "result": "<= 1 cent"
+      }
+     ]
+    },
+    {
+     "id": "S-STRING-007-2",
+     "given": "a melody note that rings",
+     "when": "a chord of five notes is strummed",
+     "then": "both tests of today pass for StringBank",
+     "examples": [
+      {
+       "input": "failed tests",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-003",
+   "title": "One limiter for both sides",
+   "release": 2,
+   "objective": "output/limiter.h holds the class Limiter from plugin_chain.cpp for two channels: one gain for left and right, so the place of the sound does not move. Nothing passes -1 dBFS; a sample that is not a number becomes 0. process(left, right, frames) allocates nothing. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "audio output",
+   "feature": "never too loud",
+   "requirements": [
+    "AUD-7"
+   ],
+   "depends_on": [
+    "OUT-001"
+   ],
+   "target_files": [
+    "app/src/main/cpp/output/limiter.h"
+   ],
+   "new_files": [
+    "app/src/main/cpp/output/limiter.h"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/plugin_chain.cpp"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-003-1",
+     "given": "left at 2.0 and right at 0.5",
+     "when": "they go through the limiter",
+     "then": "both are lowered by the same factor",
+     "examples": [
+      {
+       "input": "left, right",
+       "result": "0.891, 0.223"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-003-2",
+     "given": "left holds a value that is not a number",
+     "when": "it goes through the limiter",
+     "then": "silence comes out for it",
+     "examples": [
+      {
+       "input": "output",
+       "result": "0.0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-004",
+   "title": "Two sounds are equally loud",
+   "release": 2,
+   "objective": "output/loudness.h holds the class Loudness, which measures as ITU-R BS.1770 describes for two channels: K filter, blocks of 400 ms with 75 percent overlap, both gates. add(left, right, frames) and value() in LUFS. The sound tests use it to compare ready sounds. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "audio output",
+   "feature": "never too loud",
+   "requirements": [
+    "AUD-8"
+   ],
+   "depends_on": [
+    "OUT-001"
+   ],
+   "target_files": [
+    "app/src/main/cpp/output/loudness.h"
+   ],
+   "new_files": [
+    "app/src/main/cpp/output/loudness.h"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-004-1",
+     "given": "a sine of 997 Hz at 0 dBFS on the left side only",
+     "when": "ten seconds are measured at 48000 Hz",
+     "then": "the value is that of the standard",
+     "examples": [
+      {
+       "input": "value()",
+       "result": "-3.01 LUFS, within 0.1"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-004-2",
+     "given": "the same signal 6 dB softer",
+     "when": "it is measured",
+     "then": "the value falls by 6",
+     "examples": [
+      {
+       "input": "value()",
+       "result": "-9.01 LUFS, within 0.1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-005",
+   "title": "Measure from the touch to the sound",
+   "release": 2,
+   "objective": "output/delay_meter.h holds the class DelayMeter. touch(receivedNanos) is called when a note is taken from the queue, sounded(outputNanos) with the time at which the block that holds it reaches the output. result() gives over the last 200 notes: the middle value, the highest, and the variation as the distance from the 5th to the 95th percent, all in ms; or \"not known\" while the phone gives no time. It uses fixed memory. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "audio output",
+   "feature": "sound at once",
+   "requirements": [
+    "PRF-1",
+    "PRF-2"
+   ],
+   "depends_on": [
+    "OUT-001"
+   ],
+   "target_files": [
+    "app/src/main/cpp/output/delay_meter.h"
+   ],
+   "new_files": [
+    "app/src/main/cpp/output/delay_meter.h"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-005-1",
+     "given": "200 notes, each 12 ms from touch to output",
+     "when": "the result is read",
+     "then": "middle value and variation are right",
+     "examples": [
+      {
+       "input": "result()",
+       "result": "12.0 ms, highest 12.0 ms, variation 0.0 ms"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-005-2",
+     "given": "no time from the output",
+     "when": "the result is read",
+     "then": "it says so",
+     "examples": [
+      {
+       "input": "result()",
+       "result": "not known"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-014",
+   "title": "A new sound is never suddenly loud",
+   "release": 2,
+   "objective": "output/change_guard.h holds the class ChangeGuard. It measures the level of the last second. begin() is called when the sound changes: for the next second the output may be at most 6 dB louder than that level at first, and this limit then rises smoothly until it is gone. After silence it does nothing. process(left, right, frames) allocates nothing. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "audio output",
+   "feature": "never too loud",
+   "requirements": [
+    "AUD-8",
+    "SAF-1"
+   ],
+   "depends_on": [
+    "OUT-001"
+   ],
+   "target_files": [
+    "app/src/main/cpp/output/change_guard.h"
+   ],
+   "new_files": [
+    "app/src/main/cpp/output/change_guard.h"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-014-1",
+     "given": "a sound at -30 dBFS",
+     "when": "begin() is called and the sound goes on at -12 dBFS",
+     "then": "the first moment is held back",
+     "examples": [
+      {
+       "input": "level in the first 50 ms",
+       "result": "-24 dBFS, within 1 dB"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-014-2",
+     "given": "the same change",
+     "when": "one second has passed",
+     "then": "nothing is held back",
+     "examples": [
+      {
+       "input": "level",
+       "result": "-12 dBFS"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-006",
+   "title": "The new engine: strings, pickup, chain, limiter",
+   "release": 2,
+   "objective": "output/engine.h and engine.cpp hold the class Engine: a queue for one sender and one reader, as in audio_engine.h, with the time each touch was received; StringBank of STRING-003, Pickup of STRING-004 for Electric only, Chain of FX-006, whose function changed calls begin() of ChangeGuard of OUT-014, ChangeGuard, Limiter of OUT-003. render(left, right, frames) takes all waiting commands first; it allocates nothing, opens no file and never waits. silence() ends all strings, fades the output out within 10 ms and calls clearEchoes(); the output stays closed until the next stroke. setAcoustic switches pickup, chain and strings together. problem() gives a number and the id of a part, never a sentence. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "audio output",
+   "feature": "sound at once",
+   "requirements": [
+    "PRF-3",
+    "PRF-6",
+    "AUD-1"
+   ],
+   "depends_on": [
+    "STRING-003",
+    "STRING-004",
+    "FX-006",
+    "OUT-003",
+    "OUT-005",
+    "OUT-014"
+   ],
+   "target_files": [
+    "app/src/main/cpp/output/engine.h",
+    "app/src/main/cpp/output/engine.cpp"
+   ],
+   "new_files": [
+    "app/src/main/cpp/output/engine.h",
+    "app/src/main/cpp/output/engine.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/audio_engine.h",
+    "app/src/main/cpp/audio_engine.cpp",
+    "app/src/main/cpp/strings/string_bank.h",
+    "app/src/main/cpp/strings/pickup.h",
+    "app/src/main/cpp/effects/chain.h",
+    "app/src/main/cpp/output/limiter.h",
+    "app/src/main/cpp/output/change_guard.h",
+    "app/src/main/cpp/output/delay_meter.h"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-006-1",
+     "given": "all five places filled",
+     "when": "ten seconds with six strings are rendered",
+     "then": "nothing is allocated, opened or waited for",
+     "examples": [
+      {
+       "input": "allocations, files opened, locks taken",
+       "result": "0, 0, 0"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-006-2",
+     "given": "six strings that ring",
+     "when": "silence() is called",
+     "then": "everything is quiet after 10 ms, also with delay and reverb on",
+     "examples": [
+      {
+       "input": "level after 10 ms",
+       "result": "< -80 dBFS"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-007",
+   "title": "The stereo output and its way back",
+   "release": 2,
+   "objective": "output/stream.h and stream.cpp hold the class Stream(engine), made from the Oboe part of audio_engine.cpp: two channels, low latency, the sample rate of the phone. The buffer starts at two blocks of the size the phone asks for and grows by one block when a gap is counted, up to the largest the phone allows. When the output is lost, the engine is silenced and a new stream opens within two seconds. The new one is silent until the next touch. When the rate differs from the one before, a function given at the start is told; the bridge of OUT-008 connects it to setSampleRate of FX-009. For each block it gives the time of the output to DelayMeter of OUT-005, and it counts gaps. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "audio output",
+   "feature": "sound at once",
+   "requirements": [
+    "AUD-3",
+    "PRF-2",
+    "PRF-3"
+   ],
+   "depends_on": [
+    "OUT-006"
+   ],
+   "target_files": [
+    "app/src/main/cpp/output/stream.h",
+    "app/src/main/cpp/output/stream.cpp"
+   ],
+   "new_files": [
+    "app/src/main/cpp/output/stream.h",
+    "app/src/main/cpp/output/stream.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/audio_engine.cpp",
+    "app/src/main/cpp/output/engine.h",
+    "app/src/main/cpp/output/delay_meter.h"
+   ],
+   "uses": [
+    "package: com.google.oboe:oboe"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-007-1",
+     "given": "a note that sounds through headphones",
+     "when": "the headphones are pulled out",
+     "then": "a new stream is open and silent",
+     "examples": [
+      {
+       "input": "time until open, level",
+       "result": "<= 2000 ms, < -80 dBFS"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-007-2",
+     "given": "a phone that runs at 44100",
+     "when": "the stream opens",
+     "then": "the engine is prepared for that rate",
+     "examples": [
+      {
+       "input": "rate given to the engine",
+       "result": "44100"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-008",
+   "title": "The bridge from Kotlin to the new engine",
+   "release": 2,
+   "objective": "output/bridge.cpp offers the functions of the object com.myguitar.output.Engine to Kotlin, beside the old jni_bridge.cpp: load(folder, notesFolder), start, stop, silence, pluck(string, hertz, strength, receivedNanos, afterMillis), bend, release, strum, request(place, id, uri, symbols, values), beginChange, set(place, symbol, value), setOn(place, on), setAcoustic, setLevel, status as an array of 11 numbers (0: 1 when the sound runs; 1 to 5: overdrive to reverb, 0 empty, 1 loading, 2 ready, 3 failed and empty, 4 failed and the old part stayed, 5 too slow and off; 6: delay in ms or -1; 7: its variation in ms or -1; 8: gaps; 9: problem() of OUT-006; 10: the place it is about or -1), reasons as texts, and blamed, which asks StartNote and then the crash note. stop also calls left() of FX-007. A string, place or array outside its range is ignored. Everything is in the namespace guitar, so it can stand beside the old code in the namespace myguitar.",
+   "module": "audio output",
+   "feature": "sound at once",
+   "requirements": [
+    "AUD-1",
+    "REL-1"
+   ],
+   "depends_on": [
+    "OUT-007",
+    "FX-009",
+    "FX-008"
+   ],
+   "target_files": [
+    "app/src/main/cpp/output/bridge.cpp"
+   ],
+   "new_files": [
+    "app/src/main/cpp/output/bridge.cpp"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/cpp/jni_bridge.cpp",
+    "app/src/main/cpp/output/engine.h",
+    "app/src/main/cpp/output/stream.h",
+    "app/src/main/cpp/effects/loader.h",
+    "app/src/main/cpp/effects/start_note.h",
+    "app/src/main/cpp/effects/crash_note.h"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-008-1",
+     "given": "string 9, which does not exist",
+     "when": "pluck is called",
+     "then": "nothing happens",
+     "examples": [
+      {
+       "input": "pluck(9, 110.0, 0.2, 0, 0)",
+       "result": "no note, no crash"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-008-2",
+     "given": "GxPlexi is loading",
+     "when": "status is read",
+     "then": "the place says so",
+     "examples": [
+      {
+       "input": "status of the amp",
+       "result": "1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "CHORD-001",
+   "title": "Chords stand on their own",
+   "release": 2,
+   "objective": "chords/Chords.kt holds everything from the file Chords.kt of today in the package com.myguitar.chords. The only change: ChordSettings.chordAt(root, held) gets the root as a MIDI note, so that chords need no neck. ChordSettings and Key are @Serializable.",
+   "module": "chords",
+   "feature": "change the type",
+   "requirements": [
+    "CHD-7",
+    "MNT-2"
+   ],
+   "depends_on": [
+    "BUILD-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/chords/Chords.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/chords/Chords.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Chords.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-CHORD-001-1",
+     "given": "the key A minor",
+     "when": "the chord on the note 45 is asked for with no button held",
+     "then": "it is A minor",
+     "examples": [
+      {
+       "input": "chordAt(45, null)",
+       "result": "Am"
+      }
+     ]
+    },
+    {
+     "id": "S-CHORD-001-2",
+     "given": "the key A minor",
+     "when": "the chord on the note 45 is asked for while the button \"7\" is held",
+     "then": "the button wins",
+     "examples": [
+      {
+       "input": "chordAt(45, SEVENTH)",
+       "result": "A7"
+      }
+     ]
+    },
+    {
+     "id": "S-CHORD-001-3",
+     "given": "the key A minor",
+     "when": "the chord on the note 46 is asked for",
+     "then": "it is root and fifth",
+     "examples": [
+      {
+       "input": "chordAt(46, null)",
+       "result": "A♯5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "CHORD-002",
+   "title": "The nine chord buttons",
+   "release": 2,
+   "objective": "chords/ChordButtons.kt holds the composable ChordButtons(types, held, onHeld, last, onLast) from PlayScreen.kt: nine buttons in one row, each at least 48 dp wide and high with its gap. Holding one gives its type, lifting it gives none. Each has a name for the screen reader.",
+   "module": "chords",
+   "feature": "change the type",
+   "requirements": [
+    "CHD-7",
+    "USE-2"
+   ],
+   "depends_on": [
+    "CHORD-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/chords/ChordButtons.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/chords/ChordButtons.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/PlayScreen.kt",
+    "app/src/main/java/com/myguitar/chords/Chords.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-CHORD-002-1",
+     "given": "nothing is held",
+     "when": "the button \"7\" is held and then lifted",
+     "then": "the type comes and goes",
+     "examples": [
+      {
+       "input": "onHeld",
+       "result": "SEVENTH, null"
+      }
+     ]
+    },
+    {
+     "id": "S-CHORD-002-2",
+     "given": "a width of 560 dp",
+     "when": "the row is drawn",
+     "then": "every button can be hit",
+     "examples": [
+      {
+       "input": "smallest touch area",
+       "result": "48 x 48 dp"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "NECK-001",
+   "title": "The neck as numbers",
+   "release": 2,
+   "objective": "fretboard/Board.kt holds Guitar, Spot and BoardLayout from the file Fretboard.kt of today in the package com.myguitar.fretboard, unchanged in what they do.",
+   "module": "fretboard",
+   "feature": "the neck",
+   "requirements": [
+    "FRB-1",
+    "MNT-2"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "app/src/main/java/com/myguitar/fretboard/Board.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/fretboard/Board.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Fretboard.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-NECK-001-1",
+     "given": "a board of 1000 x 300 pixels at position 0",
+     "when": "the point (45, 290) is asked for",
+     "then": "it is the open low E",
+     "examples": [
+      {
+       "input": "spotAt(45, 290)",
+       "result": "string 0, fret 0"
+      }
+     ]
+    },
+    {
+     "id": "S-NECK-001-2",
+     "given": "the same board at position 5",
+     "when": "the same point is asked for",
+     "then": "fret 0 has not moved",
+     "examples": [
+      {
+       "input": "spotAt(45, 290)",
+       "result": "string 0, fret 0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "NECK-002",
+   "title": "Fast slides play every fret, a lost touch is no stroke",
+   "release": 2,
+   "objective": "fretboard/Hands.kt holds Strings, Point and Hands from the file Fretboard.kt of today in the package com.myguitar.fretboard. Three changes. A finger that jumps over frets between two reports plays each fret on the way and the last one exactly: they are sent at once, each 8 ms after the one before, or closer together when more than 22 would wait. A finger that goes on sliding queues behind its own frets that still wait: the wait of its next fret is never 0 while one waits. StringBank of STRING-003 plays them in time and drops those that still wait when the finger lifts or a new touch strikes. cancel(id) ends the note of one finger at once and quietly, so no note stays on, and never plays the fret of another finger. Strings.pluck(string, fret, velocity, receivedNanos, afterMillis) gets the time at which the app received the touch and the wait.",
+   "module": "fretboard",
+   "feature": "playing",
+   "requirements": [
+    "FRB-11",
+    "FRB-18",
+    "PRF-1"
+   ],
+   "depends_on": [
+    "NECK-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/fretboard/Hands.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/fretboard/Hands.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Fretboard.kt",
+    "app/src/main/java/com/myguitar/fretboard/Board.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-NECK-002-1",
+     "given": "a finger on fret 3 of the G string",
+     "when": "the next report is on fret 7",
+     "then": "every fret is sent with its wait",
+     "examples": [
+      {
+       "input": "frets and waits",
+       "result": "4 after 0, 5 after 8, 6 after 16, 7 after 24 ms"
+      }
+     ]
+    },
+    {
+     "id": "S-NECK-002-2",
+     "given": "fingers on frets 3 and 5 of one string",
+     "when": "Android takes the finger on fret 5 away",
+     "then": "no new note starts",
+     "examples": [
+      {
+       "input": "calls",
+       "result": "release"
+      }
+     ]
+    },
+    {
+     "id": "S-NECK-002-3",
+     "given": "a touch received at 1000000 ns",
+     "when": "it is played",
+     "then": "the time goes with it",
+     "examples": [
+      {
+       "input": "receivedNanos",
+       "result": "1000000"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-009",
+   "title": "The engine in Kotlin",
+   "release": 2,
+   "objective": "output/Engine.kt holds the object Engine in the package com.myguitar.output, made from AudioEngine.kt. It implements Strings of NECK-002 and calls the bridge of OUT-008. apply(old, new) compares two ChainSettings of FX-012 and sends only what changed: a new part is requested, a value is set. Problem(kind, part) holds the kinds NO_OUTPUT, PART_MISSING, PART_TOO_SLOW, PART_CRASHED; there is no sentence in it. apply also requests a part when its place is switched on and the part was never loaded. onStroke is a function that Engine calls before each pluck and strum; it does nothing until APP-017 sets it. status() reads the numbers of OUT-008 into EngineStatus(running, state of each place, delay, variation, gaps, problem).",
+   "module": "audio output",
+   "feature": "sound at once",
+   "requirements": [
+    "AUD-1",
+    "USE-6"
+   ],
+   "depends_on": [
+    "OUT-008",
+    "FX-011",
+    "FX-012",
+    "NECK-002",
+    "CHORD-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/output/Engine.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/output/Engine.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/AudioEngine.kt",
+    "app/src/main/cpp/output/bridge.cpp",
+    "app/src/main/java/com/myguitar/effects/ChainSettings.kt",
+    "app/src/main/java/com/myguitar/effects/PluginFiles.kt",
+    "app/src/main/java/com/myguitar/fretboard/Hands.kt",
+    "app/src/main/java/com/myguitar/chords/Chords.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-009-1",
+     "given": "settings that differ only in the MASTER of the amp",
+     "when": "apply is called",
+     "then": "only one value is sent",
+     "examples": [
+      {
+       "input": "calls",
+       "result": "set(AMP, MASTER, 0.6)"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-009-2",
+     "given": "settings that differ in the amp",
+     "when": "apply is called",
+     "then": "only the amp is loaded again",
+     "examples": [
+      {
+       "input": "calls",
+       "result": "request(AMP, GxBlueAmp)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-010",
+   "title": "Take the sound from Android and give it back",
+   "release": 2,
+   "objective": "output/SoundFocus.kt holds the class SoundFocus. touched(), which APP-017 connects to Engine.onStroke, asks Android for the sound (AUDIOFOCUS_GAIN) when the app does not have it; leaving the app gives it back. When another app takes it or a call comes, Engine.silence() is called at once, and the next touch asks again. With \"Play along with other apps\" on, which it is told through playAlong(on), it does not ask, and only a call silences it: while the app is open it looks once a second at AudioManager.getMode(), which needs no permission, and IN_CALL, IN_COMMUNICATION and RINGTONE count as a call. The rules are in a class FocusRules without Android, so they can be tested.",
+   "module": "audio output",
+   "feature": "with others",
+   "requirements": [
+    "AUD-4",
+    "AUD-5"
+   ],
+   "depends_on": [
+    "OUT-009"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/output/SoundFocus.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/output/SoundFocus.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/output/Engine.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-010-1",
+     "given": "the app has the sound",
+     "when": "a call comes and later the player touches a string",
+     "then": "it goes silent, then asks again",
+     "examples": [
+      {
+       "input": "lost, touch",
+       "result": "silence, request"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-010-2",
+     "given": "\"Play along with other apps\" is on",
+     "when": "the player touches a string while music plays",
+     "then": "the sound is not asked for",
+     "examples": [
+      {
+       "input": "touch",
+       "result": "nothing"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-011",
+   "title": "Headphones out: everything stops",
+   "release": 2,
+   "objective": "output/Outputs.kt holds the class Outputs. When Android says that the output becomes noisy (ACTION_AUDIO_BECOMING_NOISY), Engine.silence() is called, and the speaker stays silent until the next touch. It also tells which output is used: speaker, cable, usb or bluetooth, with its name.",
+   "module": "audio output",
+   "feature": "never too loud",
+   "requirements": [
+    "AUD-9"
+   ],
+   "depends_on": [
+    "OUT-009"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/output/Outputs.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/output/Outputs.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/output/Engine.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-011-1",
+     "given": "a chord rings through headphones",
+     "when": "they are pulled out",
+     "then": "the speaker is silent until the next touch",
+     "examples": [
+      {
+       "input": "level at the speaker before the touch",
+       "result": "< -80 dBFS"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-011-2",
+     "given": "headphones named \"Buds\" connected by Bluetooth",
+     "when": "the output is asked for",
+     "then": "kind and name are right",
+     "examples": [
+      {
+       "input": "current()",
+       "result": "bluetooth, Buds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-012",
+   "title": "Say once that Bluetooth is late",
+   "release": 2,
+   "objective": "output/BluetoothHint.kt holds the class BluetoothHint(seen, save). needed(output) is true the first time a pair of Bluetooth headphones is used and false afterwards. Only a one-way fingerprint (SHA-256) of the name is kept, never the name. Two pairs with the same name count as one, because Android 8 gives no address.",
+   "module": "audio output",
+   "feature": "sound at once",
+   "requirements": [
+    "AUD-2",
+    "SEC-5"
+   ],
+   "depends_on": [
+    "OUT-011"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/output/BluetoothHint.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/output/BluetoothHint.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/output/Outputs.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-012-1",
+     "given": "the headphones \"Buds\" were never used",
+     "when": "they connect twice",
+     "then": "the hint shows once",
+     "examples": [
+      {
+       "input": "needed, needed",
+       "result": "true, false"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-012-2",
+     "given": "two different pairs",
+     "when": "each connects for the first time",
+     "then": "the hint shows for each",
+     "examples": [
+      {
+       "input": "needed, needed",
+       "result": "true, true"
+      }
+     ]
+    },
+    {
+     "id": "S-OUT-012-3",
+     "given": "the headphones \"Buds\"",
+     "when": "the hint was shown",
+     "then": "what is saved does not hold the name",
+     "examples": [
+      {
+       "input": "saved text contains \"Buds\"",
+       "result": "false"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "NECK-003",
+   "title": "The picture of the neck, readable in every light",
+   "release": 2,
+   "objective": "fretboard/NeckPicture.kt holds drawNeck and drawString from PlayScreen.kt and the colours of the neck in one object NeckColours: wood, chord rows, strings, names and glow. The wood is the same in light and dark. Every text has a contrast of at least 4.5 to 1 to what lies under it, also the dimmed names outside the key.",
+   "module": "fretboard",
+   "feature": "the neck",
+   "requirements": [
+    "USE-3",
+    "USE-4",
+    "FRB-1"
+   ],
+   "depends_on": [
+    "NECK-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/fretboard/NeckPicture.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/fretboard/NeckPicture.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/PlayScreen.kt",
+    "app/src/main/java/com/myguitar/fretboard/Board.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-NECK-003-1",
+     "given": "the names of the chords on the wood of the chord rows",
+     "when": "the contrast is counted",
+     "then": "it is high enough",
+     "examples": [
+      {
+       "input": "contrast of a dimmed name",
+       "result": ">= 4.5"
+      }
+     ]
+    },
+    {
+     "id": "S-NECK-003-2",
+     "given": "the phone changes from dark to light",
+     "when": "the neck is drawn",
+     "then": "its colours stay",
+     "examples": [
+      {
+       "input": "colour of the wood in light and dark",
+       "result": "the same"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "NECK-004",
+   "title": "The neck you touch",
+   "release": 2,
+   "objective": "fretboard/Neck.kt holds the composable Neck(position, chordStrings, chordName, strings, onChord, enabledArea) from PlayScreen.kt, built on NECK-002 and NECK-003. As today, a stroke on a chord string does not go to strings but to onChord(string, fret, velocity, receivedNanos). It gives every touch report to Hands, also those that Android collected between two pictures, with the time at which the app received it. It keeps the edges of the screen for the neck (system gesture exclusion). While a panel covers the right part, only the free part takes touches. A string moves on the screen without drawing the whole neck again.",
+   "module": "fretboard",
+   "feature": "playing",
+   "requirements": [
+    "FRB-19",
+    "PRF-5"
+   ],
+   "depends_on": [
+    "NECK-002",
+    "NECK-003"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/fretboard/Neck.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/fretboard/Neck.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/PlayScreen.kt",
+    "app/src/main/java/com/myguitar/fretboard/Hands.kt",
+    "app/src/main/java/com/myguitar/fretboard/NeckPicture.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-NECK-004-1",
+     "given": "the panel covers the right 57 percent",
+     "when": "a finger touches under it",
+     "then": "no note sounds",
+     "examples": [
+      {
+       "input": "calls",
+       "result": "none"
+      }
+     ]
+    },
+    {
+     "id": "S-NECK-004-2",
+     "given": "the neck fills the screen",
+     "when": "the areas kept from the swipes of the system are asked for",
+     "then": "left and right edge are in them",
+     "examples": [
+      {
+       "input": "excluded edges",
+       "result": "left, right"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "NECK-005",
+   "title": "The small neck below",
+   "release": 2,
+   "objective": "fretboard/SmallNeck.kt holds the composable SmallNeck(position, onPosition) from PlayScreen.kt, 48 dp high as a touch area, with a name and its state for the screen reader. What it does stays as it is.",
+   "module": "fretboard",
+   "feature": "the neck",
+   "requirements": [
+    "FRB-3",
+    "USE-2"
+   ],
+   "depends_on": [
+    "NECK-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/fretboard/SmallNeck.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/fretboard/SmallNeck.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/PlayScreen.kt",
+    "app/src/main/java/com/myguitar/fretboard/Board.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-NECK-005-1",
+     "given": "position 0",
+     "when": "the frame is dragged to the right end",
+     "then": "the last frets show",
+     "examples": [
+      {
+       "input": "onPosition",
+       "result": "15"
+      }
+     ]
+    },
+    {
+     "id": "S-NECK-005-2",
+     "given": "the small neck",
+     "when": "its touch area is measured",
+     "then": "it is high enough",
+     "examples": [
+      {
+       "input": "height",
+       "result": "48 dp"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-001",
+   "title": "Save without ever leaving half a file",
+   "release": 2,
+   "objective": "app/store/SafeFile.kt holds the class SafeFile(file). write(text) writes beside the file, syncs to the disk and then renames. read() returns the text, or none when there is no file. When the phone is full, write returns false and the old file stays.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "DAT-3",
+    "DAT-1"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/store/SafeFile.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/store/SafeFile.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-001-1",
+     "given": "a file with \"old\"",
+     "when": "the app is killed after half of \"new\" was written",
+     "then": "the old text is read",
+     "examples": [
+      {
+       "input": "read()",
+       "result": "old"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-001-2",
+     "given": "a file with \"old\" and a full phone",
+     "when": "write(\"new\") is called",
+     "then": "it fails and the old text stays",
+     "examples": [
+      {
+       "input": "write(\"new\"), read()",
+       "result": "false, old"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-002",
+   "title": "Old files are brought up to date",
+   "release": 2,
+   "objective": "app/store/Versions.kt holds upgrade(json, steps): every JSON file has a number \"version\", and steps is a list in which step n turns version n into n + 1. A field that can't be read gets its start value and the others stay. A file from a newer version is read as far as it is known. JSON that is broken gives the start values and keeps the broken text in a file beside it.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "DAT-2"
+   ],
+   "depends_on": [
+    "APP-001",
+    "BUILD-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/store/Versions.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/store/Versions.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/store/SafeFile.kt"
+   ],
+   "uses": [
+    "format: settings"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-002-1",
+     "given": "a file of version 1 and steps for 1 and 2",
+     "when": "it is read",
+     "then": "both steps have run",
+     "examples": [
+      {
+       "input": "version",
+       "result": "3"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-002-2",
+     "given": "settings in which \"position\" is the word \"x\"",
+     "when": "they are read",
+     "then": "only this field starts again",
+     "examples": [
+      {
+       "input": "position, key",
+       "result": "0, as saved"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-002-3",
+     "given": "a text that is no JSON",
+     "when": "it is read",
+     "then": "the start values are used and the text is kept",
+     "examples": [
+      {
+       "input": "name of the kept file",
+       "result": "settings.json.broken"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-003",
+   "title": "All settings in one file, the old ones taken over",
+   "release": 2,
+   "objective": "app/store/AppSettings.kt holds AppSettings (guitar electric or acoustic, ChainSettings of FX-012, ChordSettings of CHORD-001, position, id of the sound in use or none, vibrato, bend and pull at their middle value, play along with others, seen headphones; on a new phone the guitar is Electric with the first settings of FX-012 and no sound is in use) and SettingsStore, which keeps them in settings.json. app/store/OldSettings.kt reads the settings of the first version from Android's store \"my-guitar\" once, turns them into AppSettings, and leaves the old store alone. The amp of the first version, GxBlueAmp, stays with its three values.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "APP-1",
+    "DAT-2"
+   ],
+   "depends_on": [
+    "APP-002",
+    "FX-012",
+    "CHORD-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/store/AppSettings.kt",
+    "app/src/main/java/com/myguitar/app/store/OldSettings.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/store/AppSettings.kt",
+    "app/src/main/java/com/myguitar/app/store/OldSettings.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Settings.kt",
+    "app/src/main/java/com/myguitar/app/store/Versions.kt",
+    "app/src/main/java/com/myguitar/effects/ChainSettings.kt",
+    "app/src/main/java/com/myguitar/chords/Chords.kt"
+   ],
+   "uses": [
+    "format: settings"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-003-1",
+     "given": "settings of the first version with key E, tone 0.8 and position 4",
+     "when": "the new version starts for the first time",
+     "then": "they are all there",
+     "examples": [
+      {
+       "input": "key, amp, tone, position",
+       "result": "E, GxBlueAmp, 0.8, 4"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-003-2",
+     "given": "settings.json exists",
+     "when": "the app starts",
+     "then": "the old store is not read",
+     "examples": [
+      {
+       "input": "reads of the old store",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-004",
+   "title": "The way back, with undo",
+   "release": 2,
+   "objective": "app/Undo.kt holds the class Undo<T>. reset(now, start) returns start and remembers now; undo() returns what was remembered, once. A change after the reset forgets it. It serves \"Back to the start\" of each group and the deleting in lists.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "APP-3"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/Undo.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/Undo.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-004-1",
+     "given": "a tempo of settings 7 with the start value 5",
+     "when": "reset and undo are called",
+     "then": "the old value is back",
+     "examples": [
+      {
+       "input": "reset(7, 5), undo()",
+       "result": "5, 7"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-004-2",
+     "given": "a reset",
+     "when": "another change follows and undo is called",
+     "then": "there is nothing to undo",
+     "examples": [
+      {
+       "input": "undo()",
+       "result": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-005",
+   "title": "All texts of this release in English",
+   "release": 2,
+   "objective": "app/src/main/res/values/strings.xml gets every text of the pages Effects, Chords, Playing, Sounds, More and About, of the message line and of the empty, waiting and broken states, as the approved pictures show them. Each problem has a full sentence for each of the five places (overdrive, amp, cabinet, delay, reverb) that says what happened and what still works; the name of the part is filled in. A failed exchange has its own sentence for each place, such as \"The amp GxPlexi could not start. The old one stays.\" Also needed, though no picture shows them: the button \"Menu\"; names for a screen reader for the nine chord buttons, the small neck and the record button; \"This phone does not report the delay.\"; \"Undo\"; \"GxPlexi made the app stop last time and is off now.\"; the reasons of SOUND-004 (too large, not a sound, from a newer app, a part is missing); \"Own sound\" and \"No sound chosen\". New names begin with the page they belong to (effects_, chords_, playing_, sounds_, more_, about_, problem_, spoken_), so they never meet a name of today. The texts of today stay until APP-020.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "USE-6",
+    "USE-9"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "app/src/main/res/values/strings.xml"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/PlayScreen.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-005-1",
+     "given": "the problem PART_MISSING for GxPlexi",
+     "when": "its text is made",
+     "then": "it names the part and what still works",
+     "examples": [
+      {
+       "input": "problem_missing_amp with \"GxPlexi\"",
+       "result": "The amp GxPlexi could not start. You hear the guitar without it."
+      }
+     ]
+    },
+    {
+     "id": "S-APP-005-2",
+     "given": "the problem PART_TOO_SLOW for GxPlexi",
+     "when": "its text is made",
+     "then": "it says what was done",
+     "examples": [
+      {
+       "input": "problem_slow_amp with \"GxPlexi\"",
+       "result": "The amp GxPlexi is too much for this phone and is off now."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-006",
+   "title": "The same texts in Polish",
+   "release": 2,
+   "objective": "app/src/main/res/values-pl/strings.xml gets a Polish text for every name in values/strings.xml, in plain Polish as a guitarist says it. No English sentence is left; names of parts stay.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "USE-6"
+   ],
+   "depends_on": [
+    "APP-005"
+   ],
+   "target_files": [
+    "app/src/main/res/values-pl/strings.xml"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/res/values/strings.xml"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-006-1",
+     "given": "both files",
+     "when": "their names are compared",
+     "then": "each English text has a Polish one",
+     "examples": [
+      {
+       "input": "names without a Polish text",
+       "result": "0"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-006-2",
+     "given": "a phone set to Polish and the problem PART_MISSING for GxPlexi",
+     "when": "its text is made",
+     "then": "it is all Polish",
+     "examples": [
+      {
+       "input": "problem_missing_amp with \"GxPlexi\"",
+       "result": "Wzmacniacz GxPlexi nie uruchomił się. Słychać gitarę bez niego."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-007",
+   "title": "Colours for light and dark",
+   "release": 2,
+   "objective": "app/Colours.kt holds the two colour sets of the panel for Material 3, light and dark, with the values of the approved pictures, and MyGuitarTheme, which follows the setting of the phone. A function contrast(a, b) counts as WCAG 2.2 says.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "USE-3",
+    "USE-4",
+    "USE-8"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/Colours.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/Colours.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [
+    "package: androidx.compose*"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-007-1",
+     "given": "black on white",
+     "when": "contrast is called",
+     "then": "it is the highest",
+     "examples": [
+      {
+       "input": "contrast(black, white)",
+       "result": "21.0"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-007-2",
+     "given": "both sets",
+     "when": "each text colour is compared with its ground",
+     "then": "all are high enough",
+     "examples": [
+      {
+       "input": "lowest contrast",
+       "result": ">= 4.5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-008",
+   "title": "Shared buttons, sliders and rows",
+   "release": 2,
+   "objective": "app/Controls.kt holds what every page uses, built from Material 3: PanelButton, PanelSwitch, PanelRow with an optional menu button, Choice, and LabelledSlider(name, value as text, range, start value, onChange) with a way back to the start value. Each has a touch area of at least 48 x 48 dp, and rows stand at least 48 dp apart. Each has a name and its state for the screen reader.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "USE-2",
+    "USE-8"
+   ],
+   "depends_on": [
+    "APP-007"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/Controls.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/Controls.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Colours.kt"
+   ],
+   "uses": [
+    "package: androidx.compose*"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-008-1",
+     "given": "a small PanelButton",
+     "when": "its touch area is measured",
+     "then": "it is large enough",
+     "examples": [
+      {
+       "input": "touch area",
+       "result": "48 x 48 dp"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-008-2",
+     "given": "a LabelledSlider at 0.9 with the start value 0.4",
+     "when": "its way back is tapped",
+     "then": "the start value is given",
+     "examples": [
+      {
+       "input": "onChange",
+       "result": "0.4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-018",
+   "title": "Files can be handed to other apps",
+   "release": 2,
+   "objective": "app/src/main/AndroidManifest.xml gets the FileProvider of androidx.core, not exported, and app/src/main/res/xml/shared_files.xml names one folder for it: \"shared\" in the cache of the app. Nothing else of the app can be read through it. No permission is added.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "USE-8",
+    "SEC-1"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "app/src/main/AndroidManifest.xml",
+    "app/src/main/res/xml/shared_files.xml"
+   ],
+   "new_files": [
+    "app/src/main/res/xml/shared_files.xml"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [
+    "package: androidx.core:core-ktx"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-018-1",
+     "given": "a file in the folder shared",
+     "when": "its address for another app is asked for",
+     "then": "there is one",
+     "examples": [
+      {
+       "input": "start of the address",
+       "result": "content://com.myguitar.app.files/shared/"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-018-2",
+     "given": "the file settings.json",
+     "when": "its address for another app is asked for",
+     "then": "it is refused",
+     "examples": [
+      {
+       "input": "result",
+       "result": "IllegalArgumentException"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-019",
+   "title": "One place where a setting changes",
+   "release": 2,
+   "objective": "app/Session.kt holds the class Session(store, engine), the only one that changes AppSettings of APP-003. change(new) sends what differs to the engine (Engine.apply, Guitar electric or acoustic), tells the listeners given to listen(function), and saves it, at most four times a second, and at once when the app is left. start(blamed) sends everything once; the blamed part is switched off first and reported as PART_CRASHED.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "APP-1",
+    "REL-1",
+    "APP-2"
+   ],
+   "depends_on": [
+    "APP-003",
+    "OUT-009"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/Session.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/Session.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/store/AppSettings.kt",
+    "app/src/main/java/com/myguitar/output/Engine.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-019-1",
+     "given": "Electric is chosen",
+     "when": "change is called",
+     "then": "the engine hears it and it is saved",
+     "examples": [
+      {
+       "input": "calls",
+       "result": "setAcoustic(false), save"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-019-2",
+     "given": "a slider moves for one second",
+     "when": "change is called sixty times",
+     "then": "every step is heard and few are written",
+     "examples": [
+      {
+       "input": "engine calls, writes",
+       "result": "60, at most 5"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-019-3",
+     "given": "the amp GxPlexi is blamed",
+     "when": "start is called",
+     "then": "the amp is off before anything loads",
+     "examples": [
+      {
+       "input": "requests for the amp",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-010",
+   "title": "The message line",
+   "release": 2,
+   "objective": "app/MessageLine.kt holds the class Messages and the composable MessageLine above the neck. A Problem of OUT-009 becomes a sentence in the language of the phone. The line has one place: a problem comes before a hint, a newer problem before an older one. It can be closed, comes back only when the problem is new, and never covers the strings. The wait for the sound shows only after two seconds.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "USE-9",
+    "USE-6"
+   ],
+   "depends_on": [
+    "APP-005",
+    "APP-008",
+    "OUT-009"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/MessageLine.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/MessageLine.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/output/Engine.kt",
+    "app/src/main/java/com/myguitar/app/Controls.kt",
+    "app/src/main/res/values/strings.xml"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-010-1",
+     "given": "the sound has loaded for 1.9 seconds and then for 2.1 seconds",
+     "when": "the line is asked for its text",
+     "then": "it shows only the second time",
+     "examples": [
+      {
+       "input": "text at 1.9 s, at 2.1 s",
+       "result": "none, The sound is loading, a few seconds more."
+      }
+     ]
+    },
+    {
+     "id": "S-APP-010-2",
+     "given": "the message \"GxPlexi could not start\" was closed",
+     "when": "the same problem is reported again",
+     "then": "the line stays closed",
+     "examples": [
+      {
+       "input": "visible",
+       "result": "false"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-009",
+   "title": "How a module joins the app",
+   "release": 2,
+   "objective": "app/Module.kt holds the interface Module: title, place in the menu, Page(host), and where wanted Button(host) for the playing screen. The interface Host gives a module the Session of APP-019, the message line and open(module). Modules.all() finds the modules through ServiceLoader, sorted by their place; one that can't be made is left out and named in the log by its class only.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "FLX-1",
+    "MNT-2"
+   ],
+   "depends_on": [
+    "APP-019",
+    "APP-010",
+    "BUILD-003"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/Module.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/Module.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Session.kt",
+    "app/src/main/java/com/myguitar/app/MessageLine.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-009-1",
+     "given": "two modules with the places 5 and 1",
+     "when": "Modules.all() is called",
+     "then": "they are in order",
+     "examples": [
+      {
+       "input": "places",
+       "result": "1, 5"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-009-2",
+     "given": "no module at all",
+     "when": "Modules.all() is called",
+     "then": "the list is empty and nothing fails",
+     "examples": [
+      {
+       "input": "size",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-011",
+   "title": "The panel over the right half",
+   "release": 2,
+   "objective": "app/Panel.kt holds the composable Panel(groups, chosen, onChoose, onClose, content). It covers the right 57 percent, has the list of groups on its left edge and scrolls when its content is longer. Going back closes an inner page first, then the panel, then the app.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "APP-2",
+    "USE-7",
+    "USE-2"
+   ],
+   "depends_on": [
+    "APP-008"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/Panel.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/Panel.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Controls.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-011-1",
+     "given": "a panel with the inner page Files",
+     "when": "back is used three times",
+     "then": "each time one layer closes",
+     "examples": [
+      {
+       "input": "what closes",
+       "result": "Files, panel, app"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-011-2",
+     "given": "a screen 900 dp wide",
+     "when": "the panel is open",
+     "then": "the left part stays free",
+     "examples": [
+      {
+       "input": "free width",
+       "result": "387 dp"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-012",
+   "title": "The page Effects",
+   "release": 2,
+   "objective": "app/EffectsPage.kt shows, as in the approved picture, the five places from left to right with the name of the part. A tap chooses a place: exchange, switch off, its main controls as sliders, \"More\" for the others, and the way back to the start values with undo of APP-004. At the top stands the choice between Electric and Acoustic; with Acoustic the first three places are dimmed. Below stands the loudness of the sound. A part that loads is grey, one that failed is named with the reason. Every change is heard at once.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "APP-2",
+    "APP-3",
+    "USE-9"
+   ],
+   "depends_on": [
+    "APP-004",
+    "APP-005",
+    "APP-008",
+    "APP-009"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/EffectsPage.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/EffectsPage.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Module.kt",
+    "app/src/main/java/com/myguitar/app/Controls.kt",
+    "app/src/main/java/com/myguitar/app/Undo.kt",
+    "app/src/main/java/com/myguitar/effects/ChainSettings.kt",
+    "app/src/main/java/com/myguitar/effects/Parts.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-012-1",
+     "given": "the amp GxPlexi is chosen",
+     "when": "the page is shown",
+     "then": "three sliders are there and \"More\"",
+     "examples": [
+      {
+       "input": "sliders",
+       "result": "Volume, Tone, Master"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-012-2",
+     "given": "the amp GxPlexi is chosen",
+     "when": "\"Exchange\" and then GxBlueAmp are tapped",
+     "then": "the new amp is in the settings",
+     "examples": [
+      {
+       "input": "id of the amp",
+       "result": "GxBlueAmp"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-012-3",
+     "given": "MASTER was moved from 0.4 to 0.9",
+     "when": "the way back and then undo are tapped",
+     "then": "the value goes back and comes again",
+     "examples": [
+      {
+       "input": "MASTER",
+       "result": "0.4, 0.9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-013",
+   "title": "The page Chords",
+   "release": 2,
+   "objective": "app/ChordsPage.kt shows what the chord window of today offers, in the panel: how many strings play chords (none, 2 or 3), the key, where the type comes from (from the key, key with sevenths, last button stays), names on the neck, and \"Back to the start\" with undo of APP-004. The exchange of buttons and own chords come in release 3 and are not shown yet.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "APP-2",
+    "APP-3"
+   ],
+   "depends_on": [
+    "APP-004",
+    "APP-005",
+    "APP-008",
+    "APP-009"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/ChordsPage.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/ChordsPage.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Module.kt",
+    "app/src/main/java/com/myguitar/app/Controls.kt",
+    "app/src/main/java/com/myguitar/app/Undo.kt",
+    "app/src/main/java/com/myguitar/chords/Chords.kt",
+    "app/src/main/java/com/myguitar/app/PlayScreen.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-013-1",
+     "given": "two chord strings",
+     "when": "\"3\" is tapped",
+     "then": "the settings hold it",
+     "examples": [
+      {
+       "input": "chord strings",
+       "result": "3"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-013-2",
+     "given": "the type comes from the key",
+     "when": "\"Last button stays\" is tapped",
+     "then": "the settings hold it",
+     "examples": [
+      {
+       "input": "source",
+       "result": "CHOSEN"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-013-3",
+     "given": "three chord strings and the key E",
+     "when": "\"Back to the start\" is tapped",
+     "then": "the start values are back",
+     "examples": [
+      {
+       "input": "chord strings, key",
+       "result": "2, A minor"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-014",
+   "title": "The page Playing",
+   "release": 2,
+   "objective": "app/PlayingPage.kt shows \"Play along with other apps\", the delay of the sound with its variation, the number of gaps, and \"Back to the start\" with undo of APP-004. When the phone gives no time, it says that this phone does not report it. The sliders for vibrato, bend and pull come in release 3.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "APP-2",
+    "PRF-1",
+    "PRF-2"
+   ],
+   "depends_on": [
+    "APP-004",
+    "APP-005",
+    "APP-008",
+    "APP-009"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/PlayingPage.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/PlayingPage.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Module.kt",
+    "app/src/main/java/com/myguitar/app/Controls.kt",
+    "app/src/main/java/com/myguitar/app/Undo.kt",
+    "app/src/main/java/com/myguitar/output/Engine.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-014-1",
+     "given": "a delay of 14 ms with a variation of 1 ms and no gaps",
+     "when": "the page is shown",
+     "then": "it says so",
+     "examples": [
+      {
+       "input": "text",
+       "result": "Delay of the sound: 14 ms, varies by 1 ms. No gaps."
+      }
+     ]
+    },
+    {
+     "id": "S-APP-014-2",
+     "given": "a phone that gives no time",
+     "when": "the page is shown",
+     "then": "it says so",
+     "examples": [
+      {
+       "input": "text",
+       "result": "This phone does not report the delay."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-015",
+   "title": "The pages More and About",
+   "release": 2,
+   "objective": "app/MorePage.kt lists the modules that have no group of their own, \"About\", and \"All settings back to the start\" with undo of APP-004. app/AboutPage.kt shows the version, that the app collects nothing, where questions go (the issues page on GitHub, as text), every part from \"software\" of parts.json with licence, source and the owner of its brand, and the full licence texts of today.",
+   "module": "app",
+   "feature": "getting to know it",
+   "requirements": [
+    "APP-7",
+    "APP-8",
+    "STD-2"
+   ],
+   "depends_on": [
+    "APP-004",
+    "APP-005",
+    "APP-008",
+    "APP-009",
+    "FX-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/MorePage.kt",
+    "app/src/main/java/com/myguitar/app/AboutPage.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/MorePage.kt",
+    "app/src/main/java/com/myguitar/app/AboutPage.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Module.kt",
+    "app/src/main/java/com/myguitar/app/Controls.kt",
+    "app/src/main/java/com/myguitar/app/Undo.kt",
+    "app/src/main/assets/parts.json",
+    "app/src/main/java/com/myguitar/app/PlayScreen.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-015-1",
+     "given": "the list of parts",
+     "when": "the page About is shown",
+     "then": "each part has its licence",
+     "examples": [
+      {
+       "input": "GxPlexi",
+       "result": "GPL-3.0, github.com/brummer10/GxPlugins.lv2"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-015-2",
+     "given": "the part GxPlexi",
+     "when": "the page About is shown",
+     "then": "the note on brands is there",
+     "examples": [
+      {
+       "input": "note",
+       "result": "Names of real gear belong to their owners, who have nothing to do with this app."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-016",
+   "title": "The new playing screen",
+   "release": 2,
+   "objective": "app/MainScreen.kt puts together, as in the approved picture: ChordButtons, the buttons of the modules, the menu button, MessageLine, Neck, SmallNeck and the key, and the Panel with the pages of APP-012 to APP-015 and those of the modules. Pages change settings through Session of APP-019. onChord of the neck asks ChordSettings for the chord, with the button that is held, and plays it with Engine.strum. The neck stays playable on the left while the panel is open. The volume of the phone is never set.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "APP-2",
+    "USE-7",
+    "SAF-1"
+   ],
+   "depends_on": [
+    "APP-010",
+    "APP-011",
+    "APP-012",
+    "APP-013",
+    "APP-014",
+    "APP-015",
+    "NECK-004",
+    "NECK-005",
+    "CHORD-002"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/MainScreen.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/app/MainScreen.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Panel.kt",
+    "app/src/main/java/com/myguitar/app/MessageLine.kt",
+    "app/src/main/java/com/myguitar/app/Module.kt",
+    "app/src/main/java/com/myguitar/app/EffectsPage.kt",
+    "app/src/main/java/com/myguitar/app/ChordsPage.kt",
+    "app/src/main/java/com/myguitar/app/PlayingPage.kt",
+    "app/src/main/java/com/myguitar/app/MorePage.kt",
+    "app/src/main/java/com/myguitar/app/Session.kt",
+    "app/src/main/java/com/myguitar/fretboard/Neck.kt",
+    "app/src/main/java/com/myguitar/fretboard/SmallNeck.kt",
+    "app/src/main/java/com/myguitar/chords/ChordButtons.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-016-1",
+     "given": "the playing screen",
+     "when": "the menu button is tapped",
+     "then": "the groups show in order",
+     "examples": [
+      {
+       "input": "groups without modules",
+       "result": "Effects, Chords, Playing, More"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-016-2",
+     "given": "the key A minor and the button \"7\" held",
+     "when": "the open A string is touched",
+     "then": "the whole chord sounds",
+     "examples": [
+      {
+       "input": "calls",
+       "result": "strum A7"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "PHONE-001",
+   "title": "The phone test knows both screens",
+   "release": 2,
+   "objective": "tests/phone/check.sh does today's steps while the old screen is there. When it finds a button named \"Menu\", it does the new ones: touch a fret, strum, open each group, switch to Electric, change the amp, close the app and open it again, and compare the settings. So the change of the screen in APP-017 does not leave a moment without a test.",
+   "module": "install and update",
+   "feature": "get it",
+   "requirements": [
+    "MNT-1",
+    "REL-4"
+   ],
+   "depends_on": [
+    "APP-005"
+   ],
+   "target_files": [
+    "tests/phone/check.sh"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/res/values/strings.xml"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-PHONE-001-1",
+     "given": "an app with the button \"Menu\"",
+     "when": "the test runs",
+     "then": "the new steps run",
+     "examples": [
+      {
+       "input": "first line of the log",
+       "result": "new screen"
+      }
+     ]
+    },
+    {
+     "id": "S-PHONE-001-2",
+     "given": "the app of the first version",
+     "when": "the test runs",
+     "then": "the old steps run",
+     "examples": [
+      {
+       "input": "first line of the log",
+       "result": "old screen"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-017",
+   "title": "The app starts with the new screen and the new engine",
+   "release": 2,
+   "objective": "app/MainActivity.kt shows MainScreen of APP-016, starts output.Engine, SoundFocus of OUT-010, Outputs of OUT-011 and BluetoothHint of OUT-012, and reads the settings before the first picture. It connects Engine.onStroke to touched() of SoundFocus, playAlong of SoundFocus to Session.listen, and once a second gives the problem in Engine.status() to Messages. When an exchange failed and the old part stayed, it puts the id of the old part back into the settings. Plugins load beside the start, so the neck is there at once. Session of APP-019 is started with the part that the engine blames. The old files PlayScreen.kt, Fretboard.kt, Chords.kt, Settings.kt and AudioEngine.kt of this folder and their tests are removed; their tests live on in the folders of the modules.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "APP-1",
+    "REL-1",
+    "PRF-4"
+   ],
+   "depends_on": [
+    "APP-016",
+    "APP-006",
+    "OUT-010",
+    "OUT-011",
+    "OUT-012",
+    "PHONE-001",
+    "OUT-002"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/app/MainActivity.kt"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [
+    "app/src/main/java/com/myguitar/app/PlayScreen.kt",
+    "app/src/main/java/com/myguitar/app/Fretboard.kt",
+    "app/src/main/java/com/myguitar/app/Chords.kt",
+    "app/src/main/java/com/myguitar/app/Settings.kt",
+    "app/src/main/java/com/myguitar/app/AudioEngine.kt",
+    "app/src/test/java/com/myguitar/app/ChordsTest.kt",
+    "app/src/test/java/com/myguitar/app/FretboardTest.kt",
+    "app/src/test/java/com/myguitar/app/HandsTest.kt",
+    "app/src/test/java/com/myguitar/app/PluginFilesTest.kt"
+   ],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/MainScreen.kt",
+    "app/src/main/java/com/myguitar/app/Session.kt",
+    "app/src/main/java/com/myguitar/app/store/OldSettings.kt",
+    "app/src/main/java/com/myguitar/output/Engine.kt",
+    "app/src/main/java/com/myguitar/output/SoundFocus.kt",
+    "app/src/main/java/com/myguitar/output/Outputs.kt",
+    "app/src/main/java/com/myguitar/output/BluetoothHint.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-017-1",
+     "given": "the last start left the note \"GxPlexi\"",
+     "when": "the app starts",
+     "then": "the amp is off and named, everything saved is there",
+     "examples": [
+      {
+       "input": "message",
+       "result": "GxPlexi made the app stop last time and is off now."
+      }
+     ]
+    },
+    {
+     "id": "S-APP-017-2",
+     "given": "all six plugins need three seconds to load",
+     "when": "the app starts",
+     "then": "the neck can be played before",
+     "examples": [
+      {
+       "input": "time until the neck takes a touch",
+       "result": "<= 2000 ms"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "APP-020",
+   "title": "The texts of the old screens go",
+   "release": 2,
+   "objective": "app/src/main/res/values/strings.xml and app/src/main/res/values-pl/strings.xml lose every text that no file of the app uses since APP-017 removed the old screens. No other text changes.",
+   "module": "app",
+   "feature": "settings",
+   "requirements": [
+    "USE-6"
+   ],
+   "depends_on": [
+    "APP-017"
+   ],
+   "target_files": [
+    "app/src/main/res/values/strings.xml",
+    "app/src/main/res/values-pl/strings.xml"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-APP-020-1",
+     "given": "both files after APP-017",
+     "when": "the names are searched in app/src/main",
+     "then": "each one is used",
+     "examples": [
+      {
+       "input": "names without a use",
+       "result": "0"
+      }
+     ]
+    },
+    {
+     "id": "S-APP-020-2",
+     "given": "both files",
+     "when": "their names are compared",
+     "then": "they are the same",
+     "examples": [
+      {
+       "input": "names in only one file",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OUT-013",
+   "title": "The old engine goes",
+   "release": 2,
+   "objective": "audio_engine.h, audio_engine.cpp, jni_bridge.cpp and tests/native/engine_test.cpp are removed, now that APP-017 no longer uses them. app/src/main/cpp/CMakeLists.txt takes only the folders of the modules.",
+   "module": "audio output",
+   "feature": "sound at once",
+   "requirements": [
+    "MNT-2"
+   ],
+   "depends_on": [
+    "APP-017",
+    "OUT-001",
+    "STRING-007"
+   ],
+   "target_files": [
+    "app/src/main/cpp/CMakeLists.txt",
+    "tests/native/CMakeLists.txt"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [
+    "app/src/main/cpp/audio_engine.h",
+    "app/src/main/cpp/audio_engine.cpp",
+    "app/src/main/cpp/jni_bridge.cpp",
+    "tests/native/engine_test.cpp"
+   ],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OUT-013-1",
+     "given": "the new app",
+     "when": "it is built and the sound tests run",
+     "then": "everything passes without the old files",
+     "examples": [
+      {
+       "input": "exit code of tests/native/run.sh",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "FX-013",
+   "title": "The old plugin host goes",
+   "release": 2,
+   "objective": "lv2_host.h, lv2_host.cpp, lv2_host_lilv.cpp, plugin_chain.h and plugin_chain.cpp are removed. OUT-013 has removed their last user.",
+   "module": "effects",
+   "feature": "the chain",
+   "requirements": [
+    "MNT-2"
+   ],
+   "depends_on": [
+    "OUT-013"
+   ],
+   "target_files": [],
+   "new_files": [],
+   "started_by": [],
+   "remove": [
+    "app/src/main/cpp/lv2_host.h",
+    "app/src/main/cpp/lv2_host.cpp",
+    "app/src/main/cpp/lv2_host_lilv.cpp",
+    "app/src/main/cpp/plugin_chain.h",
+    "app/src/main/cpp/plugin_chain.cpp"
+   ],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FX-013-1",
+     "given": "the new engine",
+     "when": "it is built and the sound tests run",
+     "then": "everything passes without the old files",
+     "examples": [
+      {
+       "input": "exit code of tests/native/run.sh",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "STRING-005",
+   "title": "The old string goes",
+   "release": 2,
+   "objective": "karplus_strong.h and karplus_strong.cpp are removed. OUT-013 has removed their last user.",
+   "module": "strings",
+   "feature": "sound of a string",
+   "requirements": [
+    "MNT-2"
+   ],
+   "depends_on": [
+    "OUT-013"
+   ],
+   "target_files": [],
+   "new_files": [],
+   "started_by": [],
+   "remove": [
+    "app/src/main/cpp/karplus_strong.h",
+    "app/src/main/cpp/karplus_strong.cpp"
+   ],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-STRING-005-1",
+     "given": "the new engine",
+     "when": "it is built and the sound tests run",
+     "then": "everything passes without the old files",
+     "examples": [
+      {
+       "input": "exit code of tests/native/run.sh",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "PHONE-002",
+   "title": "Start and movement are measured",
+   "release": 2,
+   "objective": "tests/phone/measure.sh starts the closed app five times and reads the time until the neck takes a touch, then slides one finger for ten seconds and reads the pictures from \"dumpsys gfxinfo\". It prints both numbers. It ends with exit code 1 when the middle start time is above 2 seconds; the pictures are only printed, because they count on a real phone alone, with six fingers; that try belongs to release 5.",
+   "module": "install and update",
+   "feature": "get it",
+   "requirements": [
+    "PRF-4",
+    "PRF-5"
+   ],
+   "depends_on": [
+    "APP-017",
+    "PHONE-001"
+   ],
+   "target_files": [
+    "tests/phone/measure.sh"
+   ],
+   "new_files": [
+    "tests/phone/measure.sh"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "tests/phone/check.sh"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-PHONE-002-1",
+     "given": "five starts of 1.2, 1.3, 1.3, 1.4 and 3.0 seconds",
+     "when": "the script ends",
+     "then": "the middle value counts",
+     "examples": [
+      {
+       "input": "output",
+       "result": "start 1.3 s, passed"
+      }
+     ]
+    },
+    {
+     "id": "S-PHONE-002-2",
+     "given": "five starts of 2.4 seconds",
+     "when": "the script ends",
+     "then": "it fails",
+     "examples": [
+      {
+       "input": "exit code",
+       "result": "1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "PHONE-003",
+   "title": "After a call or a lock everything is as it was",
+   "release": 2,
+   "objective": "tests/phone/states.sh plays a note and then in turn: a call through the emulator, screen lock, another app, the home key, and a change of the language. After each it compares the settings with those before, checks that the app is silent while it is away, and that the next touch sounds. Each step prints its name and \"passed\" or the difference.",
+   "module": "install and update",
+   "feature": "get it",
+   "requirements": [
+    "REL-4",
+    "USE-6"
+   ],
+   "depends_on": [
+    "APP-017",
+    "PHONE-001"
+   ],
+   "target_files": [
+    "tests/phone/states.sh"
+   ],
+   "new_files": [
+    "tests/phone/states.sh"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "tests/phone/check.sh"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-PHONE-003-1",
+     "given": "the key E and the amp GxBlueAmp are set",
+     "when": "a call comes and ends",
+     "then": "the settings are the same",
+     "examples": [
+      {
+       "input": "output",
+       "result": "call: passed"
+      }
+     ]
+    },
+    {
+     "id": "S-PHONE-003-2",
+     "given": "a part is missing and the phone changes to Polish",
+     "when": "the message is read",
+     "then": "it is Polish",
+     "examples": [
+      {
+       "input": "output",
+       "result": "language: passed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "BUILD-007",
+   "title": "A script looks for code that sets the volume of the phone",
+   "release": 2,
+   "objective": "scripts/check_volume.sh searches app/src/main for the functions of Android that change the volume of the phone: setStreamVolume, adjustStreamVolume, adjustVolume, adjustSuggestedStreamVolume and setStreamMute. It refuses, with file, line and exit code 1.",
+   "module": "install and update",
+   "feature": "get it",
+   "requirements": [
+    "SAF-1"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "scripts/check_volume.sh"
+   ],
+   "new_files": [
+    "scripts/check_volume.sh"
+   ],
+   "started_by": [
+    "by hand: scripts/check_volume.sh"
+   ],
+   "remove": [],
+   "divide": [],
+   "read": [],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-BUILD-007-1",
+     "given": "a file that calls setStreamVolume",
+     "when": "the script runs",
+     "then": "it refuses",
+     "examples": [
+      {
+       "input": "scripts/check_volume.sh",
+       "result": "refused: setStreamVolume, with file and line"
+      }
+     ]
+    },
+    {
+     "id": "S-BUILD-007-2",
+     "given": "the code as it is",
+     "when": "the script runs",
+     "then": "it accepts",
+     "examples": [
+      {
+       "input": "scripts/check_volume.sh",
+       "result": "accepted"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "BUILD-006",
+   "title": "An older and the newest Android, and all checks, before every merge",
+   "release": 2,
+   "objective": ".github/workflows/android.yml runs the test on two emulated phones: Android 11 (API 30), the oldest whose image can run programs made for ARM phones, and the newest that offers such an image. Android 8 to 10 need a test build of their own, which comes in release 3. It also runs scripts/check_app.sh, scripts/check_parts.sh, scripts/check_volume.sh, tests/phone/measure.sh and tests/phone/states.sh. Workflow files are written by the architect, not by a cheap model.",
+   "module": "install and update",
+   "feature": "get it",
+   "requirements": [
+    "CMT-1",
+    "INS-1",
+    "MNT-1"
+   ],
+   "depends_on": [
+    "BUILD-004",
+    "BUILD-005",
+    "BUILD-007",
+    "PHONE-002",
+    "PHONE-003"
+   ],
+   "target_files": [
+    ".github/workflows/android.yml"
+   ],
+   "new_files": [],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "scripts/check_app.sh",
+    "scripts/check_parts.sh",
+    "scripts/check_volume.sh",
+    "tests/phone/measure.sh",
+    "tests/phone/states.sh"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-BUILD-006-1",
+     "given": "a change that asks for the network",
+     "when": "the workflow runs",
+     "then": "it stops the change",
+     "examples": [
+      {
+       "input": "result of the job app",
+       "result": "failure"
+      }
+     ]
+    },
+    {
+     "id": "S-BUILD-006-2",
+     "given": "a change that passes",
+     "when": "the workflow runs",
+     "then": "both emulated phones were used",
+     "examples": [
+      {
+       "input": "jobs of phone",
+       "result": "2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-001",
+   "title": "What a sound is",
+   "release": 2,
+   "objective": "sounds/Sound.kt holds Sound: id, name and text in each language (English and Polish today), guitar electric or acoustic, ChainSettings of FX-012, which holds its loudness, star, and own or ready. Vibrato, bend and pull join in release 3 with their sliders (FRB-17), by one step of the version. It is @Serializable with a version. name and text are maps from language to words, as in parts.json; name(language) falls back to English. missingParts(list) names the parts this app does not have. sounds/ReadySounds.kt reads all files in app/src/main/assets/sounds in the order of their number, so a new sound is one new file.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SND-1",
+    "FLX-1"
+   ],
+   "depends_on": [
+    "FX-012"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/sounds/Sound.kt",
+    "app/src/main/java/com/myguitar/sounds/ReadySounds.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/sounds/Sound.kt",
+    "app/src/main/java/com/myguitar/sounds/ReadySounds.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/effects/ChainSettings.kt",
+    "app/src/main/java/com/myguitar/effects/Parts.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-001-1",
+     "given": "a sound that names the part \"GxNone\"",
+     "when": "missingParts is called",
+     "then": "it is named",
+     "examples": [
+      {
+       "input": "missingParts",
+       "result": "GxNone"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-001-2",
+     "given": "the files 01-crunch.json and 02-clean.json",
+     "when": "the ready sounds are read",
+     "then": "they are in order",
+     "examples": [
+      {
+       "input": "names",
+       "result": "Crunch, Clean"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-002",
+   "title": "Keep own sounds",
+   "release": 2,
+   "objective": "sounds/store/OwnSounds.kt holds the class OwnSounds(folder): save(name, settings), rename, delete, undoDelete, star. Each sound is one file, written with SafeFile of APP-001. Two sounds may not have the same name: the second gets a number. Ready sounds can get a star but can't be renamed or deleted. list() puts those with a star first, then ready and own ones in their order.",
+   "module": "sounds",
+   "feature": "own sounds",
+   "requirements": [
+    "SND-5",
+    "DAT-1"
+   ],
+   "depends_on": [
+    "SOUND-001",
+    "APP-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/sounds/store/OwnSounds.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/sounds/store/OwnSounds.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/sounds/Sound.kt",
+    "app/src/main/java/com/myguitar/app/store/SafeFile.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-002-1",
+     "given": "an own sound \"My sound\"",
+     "when": "another one is saved as \"My sound\"",
+     "then": "both are there",
+     "examples": [
+      {
+       "input": "names",
+       "result": "My sound, My sound 2"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-002-2",
+     "given": "an own sound \"Riff\"",
+     "when": "it is deleted and the deletion is undone",
+     "then": "it is back with its star",
+     "examples": [
+      {
+       "input": "names",
+       "result": "Riff"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-002-3",
+     "given": "the ready sound Crunch",
+     "when": "delete is called",
+     "then": "it stays",
+     "examples": [
+      {
+       "input": "delete result",
+       "result": "false"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-003",
+   "title": "Change the sound without a jump",
+   "release": 2,
+   "objective": "sounds/SoundChange.kt holds change(from, to): it calls beginChange of the engine, which keeps a louder sound from starting suddenly (OUT-014), and then changes the settings, with the id of the sound, through Session of APP-019. The guard begins again by itself whenever a loaded part goes in (OUT-006), so parts that load slowly are covered too. A sound with a missing part is applied with that place switched off, and the part is named.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SAF-1",
+    "SND-3"
+   ],
+   "depends_on": [
+    "SOUND-001",
+    "APP-019"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/sounds/SoundChange.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/sounds/SoundChange.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/sounds/Sound.kt",
+    "app/src/main/java/com/myguitar/output/Engine.kt",
+    "app/src/main/java/com/myguitar/app/Session.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-003-1",
+     "given": "Crunch is in use",
+     "when": "Clean is chosen",
+     "then": "the engine is warned first and the id is kept",
+     "examples": [
+      {
+       "input": "calls in order",
+       "result": "beginChange, change with the id clean"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-003-2",
+     "given": "two sounds with the same amp and another tone",
+     "when": "the second is chosen",
+     "then": "the amp is not loaded again",
+     "examples": [
+      {
+       "input": "requests for the amp",
+       "result": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-004",
+   "title": "Send and open a sound",
+   "release": 2,
+   "objective": "sounds/SoundFile.kt holds write(sound), which gives a file named after the sound with the ending .myguitar.json, and read(bytes), which returns a Sound or the reason why not: larger than 64 KB, not a sound, or from a newer app. Values outside their range are moved inside. A missing part is named, and the sound can still be kept.",
+   "module": "sounds",
+   "feature": "own sounds",
+   "requirements": [
+    "SND-6"
+   ],
+   "depends_on": [
+    "SOUND-001"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/sounds/SoundFile.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/sounds/SoundFile.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/sounds/Sound.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-004-1",
+     "given": "the sound \"Riff 1\"",
+     "when": "it is written and read",
+     "then": "it is the same",
+     "examples": [
+      {
+       "input": "read(write(sound))",
+       "result": "Riff 1"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-004-2",
+     "given": "a file of 65 KB",
+     "when": "it is read",
+     "then": "it is refused with the reason",
+     "examples": [
+      {
+       "input": "read",
+       "result": "This file is too large for a sound."
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-004-3",
+     "given": "a file with the part \"GxNone\"",
+     "when": "it is read",
+     "then": "the part is named",
+     "examples": [
+      {
+       "input": "missing",
+       "result": "GxNone"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-005",
+   "title": "The page Sounds and the button above the neck",
+   "release": 2,
+   "objective": "sounds/SoundsPage.kt shows the list of the approved picture: name, small text, star, the one in use marked, and \"Save as new\". One tap changes the sound with SOUND-003, also while a note rings. sounds/SoundsModule.kt makes it a Module on the first place of the menu; its button above the neck shows the name of the sound and opens the page. When a setting differs from the sound, the name gets a dot. On a new phone, where no old settings were taken over, it chooses Clean at the first start; with settings taken over from the first version the button says \"Own sound\" until one is chosen.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SND-3",
+    "USE-9"
+   ],
+   "depends_on": [
+    "SOUND-002",
+    "SOUND-003",
+    "APP-017"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/sounds/SoundsPage.kt",
+    "app/src/main/java/com/myguitar/sounds/SoundsModule.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/sounds/SoundsPage.kt",
+    "app/src/main/java/com/myguitar/sounds/SoundsModule.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/app/Module.kt",
+    "app/src/main/java/com/myguitar/app/Controls.kt",
+    "app/src/main/java/com/myguitar/sounds/store/OwnSounds.kt",
+    "app/src/main/java/com/myguitar/sounds/SoundChange.kt",
+    "app/src/main/java/com/myguitar/sounds/ReadySounds.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-005-1",
+     "given": "Crunch is in use",
+     "when": "Clean is tapped while a note rings",
+     "then": "the sound and the name above the neck change",
+     "examples": [
+      {
+       "input": "name",
+       "result": "Clean"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-005-2",
+     "given": "Crunch is in use",
+     "when": "the master of the amp is moved",
+     "then": "the name shows it",
+     "examples": [
+      {
+       "input": "name",
+       "result": "Crunch •"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-006",
+   "title": "The menu of a sound",
+   "release": 2,
+   "objective": "sounds/SoundMenu.kt shows the menu of a row, opened by its button with three dots or by holding the row: rename, star, send, delete with undo of APP-004; for a ready sound only star and send. sounds/SoundsPage.kt opens it and gets \"Open a file\" beside \"Save as new\", through Android's own windows for files and sharing; a file to send lies in the folder of APP-018.",
+   "module": "sounds",
+   "feature": "own sounds",
+   "requirements": [
+    "SND-5",
+    "SND-6",
+    "USE-8"
+   ],
+   "depends_on": [
+    "SOUND-004",
+    "SOUND-005",
+    "APP-004",
+    "APP-018"
+   ],
+   "target_files": [
+    "app/src/main/java/com/myguitar/sounds/SoundsPage.kt",
+    "app/src/main/java/com/myguitar/sounds/SoundMenu.kt"
+   ],
+   "new_files": [
+    "app/src/main/java/com/myguitar/sounds/SoundMenu.kt"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/java/com/myguitar/sounds/store/OwnSounds.kt",
+    "app/src/main/java/com/myguitar/sounds/SoundFile.kt",
+    "app/src/main/java/com/myguitar/app/Undo.kt"
+   ],
+   "uses": [],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-006-1",
+     "given": "an own sound",
+     "when": "its menu is opened",
+     "then": "it shows all actions",
+     "examples": [
+      {
+       "input": "entries",
+       "result": "Rename, Star, Send, Delete"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-006-2",
+     "given": "a ready sound",
+     "when": "its menu is opened",
+     "then": "it shows what is possible",
+     "examples": [
+      {
+       "input": "entries",
+       "result": "Star, Send"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-007",
+   "title": "Ready sounds: Crunch and Clean",
+   "release": 2,
+   "objective": "New files in app/src/main/assets/sounds. Crunch (\"classic rock\"): GxPlexi with VOLUME about 0.45, GxUltraCab, a little reverb. Clean (\"bright, no amp drive\"): GxBlueAmp with VOLUME about 0.2, GxUltraCab with more TOP, reverb. The values are starting points: the sound tests set them so that the loudness measured with OUT-004 is the same as that of the others within 3 dB. Each has its name and text in English and Polish.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SND-1",
+    "SND-4"
+   ],
+   "depends_on": [
+    "SOUND-001",
+    "OUT-004",
+    "FX-001",
+    "OUT-002"
+   ],
+   "target_files": [
+    "app/src/main/assets/sounds/01-crunch.json",
+    "app/src/main/assets/sounds/02-clean.json"
+   ],
+   "new_files": [
+    "app/src/main/assets/sounds/01-crunch.json",
+    "app/src/main/assets/sounds/02-clean.json"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/assets/parts.json",
+    "app/src/main/java/com/myguitar/sounds/Sound.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-007-1",
+     "given": "the ready sounds so far",
+     "when": "the same riff is played with each at equal loudness",
+     "then": "every two differ by more than 3 dB in one octave",
+     "examples": [
+      {
+       "input": "Crunch and Clean against each one before",
+       "result": "> 3 dB in at least one octave"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-007-2",
+     "given": "the sound Clean at its loudness",
+     "when": "Crunch and Clean is played after it",
+     "then": "the loudness stays",
+     "examples": [
+      {
+       "input": "difference in LUFS",
+       "result": "<= 3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-008",
+   "title": "Ready sounds: Warm and Blues",
+   "release": 2,
+   "objective": "New files in app/src/main/assets/sounds. Warm (\"round and soft\"): GxBlueAmp with TONE about 0.25, GxUltraCab with more SIZE, reverb. Blues (\"sings when you play hard\"): GxSD1 with DRIVE about 0.25, GxBlueAmp, GxUltraCab, reverb. The values are starting points: the sound tests set them so that the loudness measured with OUT-004 is the same as that of the others within 3 dB. Each has its name and text in English and Polish.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SND-1",
+    "SND-4"
+   ],
+   "depends_on": [
+    "SOUND-001",
+    "OUT-004",
+    "FX-001",
+    "OUT-002",
+    "SOUND-007"
+   ],
+   "target_files": [
+    "app/src/main/assets/sounds/03-warm.json",
+    "app/src/main/assets/sounds/04-blues.json"
+   ],
+   "new_files": [
+    "app/src/main/assets/sounds/03-warm.json",
+    "app/src/main/assets/sounds/04-blues.json"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/assets/parts.json",
+    "app/src/main/java/com/myguitar/sounds/Sound.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-008-1",
+     "given": "the ready sounds so far",
+     "when": "the same riff is played with each at equal loudness",
+     "then": "every two differ by more than 3 dB in one octave",
+     "examples": [
+      {
+       "input": "Warm and Blues against each one before",
+       "result": "> 3 dB in at least one octave"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-008-2",
+     "given": "the sound Crunch at its loudness",
+     "when": "Warm and Blues is played after it",
+     "then": "the loudness stays",
+     "examples": [
+      {
+       "input": "difference in LUFS",
+       "result": "<= 3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-009",
+   "title": "Ready sounds: Hard rock and Metal rhythm",
+   "release": 2,
+   "objective": "New files in app/src/main/assets/sounds. Hard rock (\"thick and loud\"): GxSD1 with DRIVE about 0.4, GxPlexi with VOLUME about 0.6, GxUltraCab. Metal rhythm (\"modelled on Metallica\"): GxSD1 with DRIVE about 0.7, GxPlexi with VOLUME about 0.8 and MID about 0.2, GxUltraCab with more PUNCH, no delay, no reverb. The values are starting points: the sound tests set them so that the loudness measured with OUT-004 is the same as that of the others within 3 dB. Each has its name and text in English and Polish. For Metal rhythm the name describes the sound; the small text says what it is modelled on and that the artist has nothing to do with the app.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SND-2",
+    "SND-4"
+   ],
+   "depends_on": [
+    "SOUND-001",
+    "OUT-004",
+    "FX-001",
+    "OUT-002",
+    "SOUND-008"
+   ],
+   "target_files": [
+    "app/src/main/assets/sounds/05-hard-rock.json",
+    "app/src/main/assets/sounds/06-metal-rhythm.json"
+   ],
+   "new_files": [
+    "app/src/main/assets/sounds/05-hard-rock.json",
+    "app/src/main/assets/sounds/06-metal-rhythm.json"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/assets/parts.json",
+    "app/src/main/java/com/myguitar/sounds/Sound.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-009-1",
+     "given": "the ready sounds so far",
+     "when": "the same riff is played with each at equal loudness",
+     "then": "every two differ by more than 3 dB in one octave",
+     "examples": [
+      {
+       "input": "Hard rock and Metal rhythm against each one before",
+       "result": "> 3 dB in at least one octave"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-009-2",
+     "given": "the texts of the sound that follows an artist",
+     "when": "they are read",
+     "then": "the artist stands only in the small text, with the note",
+     "examples": [
+      {
+       "input": "Metal rhythm",
+       "result": "no artist in the name; \"The artist has nothing to do with this app.\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-010",
+   "title": "Ready sounds: Singing lead and Funk",
+   "release": 2,
+   "objective": "New files in app/src/main/assets/sounds. Singing lead (\"modelled on Eric Johnson\"): GxSD1 with DRIVE about 0.55 and a low TONE, GxPlexi with VOLUME about 0.6, GxUltraCab, delay about 350 ms, reverb. Funk (\"short and glassy\"): GxBlueAmp with VOLUME about 0.15, GxUltraCab with less SIZE and more TOP. The values are starting points: the sound tests set them so that the loudness measured with OUT-004 is the same as that of the others within 3 dB. Each has its name and text in English and Polish. For Singing lead the name describes the sound; the small text says what it is modelled on and that the artist has nothing to do with the app.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SND-2",
+    "SND-4"
+   ],
+   "depends_on": [
+    "SOUND-001",
+    "OUT-004",
+    "FX-001",
+    "OUT-002",
+    "SOUND-009"
+   ],
+   "target_files": [
+    "app/src/main/assets/sounds/07-singing-lead.json",
+    "app/src/main/assets/sounds/08-funk.json"
+   ],
+   "new_files": [
+    "app/src/main/assets/sounds/07-singing-lead.json",
+    "app/src/main/assets/sounds/08-funk.json"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/assets/parts.json",
+    "app/src/main/java/com/myguitar/sounds/Sound.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-010-1",
+     "given": "the ready sounds so far",
+     "when": "the same riff is played with each at equal loudness",
+     "then": "every two differ by more than 3 dB in one octave",
+     "examples": [
+      {
+       "input": "Singing lead and Funk against each one before",
+       "result": "> 3 dB in at least one octave"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-010-2",
+     "given": "the texts of the sound that follows an artist",
+     "when": "they are read",
+     "then": "the artist stands only in the small text, with the note",
+     "examples": [
+      {
+       "input": "Singing lead",
+       "result": "no artist in the name; \"The artist has nothing to do with this app.\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-011",
+   "title": "Ready sounds: Country and Jazz",
+   "release": 2,
+   "objective": "New files in app/src/main/assets/sounds. Country (\"twang with a short echo\"): GxBlueAmp with TONE about 0.8, GxUltraCab, delay about 110 ms. Jazz (\"dark and round\"): GxBlueAmp with TONE about 0.1 and VOLUME about 0.2, GxUltraCab with less TOP. The values are starting points: the sound tests set them so that the loudness measured with OUT-004 is the same as that of the others within 3 dB. Each has its name and text in English and Polish.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SND-1",
+    "SND-4"
+   ],
+   "depends_on": [
+    "SOUND-001",
+    "OUT-004",
+    "FX-001",
+    "OUT-002",
+    "SOUND-010"
+   ],
+   "target_files": [
+    "app/src/main/assets/sounds/09-country.json",
+    "app/src/main/assets/sounds/10-jazz.json"
+   ],
+   "new_files": [
+    "app/src/main/assets/sounds/09-country.json",
+    "app/src/main/assets/sounds/10-jazz.json"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/assets/parts.json",
+    "app/src/main/java/com/myguitar/sounds/Sound.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-011-1",
+     "given": "the ready sounds so far",
+     "when": "the same riff is played with each at equal loudness",
+     "then": "every two differ by more than 3 dB in one octave",
+     "examples": [
+      {
+       "input": "Country and Jazz against each one before",
+       "result": "> 3 dB in at least one octave"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-011-2",
+     "given": "the sound Crunch at its loudness",
+     "when": "Country and Jazz is played after it",
+     "then": "the loudness stays",
+     "examples": [
+      {
+       "input": "difference in LUFS",
+       "result": "<= 3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-012",
+   "title": "Ready sounds: Reggae and Ambient",
+   "release": 2,
+   "objective": "New files in app/src/main/assets/sounds. Reggae (\"off the beat, with echo\"): GxBlueAmp with VOLUME about 0.2, GxUltraCab with fewer MIDS, delay about 400 ms. Ambient (\"wide and slow\"): GxBlueAmp with VOLUME about 0.15, GxUltraCab, long delay, large reverb. The values are starting points: the sound tests set them so that the loudness measured with OUT-004 is the same as that of the others within 3 dB. Each has its name and text in English and Polish.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SND-1",
+    "SND-4"
+   ],
+   "depends_on": [
+    "SOUND-001",
+    "OUT-004",
+    "FX-001",
+    "OUT-002",
+    "SOUND-011"
+   ],
+   "target_files": [
+    "app/src/main/assets/sounds/11-reggae.json",
+    "app/src/main/assets/sounds/12-ambient.json"
+   ],
+   "new_files": [
+    "app/src/main/assets/sounds/11-reggae.json",
+    "app/src/main/assets/sounds/12-ambient.json"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/assets/parts.json",
+    "app/src/main/java/com/myguitar/sounds/Sound.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-012-1",
+     "given": "the ready sounds so far",
+     "when": "the same riff is played with each at equal loudness",
+     "then": "every two differ by more than 3 dB in one octave",
+     "examples": [
+      {
+       "input": "Reggae and Ambient against each one before",
+       "result": "> 3 dB in at least one octave"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-012-2",
+     "given": "the sound Crunch at its loudness",
+     "when": "Reggae and Ambient is played after it",
+     "then": "the loudness stays",
+     "examples": [
+      {
+       "input": "difference in LUFS",
+       "result": "<= 3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "SOUND-013",
+   "title": "Ready sound: Acoustic",
+   "release": 2,
+   "objective": "New files in app/src/main/assets/sounds. Acoustic (\"wood, a little room\"): guitar acoustic, no delay, small reverb. The values are starting points: the sound tests set them so that the loudness measured with OUT-004 is the same as that of the others within 3 dB. Each has its name and text in English and Polish.",
+   "module": "sounds",
+   "feature": "ready sounds",
+   "requirements": [
+    "SND-1",
+    "SND-4"
+   ],
+   "depends_on": [
+    "SOUND-001",
+    "OUT-004",
+    "FX-001",
+    "OUT-002",
+    "SOUND-012"
+   ],
+   "target_files": [
+    "app/src/main/assets/sounds/13-acoustic.json"
+   ],
+   "new_files": [
+    "app/src/main/assets/sounds/13-acoustic.json"
+   ],
+   "started_by": [],
+   "remove": [],
+   "divide": [],
+   "read": [
+    "app/src/main/assets/parts.json",
+    "app/src/main/java/com/myguitar/sounds/Sound.kt"
+   ],
+   "uses": [
+    "format: sound"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SOUND-013-1",
+     "given": "the ready sounds so far",
+     "when": "the same riff is played with each at equal loudness",
+     "then": "every two differ by more than 3 dB in one octave",
+     "examples": [
+      {
+       "input": "Acoustic against each one before",
+       "result": "> 3 dB in at least one octave"
+      }
+     ]
+    },
+    {
+     "id": "S-SOUND-013-2",
+     "given": "the sound Crunch at its loudness",
+     "when": "Acoustic is played after it",
+     "then": "the loudness stays",
+     "examples": [
+      {
+       "input": "difference in LUFS",
+       "result": "<= 3"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
