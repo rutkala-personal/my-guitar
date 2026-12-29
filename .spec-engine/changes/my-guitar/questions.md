@@ -1,0 +1,14 @@
+# Questions for Radek
+
+Only what the product must do, and only where the review and the research give no answer. Each has a recommendation. The draft specification follows the recommendations and marks those places as proposals.
+
+- Q-1 | strings | Should the strings come from recordings of a real guitar, in place of the string that is made by a formula today? | not in: input, research
+  Recommended: yes. On 19 December you rejected strings made by a formula, and today's string is of the same family. A free recording of a real electric guitar without an amp exists (R-22, R-26); it goes through a sampler plugin (R-21) and then through the real amp plugin. Vibrato, bends and pulls stay. The app gets roughly 75 MB larger. You hear both and choose before the old string goes.
+- Q-2 | install and update | Where is the app offered? | not in: input, research
+  Recommended: only for you for now, from a private link with a permanent key, so that updates keep your settings; Google Play when all sounds are in. On 16 December Google Play was the plan. It needs a developer account of yours, and 12 testers for 14 days if the account is personal and new (R-92).
+- Q-3 | recording | Should the app record what you play? | not in: input, research
+  Recommended: yes. A record button, and the last two minutes are always kept, so a good idea is not lost. It saves a sound file on the phone, without a microphone.
+- Q-4 | practice tools | Should there be a metronome and something to play along with? | not in: input, research
+  Recommended: yes, both: a metronome, and one sound file of your own played in a loop, slower or faster. The exercises you asked for on 14 December come with the teacher.
+- Q-5 | add a plugin | What may you add to the app yourself? | not in: input, research
+  Recommended: amp models and cabinet recordings, as files. A new plugin program comes with an update of the app instead: Google Play forbids loading programs from elsewhere (R-110) and Android advises against it (R-106). You name the plugin, Claude builds it in.

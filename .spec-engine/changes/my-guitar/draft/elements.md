@@ -1,0 +1,73 @@
+# Standard elements
+
+Compared with the lists for every product and for Android of 28 December 2026.
+
+- CORE-01 | does not apply | nothing needs a sign-in
+- CORE-02 | does not apply | nothing needs a sign-in
+- CORE-03 | does not apply | nothing needs a sign-in; the data stay on the phone of the player
+- CORE-04 | SEC-3, PLG-2
+- CORE-05 | does not apply | the app sends nothing over a network
+- CORE-06 | SEC-4, INS-2
+- CORE-07 | SEC-7
+- CORE-08 | STD-1, APP-7
+- CORE-09 | MNT-3
+- CORE-10 | SEC-6
+- CORE-11 | does not apply | nothing needs a sign-in
+- CORE-12 | does not apply | the maker of the app gets no data; the app says so (APP-8)
+- CORE-13 | does not apply | the maker of the app gets no data
+- CORE-14 | does not apply | the maker of the app gets no data; the player deletes own files in the app
+- CORE-15 | does not apply | the maker of the app holds no data that could leak
+- CORE-16 | USE-2, USE-3, USE-5
+- CORE-17 | USE-9, EFF-8
+- CORE-18 | APP-5, APP-6
+- CORE-19 | REL-1, EFF-9, DAT-3
+- CORE-20 | PRF-1, PRF-2, PRF-3, PRF-4, REL-3
+- CORE-21 | does not apply | the app runs only while a person plays it
+- CORE-22 | APP-4, REC-7
+- CORE-23 | OPS-2
+- CORE-24 | MNT-1
+- CORE-25 | OPS-1
+- CORE-26 | does not apply | no paid service is used (OPS-4)
+- CORE-27 | OPS-5
+- AND-01 | INS-6, OPS-3
+- AND-02 | INS-6, INS-2
+- AND-03 | INS-3
+- AND-04 | INS-6
+- AND-05 | INS-6, APP-8
+- AND-06 | INS-6
+- AND-07 | INS-5, INS-6
+- AND-08 | does not apply | nothing needs a sign-in
+- AND-09 | INS-6
+- AND-10 | INS-6, APP-8
+- AND-11 | INS-6
+- AND-12 | INS-8
+- AND-13 | does not apply | there are no accounts
+- AND-14 | SEC-1
+- AND-15 | SEC-1
+- AND-16 | SEC-5
+- AND-17 | SEC-5
+- AND-18 | APP-4
+- AND-19 | does not apply | no data comes from a server; the app always works offline
+- AND-20 | MNT-3, STD-1
+- AND-21 | SEC-7
+- AND-22 | USE-7
+- AND-23 | REL-4
+- AND-24 | USE-1
+- AND-25 | USE-4
+- AND-26 | USE-8
+- AND-27 | USE-2, USE-3
+- AND-28 | USE-5
+- AND-29 | does not apply | the app sends no notifications
+- AND-30 | USE-6
+- AND-31 | REC-7, SND-6
+- AND-32 | not needed | the product has no website; its page is the repository
+- AND-33 | does not apply | nothing needs a sign-in
+- AND-34 | PRF-4
+- AND-35 | PRF-5
+- AND-36 | REL-2, REL-3
+- AND-37 | AUD-6
+- AND-38 | CMT-1
+- AND-39 | does not apply | the app uses no network
+- AND-40 | MNT-2
+- AND-41 | MNT-1
+- AND-42 | does not apply | nothing is sold
