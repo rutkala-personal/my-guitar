@@ -1,6 +1,6 @@
 # Architecture: my-guitar
 
-**Draft of 29 December 2026. Radek has not approved it.** It follows the approved specification `01_SRS.md`. All screens are in `screens.html`; open it in a browser. What is built and what is taken is in `feasibility.md`. The folders and what may use what are in `design.json`.
+**Approved by Radek on 29 December 2026** ("Yes, approve and merge", on a card in the project; pull request 6). As that card said, a second Claude then checked it; its technical corrections are in this text and the screens are unchanged. What it found missing on the screens is in section 11 and waits for Radek. Building is not part of this approval. The text follows the approved specification `01_SRS.md`. All screens are in `screens.html`; open it in a browser. What is built and what is taken is in `feasibility.md`. The folders and what may use what are in `design.json`.
 
 ## 1. Introduction and Goals
 What the app must do is in `01_SRS.md`. The order of what matters, from Radek: usable, free, fast. The design is led by three qualities:
@@ -36,7 +36,8 @@ There is no server and no network.
 - **Three layers.** Screens and playing rules in Kotlin, the sound engine in C++, effects as plugins. A touch becomes a small command that goes to the sound thread through a queue without waiting.
 - **The core knows no module.** Modules announce themselves to the core: a screen, a source of sound, or a listener. So a module can be added or left out.
 - **Tables and small files in place of code** for chord types, tunings, ready sounds, exercises and the list of plugins.
-- **What exists stays.** The rules of touch, the chords, the string, the host and the limiter move into their folders. They are not written again.
+- **What exists stays.** The rules of touch, the chords, the string and the limiter move into their folders. They are not written again.
+- **The plugin host is extended.** Today it passes no LV2 features and connects only sound and control ports, and it is mono. It gets the features urid:map, options with the block size, worker and state, the message (atom) ports through which a plugin is given a file, and stereo. Without this neither neural-amp-modeler-lv2 nor zconvo.lv2 starts.
 
 ## 5. Building Block View
 ```mermaid
@@ -63,7 +64,7 @@ C4Container
 | chords | chord types, keys, own chords | `Chord` |
 | effects | the plugin host, the chain of five places, the list of parts | `Chain`, `Part` |
 | audio output | the Oboe stream, the command queue, the limiter, calls and headphones | `Engine`, `SoundSource` (mixed in), `SoundTap` (hears the result) |
-| app | frame, panel, settings, help, licences, languages | `Module`: a title, a screen, a place in the menu |
+| app | frame, panel, settings, help, licences, languages | `Module`: a title, a screen, a place in the menu, and where wanted a button on the playing screen or a source of choices for a place in the chain |
 | install and update | build, tests, release, list of parts | nothing at run time |
 
 **Modules:** sounds, add a plugin, tunings, recording, practice tools, midi, companion. Each is one folder, implements `Module`, and is found at the start through Java's `ServiceLoader`; a small task of the build writes that list from the classes. In C++ a module adds a `SoundSource` (metronome, backing track) or a `SoundTap` (recorder).
@@ -88,13 +89,13 @@ sequenceDiagram
   S->>O: block
   Note over R,O: time of the touch to time of the output is measured here
 ```
-The order in the sound thread: strings, overdrive, amp, cabinet, delay, reverb, loudness of the sound, backing track, limiter at -1 dBFS, taps, metronome, a last limiter. So a recording holds what is heard, without the click (PRA-2). Acoustic skips overdrive, amp and cabinet. The sound is stereo from the delay on.
+The order in the sound thread: strings, overdrive, amp, cabinet, delay, reverb, loudness of the sound, backing track, limiter at -1 dBFS, taps, metronome, a last limiter. So a recording holds what is heard, without the click (PRA-2). If the player wants the click in recordings, the metronome is mixed in before the first limiter instead. Acoustic skips overdrive and amp; in the place of the cabinet zconvo.lv2 plays the recorded wooden body, once one is found. With an amp model a cabinet always follows (EFF-4). The sound is stereo from the delay on.
 
-**Changing a part while it sounds** (EFF-7). A helper thread loads the new part and plays silence through it once. Then the sound thread fades from the old part to the new one in 10 ms, and the helper thread removes the old one.
+**Changing a part while it sounds** (EFF-7). A helper thread loads the new part. A part with a file is run together with its worker until the plugin reports the file as loaded; if it reports none within five seconds, the old part stays and the message names the file. Then the helper thread plays silence through the new part once. Then the sound thread fades from the old part to the new one in 10 ms, and the helper thread removes the old one.
 
-**A part that crashes the app** (REL-1). Before a part starts, its name is written to a small file; after five seconds of clean sound the name is removed. If a name is still there at the next start, that part stays off and is named. From Android 11 on, the system's reason for the last stop is read as well, so a later crash is also matched to its plugin.
+**A part that crashes the app** (REL-1). Parts start one after the other. Before a part starts, its name is written to a small file; after five seconds of clean sound, or when the app is left normally, the name is removed. If a name is still there at the next start, that part stays off and is named. For a later crash, on every Android version, a small handler for crashes of native code notes which part was running. Where Android gives its own report of the crash, it is read as well; from which version it names the library is to be checked when this is built.
 
-**A part that is too slow** (EFF-9). The sound thread measures each part. If a part needs more than half of the time of a block for one second, it is bypassed with a fade and named. The number is a proposal; the trial on the phone sets it.
+**A part that is too slow** (EFF-9). The sound thread measures each part. If a part needs more than half of the time of a block for one second, it is bypassed with a fade and named. If all together need more than 80 percent of the block for one second, the part that needs most is bypassed. The numbers are proposals; the trial on the phone sets them.
 
 **Calls, headphones, leaving.** The app asks Android for the sound at the first stroke. When it is taken away, all strings end, a recording is closed, and the next touch asks again. When an output disappears, the stream closes, everything ends, and the new output opens silent.
 
@@ -156,7 +157,7 @@ Checked before any plugin sees them: kind by content, not by name; size (amp mod
 
 ## 10. Quality Requirements
 The numbers are in `01_SRS.md`, 3.4. How each is measured:
-- Delay: the time stamp Android gives a touch, against the time stamp Oboe gives for the block that holds its note. Shown under "Playing", with the variation.
+- Delay: the moment the app receives a touch, as PRF-1 says, against the time stamp Oboe gives for the block that holds its note. Shown under "Playing", with the variation. The time since Android's own stamp of the touch is measured apart.
 - Gaps: counted by Oboe; a test plays six strings for ten minutes with the full chain on Radek's phone.
 - Clicks, pitch, loudness, difference of sounds: the engine tests with the real plugins.
 - Contrast and touch areas: tests over the colour file and the screens.
@@ -168,13 +169,19 @@ The numbers are in `01_SRS.md`, 3.4. How each is measured:
 | Seven samplers may need too much memory | trial 2, only if Radek wants recordings |
 | Muting may feel wrong | trial 3: a second finger that rests on the same string near fret 0, against a flat finger |
 | Another bass note may be hard to reach | trial 4: two chord strings touched together, the lower one is the bass |
-| No free recording of an acoustic guitar or of a wooden body with a proven licence was found | Acoustic stays as it is until one is found |
+| No free recording of an acoustic guitar or of a wooden body with a proven licence was found | Until a recorded guitar is found, today's string gets a recorded body; until that is found too, Acoustic stays as it is and STR-2 is open |
 | A touch may arrive late, before the app can do anything | measured apart, so that the app's share is known |
 | Tempo at 50 percent may sound poor | said beside the slider |
 
 A trial answers one question and is thrown away. None has been made: building has not started. The two gestures in trials 3 and 4 are first ideas.
 
-Debt taken over: the engine words its errors in English; `PlayScreen.kt` holds screen, touch and settings in one file of 641 lines. Both are resolved when the files move into their folders.
+Debt taken over: the engine words its errors in English; `PlayScreen.kt` holds screen, touch and settings in one file of 641 lines. Both are resolved when the files move into their folders. The stream, the chain, the host and the limiter are mono; they become stereo before delay and reverb are added, and the limiter uses one gain for both sides. The string stops at 60 Hz; for tunings its lowest pitch becomes 35 Hz (TUN-2 reaches 36.7 Hz), and the tests of STR-6 and STR-7 run there too.
+
+**Missing on the approved screens.** The specification asks for these, the pictures do not show them. Radek decides whether they are added as described:
+1. Effects: the choice between Electric and Acoustic. Chords: the key with sevenths, or the last button stays (APP-2, CHD-7).
+2. Lists: rename, delete, send or copy out, and open a file (SND-5, SND-6, PLG-3, REC-6). A way back to the start in every group (APP-3). The loudness of the metronome (PRA-1).
+3. Rows and buttons 48 dp apart, so some panels scroll (USE-2).
+4. With an amp model the cabinet can't be switched off (EFF-4). The warning about narrow frets depends on the phone, not on the number 12 (FRB-5). The line after a crash gets a button "Share" (REL-2).
 
 ## 12. Glossary
 The words are in `01_SRS.md`, 1.9. In addition: **tap**, something that listens to the finished sound; **part**, one plugin in one of the five places of the chain; **panel**, what slides over the right side of the neck.

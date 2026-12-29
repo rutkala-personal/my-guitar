@@ -5,9 +5,13 @@
       "paths": [
         "app/src/main/cpp/strings",
         "tests/native/strings",
-        "app/src/main/java/com/myguitar/strings"
+        "app/src/main/java/com/myguitar/strings",
+        "app/src/main/assets/strings",
+        "strings_pack"
       ],
-      "mayImport": []
+      "mayImport": [
+        "effects"
+      ]
     },
     {
       "name": "fretboard",
@@ -33,7 +37,8 @@
         "app/src/main/cpp/effects",
         "tests/native/effects",
         "app/src/main/java/com/myguitar/effects",
-        "app/src/test/java/com/myguitar/effects"
+        "app/src/test/java/com/myguitar/effects",
+        "app/src/main/assets/cabinets"
       ],
       "mayImport": []
     },
@@ -51,7 +56,8 @@
       "mayImport": [
         "strings",
         "effects",
-        "chords"
+        "chords",
+        "fretboard"
       ]
     },
     {
@@ -104,7 +110,9 @@
         "app",
         "effects",
         "audio output",
-        "strings"
+        "strings",
+        "fretboard",
+        "chords"
       ]
     },
     {
@@ -198,7 +206,10 @@
       "mda-lv2",
       "neural-amp-modeler-lv2",
       "zconvo.lv2",
-      "signalsmith-stretch"
+      "signalsmith-stretch",
+      "fftw",
+      "libsndfile",
+      "libsamplerate"
     ],
     "package": [
       "androidx.compose*",
