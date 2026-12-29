@@ -34,8 +34,30 @@ The README and the tests describe it. In short: the neck, the strings with vibra
 * The delay from touch to sound is shown in part, but has no target.
 * "Companion / teacher" was named once in the first Android manifest, next to the microphone. Nothing says what it is.
 
-## Not here
-The app-shell prototype, `sound-vst-plan.md`, the 11 tickets and `native/host-test` were made in another tool and are not in this repository. When they come, they are compared with the specification.
+## What was approved and tried before, 14 to 19 December
+From the record of the tool used then. It is kept outside this public repository because it also holds private notes; these are its facts about the product. Radek's later words win.
+
+Kept, and not in the app yet:
+* Tunings: standard, Drop D, DADGAD, each up to 12 semitones lower or higher; open strings follow the tuning.
+* The number of visible frets can be set, 3 to 12.
+* Ready sounds in the manner of Metallica and Eric Johnson, and a full list of genres. In the old app the list was short and changed no sound.
+* The sound plan he said yes to ("Do all from the list you proposed"): amps, cabinet and overdrive from Guitarix; amp models of the NAM and AIDA-X kind; reverb and delay from MDA. Later the sampler Sfizz, more Guitarix parts, and recorded cabinets. GxUltraCab takes no recorded cabinet; Jester's Brutal Pack was named as a free one.
+* He wants to get plugins, "you or me", and add them to the app.
+* Settings: hidden panels for guitar, playing, frets, sound, tuning, presets; a way back to the defaults.
+* Offered in Google Play, phone in the hand, offline, free, no sign-in. Order of what matters: usable, free, fast. The greatest risk is delay.
+* A guitar teacher that listens or sees, advises, guides and shows things: "Finish VST sound first, companion after", as a part with its own questions.
+* From an older app, 14 December: exercises such as fast licks and a famous solo, shown note by note, with play and pause, 40 to 180 beats a minute, a loop, a mode that follows the player, and a neck that moves along.
+
+Replaced by his words of 29 December:
+* Upright neck, now horizontal only.
+* A strip of strings at the bottom for strumming, now fret 0.
+* Two modes, tap only or hold and strum, now one: a tap sounds, and held frets sound when fret 0 is strummed.
+
+Changed by Claude in the first version, not asked for:
+* Two arrows that move the neck by one fret or smoothly: now a small neck to drag.
+* Settings that wait for "Apply": now each change is heard at once.
+
+**Rejected:** on 19 December the sound was two strings made by a formula (Karplus-Strong), acoustic and electric, without any plugin. Radek: "No, it is bad quality of effect. I think i would consider only vst for other guitar effects". Today's app has real amp and cabinet plugins, but its string is still made by a formula of the same family. Radek has not judged that sound yet.
 
 ## Every file
 - .github/workflows | builds and tests every change, runs it on an emulated phone, shared safety checks

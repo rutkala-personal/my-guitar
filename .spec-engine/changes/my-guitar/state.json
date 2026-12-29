@@ -1,6 +1,18 @@
 {
   "change_id": "my-guitar",
   "kind": "existing",
-  "sets": ["android"],
-  "steps": {}
+  "sets": [
+    "android"
+  ],
+  "steps": {
+    "input": {
+      "seal": "96ff42956232ca60eab6a2212eae438ddacedd0864b5e9f9b9045a6a6adf341d"
+    },
+    "initial": {
+      "seal": "b0a39f48d607a87366c90aea460ed073536a9bb69b4885c5edf25f7ee3aa4c45"
+    },
+    "research": {
+      "seal": "61547f7e9b85e40b5f232ae6f5fa52cff0126e0e13be6950fe4c42034b9bd03a"
+    }
+  }
 }
