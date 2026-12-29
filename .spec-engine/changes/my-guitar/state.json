@@ -22,7 +22,7 @@
       "seal": "593b0baa7d465ef6072f85636ce84830bce4deace9022b06c7ee21189fbeec02",
       "approval": {
         "words": "Yes, approve and merge",
-        "link": "https://github.com/rutkala-personal/my-guitar/pull/5",
+        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#specification",
         "date": "2026-12-29"
       }
     },
@@ -30,7 +30,7 @@
       "seal": "df9d00171409cd7e419bbcb18b40e7859c4ed29f352dfe99ed45973fca51af8e",
       "approval": {
         "words": "Yes, approve and merge",
-        "link": "https://github.com/rutkala-personal/my-guitar/pull/6",
+        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#design",
         "date": "2026-12-29"
       }
     }
