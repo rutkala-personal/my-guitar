@@ -1,0 +1,38 @@
+# Checks that the steps of the framework are kept: input, research, specification, design, backlog.
+# A step may not change after it is closed, a later one may not start early, one pull request closes one step.
+# What each step needs: https://github.com/rutkala-lab/spec-engine-template/blob/main/LIFECYCLE.md
+name: steps
+on:
+  pull_request:
+permissions:
+  contents: read
+  issues: read
+jobs:
+  steps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: rutkala-lab/spec-engine-template
+          ref: a5948723c54e40e7f81d47d2a74dabb1522289d1 # the version of the framework this app follows
+          path: framework
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: framework
+      - name: Check the steps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request | not) | .number' > issues.txt
+          node framework/dist/src/gates/main.js check --repo product \
+            --change .spec-engine/changes/my-guitar --issues issues.txt --base "origin/$GITHUB_BASE_REF"
