@@ -10,12 +10,10 @@ app/build/
 # NDK / CMake
 .externalNativeBuild/
 cxx/
-# Vendored native deps (fetched by scripts/fetch_deps.sh, not committed)
-third_party/lilv/
-third_party/serd/
-third_party/sord/
-third_party/GxPlugins.lv2/
-third_party/GuitarRackCraft/
+# Made by scripts/fetch_deps.sh and scripts/build_plugins_arm64.sh
+third_party/*/
+app/src/main/jniLibs/
+app/src/main/assets/plugins/
 # macOS / editor
 .DS_Store
 .idea/

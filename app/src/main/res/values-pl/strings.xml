@@ -1,0 +1,21 @@
+<resources>
+    <string name="acoustic">Akustyczna</string>
+    <string name="electric">Elektryczna</string>
+    <string name="cabinet">Kolumna</string>
+    <string name="sound">Brzmienie</string>
+    <string name="amp_volume">Głośność wzmacniacza</string>
+    <string name="tone">Barwa</string>
+    <string name="master">Master</string>
+    <string name="close">Zamknij</string>
+    <string name="electric_only">Działają w trybie Elektryczna.</string>
+    <string name="strum">bicie</string>
+    <string name="fretboard_description">Gryf. Dotknij progu, żeby go zagrać. Trzymaj progi i przesuń palcem po prawej stronie, żeby uderzyć struny.</string>
+    <string name="neck_description">Miejsce na gryfie</string>
+    <string name="neck_position">Progi od %1$d do %2$d</string>
+    <string name="starting">Uruchamiam dźwięk…</string>
+    <string name="sound_error">%1$s. Próbuję ponownie.</string>
+    <string name="missing_plugins">Tryb Elektryczna jest niepełny: %1$s</string>
+    <string name="measured">Opóźnienie dźwięku w telefonie: %1$d ms. Przerwy w dźwięku: %2$d.</string>
+    <string name="not_measured">Opóźnienie dźwięku: jeszcze nie zmierzone. Przerwy w dźwięku: %1$d.</string>
+    <string name="about">Wersja %1$s. Wolne oprogramowanie na licencji GPL 3. Autorem wzmacniacza GxBlueAmp i kolumny GxUltraCab jest brummer10 (Guitarix).</string>
+</resources>

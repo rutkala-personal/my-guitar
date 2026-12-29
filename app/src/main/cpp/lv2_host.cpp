@@ -1,8 +1,5 @@
-// LV2 host — lilv implementation when linked, stub otherwise.
-// The stub is what ships in this first slice until
-// scripts/fetch_deps.sh + build_plugins_arm64.sh have been run on a
-// dev machine. The stub never fakes a plugin: scan() returns empty,
-// instantiate() returns nullptr, and the engine falls back to dry.
+// LV2 host: lilv when linked (always in the app), otherwise a stub that
+// loads nothing and says so.
 #include "lv2_host.h"
 
 namespace myguitar {

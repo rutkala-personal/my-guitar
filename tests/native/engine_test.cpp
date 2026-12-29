@@ -1,0 +1,310 @@
+// Tests of the sound engine as the app uses it, only without the phone.
+// Usage: engine_test <folder with .lv2 bundles> [folder for WAV files]
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <new>
+#include <string>
+#include <vector>
+
+#include "audio_engine.h"
+
+using namespace myguitar;
+
+static std::atomic<bool> g_forbidAlloc{false};
+static std::atomic<int> g_allocs{0};
+void* operator new(std::size_t n) {
+    if (g_forbidAlloc) ++g_allocs;
+    if (void* p = std::malloc(n)) return p;
+    throw std::bad_alloc();
+}
+void operator delete(void* p) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t) noexcept { std::free(p); }
+
+namespace {
+constexpr double kPi = 3.14159265358979323846;
+constexpr double kOpen[6] = {82.4069, 110.0, 146.8324, 195.9977, 246.9417, 329.6276};
+constexpr int kBurst = 192;
+constexpr int kRate = 48000;
+using Sound = std::vector<float>;
+int g_failed = 0;
+
+void check(bool ok, const std::string& what) {
+    std::printf("%s  %s\n", ok ? "PASS" : "FAIL", what.c_str());
+    if (!ok) ++g_failed;
+}
+std::string num(double v) {
+    char b[32];
+    std::snprintf(b, sizeof b, "%.3f", v);
+    return b;
+}
+
+template <typename Source>
+void renderInto(Source&& source, Sound& s, std::size_t from = 0) {
+    for (std::size_t i = from; i < s.size(); i += kBurst)
+        source(&s[i], static_cast<int>(std::min<std::size_t>(kBurst, s.size() - i)));
+}
+Sound render(AudioEngine& e, double seconds) {
+    Sound s(static_cast<std::size_t>(seconds * kRate));
+    renderInto([&](float* p, int n) { e.render(p, n); }, s);
+    return s;
+}
+double peak(const Sound& s) {
+    double p = 0;
+    for (float v : s) p = std::max(p, std::fabs(static_cast<double>(v)));
+    return p;
+}
+double rms(const Sound& s) {
+    double r = 0;
+    for (float v : s) r += static_cast<double>(v) * v;
+    return std::sqrt(r / static_cast<double>(s.size()));
+}
+double biggestStep(const Sound& s, std::size_t from, std::size_t to) {
+    double p = 0;
+    for (std::size_t i = from + 1; i < to; ++i)
+        p = std::max(p, std::fabs(static_cast<double>(s[i]) - s[i - 1]));
+    return p;
+}
+
+// Phase of one partial in a Hann window; two windows give the exact pitch.
+double phaseAt(const Sound& s, std::size_t from, std::size_t n, double hz, int rate) {
+    double re = 0, im = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        const double w = 0.5 - 0.5 * std::cos(2 * kPi * static_cast<double>(i) / static_cast<double>(n));
+        const double a = 2 * kPi * hz * static_cast<double>(from + i) / rate;
+        re += w * s[from + i] * std::cos(a);
+        im -= w * s[from + i] * std::sin(a);
+    }
+    return std::atan2(im, re);
+}
+double centsOff(const Sound& s, double hz, int rate) {
+    const std::size_t n = 8192, a = 2400, hop = 960;
+    double d = phaseAt(s, a + hop, n, hz, rate) - phaseAt(s, a, n, hz, rate);
+    d -= 2 * kPi * std::round(d / (2 * kPi));
+    const double real = hz + d * rate / (2 * kPi * static_cast<double>(hop));
+    return 1200 * std::log2(real / hz);
+}
+
+void everyFretInTune() {
+    for (int rate : {44100, 48000}) {
+        double worst = 0, shortest = 1e9;
+        for (int s = 0; s < 6; ++s) {
+            for (int f = 0; f <= 22; ++f) {
+                const double hz = kOpen[s] * std::pow(2.0, f / 12.0);
+                StringBank bank;
+                bank.init(rate);
+                bank.pluck(s, hz, 0.2f);
+                Sound x(static_cast<std::size_t>(rate));
+                renderInto([&](float* p, int n) { bank.process(p, n); }, x);
+                worst = std::max(worst, std::fabs(centsOff(x, hz, rate)));
+                const double top = peak(x);
+                std::size_t last = 0;
+                for (std::size_t i = 0; i < x.size(); ++i)
+                    if (std::fabs(x[i]) > top * 0.1) last = i;
+                shortest = std::min(shortest, static_cast<double>(last) / rate);
+            }
+        }
+        check(worst < 2.0, "all 138 positions in tune at " + std::to_string(rate) +
+                               " Hz (worst " + num(worst) + " cents)");
+        check(shortest > 0.2, "every note rings (shortest stays above a tenth for " +
+                                  num(shortest) + " s)");
+    }
+}
+
+void newNoteDoesNotClick() {
+    StringBank bank;
+    bank.init(kRate);
+    bank.pluck(0, kOpen[0], 0.2f);
+    Sound one(1);
+    // Stop at a moment when the string is far from its rest position.
+    for (int i = 0; i < kRate && (i < 2400 || std::fabs(one[0]) < 0.08f); ++i)
+        bank.process(one.data(), 1);
+    const double before = one[0];
+    bank.pluck(0, kOpen[0] * 1.5, 0.0001f);  // almost silent: only the old note is heard
+    bank.process(one.data(), 1);
+    check(std::fabs(before) >= 0.08 && std::fabs(one[0] - before) < 0.1 * std::fabs(before),
+          "a new note fades the old one out instead of cutting it (" + num(before) + " to " +
+              num(one[0]) + ")");
+}
+
+void setUp(AudioEngine& e, const std::string& dir, ChainMode mode, bool cab) {
+    e.setMode(mode);
+    e.setCabBypassed(!cab);
+    e.loadPlugins(dir);
+    render(e, 0.5);  // plugins fade in when first switched on
+}
+
+// Level in octave bands, so a mere change of volume does not count.
+std::vector<double> colour(const Sound& s) {
+    std::vector<double> bands;
+    double sum = 0;
+    for (double centre = 110; centre < 7100; centre *= 2) {
+        double energy = 0;
+        for (int k = 0; k < 24; ++k) {
+            const double hz = centre * std::pow(2.0, (k - 12) / 24.0);
+            double re = 0, im = 0;
+            for (std::size_t i = 0; i < 9600; ++i) {
+                re += s[i] * std::cos(2 * kPi * hz * static_cast<double>(i) / kRate);
+                im += s[i] * std::sin(2 * kPi * hz * static_cast<double>(i) / kRate);
+            }
+            energy += re * re + im * im;
+        }
+        bands.push_back(10 * std::log10(energy + 1e-9));
+        sum += bands.back();
+    }
+    for (double& b : bands) b -= sum / static_cast<double>(bands.size());
+    return bands;
+}
+double colourDistance(const Sound& a, const Sound& b) {
+    const auto x = colour(a), y = colour(b);
+    double most = 0;
+    for (std::size_t i = 0; i < x.size(); ++i) most = std::max(most, std::fabs(x[i] - y[i]));
+    return most;
+}
+
+void writeWav(const std::string& path, const Sound& s) {
+    std::ofstream f(path, std::ios::binary);
+    const auto u32 = [&](std::uint32_t v) { f.write(reinterpret_cast<char*>(&v), 4); };
+    const auto u16 = [&](std::uint16_t v) { f.write(reinterpret_cast<char*>(&v), 2); };
+    const auto bytes = static_cast<std::uint32_t>(s.size() * 2);
+    f << "RIFF"; u32(36 + bytes); f << "WAVEfmt "; u32(16); u16(1); u16(1);
+    u32(kRate); u32(kRate * 2); u16(2); u16(16); f << "data"; u32(bytes);
+    for (float v : s) u16(static_cast<std::uint16_t>(static_cast<std::int16_t>(v * 32767)));
+}
+
+// Open strings, a strummed E minor, then a short run up the high string.
+Sound demo(AudioEngine& e) {
+    Sound all;
+    const auto add = [&](double seconds) {
+        const Sound s = render(e, seconds);
+        all.insert(all.end(), s.begin(), s.end());
+    };
+    for (int s = 0; s < 6; ++s) { e.pluck(s, kOpen[s], 0.17f); add(0.35); }
+    add(0.8);
+    const int shape[6] = {0, 2, 2, 0, 0, 0};
+    for (int s = 0; s < 6; ++s) {
+        e.pluck(s, kOpen[s] * std::pow(2.0, shape[s] / 12.0), 0.17f);
+        add(0.018);
+    }
+    add(2.0);
+    for (int f : {0, 3, 5, 7, 10, 12, 15, 12}) {
+        e.pluck(5, kOpen[5] * std::pow(2.0, f / 12.0), 0.17f);
+        add(0.22);
+    }
+    add(1.2);
+    return all;
+}
+
+void ampAndCabinetAreHeard(const std::string& dir, const std::string& wavDir) {
+    struct Setting { const char* name; ChainMode mode; bool cab; };
+    const Setting settings[3] = {{"acoustic", ChainMode::kDry, true},
+                                 {"electric", ChainMode::kElectric, true},
+                                 {"electric-no-cabinet", ChainMode::kElectric, false}};
+    Sound chord[3];
+    for (int i = 0; i < 3; ++i) {
+        AudioEngine e;
+        setUp(e, dir, settings[i].mode, settings[i].cab);
+        const ChainStatus st = e.chainStatus();
+        if (i == 0)
+            check(st.ampLoaded && st.cabLoaded, "GxBlueAmp and GxUltraCab load " + st.error);
+        check(peak(render(e, 0.5)) < 0.001, std::string(settings[i].name) + ": silent when nothing is played");
+        for (int s = 0; s < 6; ++s) e.pluck(s, kOpen[s], 0.2f);
+        chord[i] = render(e, 1.0);
+        const double p = peak(chord[i]);
+        check(p > 0.2 && p <= PluginChain::kLimiterCeiling + 1e-6,
+              std::string(settings[i].name) + ": full strum is loud but never clips (peak " +
+                  num(p) + ", rms " + num(rms(chord[i])) + ")");
+        if (!wavDir.empty()) {
+            AudioEngine d;
+            setUp(d, dir, settings[i].mode, settings[i].cab);
+            writeWav(wavDir + "/" + settings[i].name + ".wav", demo(d));
+        }
+    }
+    const double ampDb = colourDistance(chord[0], chord[1]);
+    const double cabDb = colourDistance(chord[1], chord[2]);
+    check(ampDb > 3, "Electric has another tone than Acoustic (" + num(ampDb) + " dB in a band)");
+    check(cabDb > 3, "the cabinet changes the tone (" + num(cabDb) + " dB in a band)");
+    const double loud = 20 * std::log10(rms(chord[1]) / rms(chord[0]));
+    check(std::fabs(loud) < 4, "Electric and Acoustic are about as loud (" + num(loud) + " dB apart)");
+}
+
+void knobWorks(const std::string& dir) {
+    Sound s[2];
+    for (int i = 0; i < 2; ++i) {
+        AudioEngine e;
+        setUp(e, dir, ChainMode::kElectric, true);
+        e.setAmpParam("VOLUME", i == 0 ? 0.2f : 0.9f);
+        render(e, 0.5);
+        e.pluck(1, kOpen[1], 0.2f);
+        s[i] = render(e, 1.0);
+    }
+    check(rms(s[1]) > rms(s[0]) * 1.5, "the amp's volume knob works");
+}
+
+void switchingDoesNotClick(const std::string& dir) {
+    // The same strum without and with switching; a cut shows as a larger step.
+    double steady = 0, switching = 0;
+    for (int run = 0; run < 4; ++run) {
+        AudioEngine e;
+        setUp(e, dir, run == 1 ? ChainMode::kDry : ChainMode::kElectric, run != 2);
+        for (int s = 0; s < 6; ++s) e.pluck(s, kOpen[s], 0.2f);
+        render(e, 0.3);
+        Sound all;
+        for (int i = 0; i < 60; ++i) {
+            if (run == 3 && i % 2 == 0) e.setMode(i % 4 ? ChainMode::kElectric : ChainMode::kDry);
+            if (run == 3 && i % 2 == 1) e.setCabBypassed(i % 4 == 1);
+            const Sound s = render(e, 0.017);
+            all.insert(all.end(), s.begin(), s.end());
+        }
+        double& most = run == 3 ? switching : steady;
+        most = std::max(most, biggestStep(all, 0, all.size()));
+    }
+    check(switching < steady * 1.3, "switching sounds while playing does not click (" +
+                                        num(switching) + " vs " + num(steady) + ")");
+}
+
+void audioThreadNeverAllocates(const std::string& dir) {
+    AudioEngine e;
+    setUp(e, dir, ChainMode::kElectric, true);
+    Sound buffer(kBurst);
+    g_allocs = 0;
+    g_forbidAlloc = true;
+    for (int i = 0; i < 2000; ++i) {
+        e.pluck(i % 6, kOpen[i % 6] * (1 + i % 3), 0.2f);
+        if (i % 50 == 0) e.setAmpParam("TONE", static_cast<float>(i % 100) / 100);
+        if (i % 70 == 0) e.setMode(i % 140 ? ChainMode::kElectric : ChainMode::kDry);
+        e.render(buffer.data(), kBurst);
+    }
+    g_forbidAlloc = false;
+    check(g_allocs == 0, "playing allocates no memory (" + std::to_string(g_allocs) + ")");
+}
+
+void missingPluginsAreNamed() {
+    AudioEngine e;
+    setUp(e, "/nonexistent", ChainMode::kElectric, true);
+    const std::string error = e.chainStatus().error;
+    check(error.find("GxBlueAmp") != std::string::npos &&
+              error.find("GxUltraCab") != std::string::npos,
+          "missing plugins are named");
+    e.pluck(0, kOpen[0], 0.2f);
+    check(peak(render(e, 0.2)) > 0.1, "without plugins the string still sounds");
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc < 2) return 2;
+    const std::string dir = argv[1];
+    missingPluginsAreNamed();  // first: the plugin host keeps what it has loaded
+    everyFretInTune();
+    newNoteDoesNotClick();
+    ampAndCabinetAreHeard(dir, argc > 2 ? argv[2] : "");
+    knobWorks(dir);
+    switchingDoesNotClick(dir);
+    audioThreadNeverAllocates(dir);
+    std::printf("%s\n", g_failed == 0 ? "ALL PASSED" : "SOME FAILED");
+    return g_failed == 0 ? 0 : 1;
+}
