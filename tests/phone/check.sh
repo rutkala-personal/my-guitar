@@ -25,15 +25,19 @@ clear_way() {
   if grep -q "isn't responding\|isn&apos;t responding" <<< "$now"; then tap_text Wait; fi
   if grep -q 'text="Got it"' <<< "$now"; then tap_text "Got it"; fi
 }
+# grep -q stops reading early, which would fail the pipe: so no pipes into it.
+shows() { grep -qE "$1" <<< "$(screen)"; }
 see() {
   for _ in $(seq 20); do
     clear_way
-    if screen | grep -qE "$1"; then echo "ok: $2"; return; fi
+    if shows "$1"; then echo "ok: $2"; return; fi
     sleep 1
   done
   fail "$2"
 }
-not_see() { if screen | grep -qE "$1"; then fail "$2"; else echo "ok: $2"; fi; }
+not_# grep -q stops reading early, which would fail the pipe: so no pipes into it.
+shows() { grep -qE "$1" <<< "$(screen)"; }
+see() { if shows "$1"; then fail "$2"; else echo "ok: $2"; fi; }
 tap_text() {
   local b
   b=$(screen | grep -E "text=\"$1\"" | grep -oE 'bounds="[^"]+"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ') || true
@@ -105,7 +109,7 @@ see 'content-desc="Fretboard' "the app starts again"
 sleep 3
 not_see 'Trying again|Starting the sound|not complete' "the sound works after a restart"
 screen | grep -E 'text="Electric"|checked="true"|selected="true"' | cut -c1-400
-screen | tr -d '\n' | grep -qE '(checked|selected)="true"[^/]*(/>)?[^/]*text="Electric"|text="Electric"[^>]*(checked|selected)="true"' \
+grep -qE '(checked|selected)="true"[^/]*(/>)?[^/]*text="Electric"|text="Electric"[^>]*(checked|selected)="true"' <<< "$(screen | tr -d '\n')" \
   && echo "ok: Electric was remembered" || fail "Electric was not remembered"
-if adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal|ANR in $app"; then fail "the app crashed or hung"; fi
+if grep -E "FATAL EXCEPTION|Fatal signal|ANR in $app" <<< "$(adb logcat -d)"; then fail "the app crashed or hung"; fi
 echo "PHONE CHECK PASSED"
