@@ -1,6 +1,6 @@
 # Standard elements
 
-Compared with the lists for every product and for Android of 28 December 2026. No list for musical instruments exists yet; a first draft of one was made from this research, and the comparison with it is open.
+Compared with the lists for every product and for Android of 28 December 2026. Compared with the list for musical instruments of 29 December 2026 (commit 41289e7 of the framework) on the same day.
 
 - CORE-01 | does not apply | nothing needs a sign-in
 - CORE-02 | does not apply | nothing needs a sign-in
@@ -73,3 +73,26 @@ Compared with the lists for every product and for Android of 28 December 2026. N
 - AND-42 | does not apply | nothing is sold
 
 AND-24 asks for upright too. On phones the app is horizontal only: Radek, 29 December.
+- INSTR-01 | FRB-8, FRB-18
+- INSTR-02 | FRB-19
+- INSTR-03 | FRB-12, FRB-13, FRB-14, STR-4
+- INSTR-04 | PRF-1, PRF-2
+- INSTR-05 | PRF-3, STR-9, EFF-7, EFF-10
+- INSTR-06 | PRF-6, SEC-2
+- INSTR-07 | AUD-2
+- INSTR-08 | AUD-3, AUD-9
+- INSTR-09 | AUD-4
+- INSTR-10 | AUD-6, REC-8
+- INSTR-11 | AUD-7, AUD-8, SAF-1, SAF-2
+- INSTR-12 | PRA-1, REC-5, CMP-2
+- INSTR-13 | STR-6, TUN-2
+- INSTR-14 | TUN-1, TUN-3
+- INSTR-15 | does not apply | the app takes in no sound: it knows the touched note and records its own output without a microphone (REC-1, CMP-2); it applies when the teacher gets a microphone (CMP-5)
+- INSTR-16 | MID-1, MID-2, MID-3
+- INSTR-17 | STD-1, STD-3, EFF-5, CON-3
+- INSTR-18 | STD-2, SND-2
+- INSTR-19 | SND-5
+- INSTR-20 | PRA-1, PRA-2
+- INSTR-21 | REC-1, REC-7
+- INSTR-22 | PLG-5, EFF-9
+- INSTR-23 | PLG-5

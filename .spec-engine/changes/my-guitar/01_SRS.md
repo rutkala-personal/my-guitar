@@ -2,6 +2,8 @@
 
 **Approved by Radek on 29 December 2026** ("Yes, approve and merge", on a card in the project; pull request 5). Two things stay open and are not decided by this: whether Electric sounds good enough, and when and where the app is offered later (`questions.md`). The text follows the recommendations there and names the question. The permanent key is put off.
 
+**Changed on the same day, with Radek's yes** ("Add all eight", `approvals.md`). The framework got a list of standard elements for musical instruments, so the step was opened again and compared with it (`elements.md`). Eight points were added: PRA-1, PRF-3, PRF-6, FRB-18, STR-6, SAF-1, STD-2 and PLG-5. Everything else is as approved before.
+
 **Four parts were Claude's proposals and are approved with it.** Radek can still change or strike each one. They are marked "proposal 1" to "proposal 4":
 1. Recording what you play, with the last two minutes always kept (module recording).
 2. A metronome, and playing along with a sound file of your own (module practice tools).
@@ -75,7 +77,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 ## 2. References
 - `input.md`: review of the product and what was approved before. `first-version.md`: what the first version does in detail.
-- `research.md`: findings R-1 to R-138. `questions.md`: open questions.
+- `research.md`: findings R-1 to R-150. `questions.md`: open questions.
 - LV2, the Android quality guidelines, WCAG 2.2 AA, WHO and ITU-T H.870 on safe listening, GPL 3, ISO/IEC/IEEE 29148:2018, ISO/IEC 25010:2023.
 
 ## 3. Specified requirements
@@ -108,8 +110,8 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: existing app/src/main/cpp/karplus_strong.cpp, proposal
   Status: change
 ##### Feature: pitch and length
-- **STR-6** Every fret of every string is in tune within 1 cent.
-  Source: existing tests/native, existing app/src/main/cpp/karplus_strong.cpp
+- **STR-6** Every fret of every string is in tune within 1 cent, with A at 440 Hz.
+  Source: existing tests/native, existing app/src/main/cpp/karplus_strong.cpp, R-149, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md
   Status: built
 - **STR-7** A held note fades by itself, low strings longer than high ones.
   Source: existing tests/native, existing app/src/main/cpp/karplus_strong.cpp, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
@@ -175,8 +177,8 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 - **FRB-17** The amounts for vibrato, bend and pull each have a slider that starts at a middle value and is heard at once. The middle value is set after Radek has played with it.
   Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md, proposal
   Status: new
-- **FRB-18** A touch that Android takes back, such as a swipe of the system, ends its note quietly. It never counts as a stroke.
-  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, R-15
+- **FRB-18** A touch that Android takes back, such as a swipe of the system, ends its note at once and quietly, and no note stays on. It never counts as a stroke.
+  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, R-15, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md
   Status: change
 - **FRB-19** While you play, the edges of the screen belong to the neck; the system's own swipes need a second swipe.
   Source: existing app/src/main/java/com/myguitar/app/MainActivity.kt, R-7, R-14
@@ -390,8 +392,8 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: R-93, R-98, proposal
   Status: new
 ##### Feature: new plugin programs
-- **PLG-5** A new plugin program comes with an update of the app, never as a file from the player. Radek names it; it must have a licence that fits GPL 3 and pass the sound tests.
-  Source: R-106, R-107, R-108, R-110, R-49, proposal
+- **PLG-5** A new plugin program comes with an update of the app, never as a file from the player. Radek names it; it must be made for live sound, have a licence that fits GPL 3 and pass the sound tests.
+  Source: R-106, R-107, R-108, R-110, R-49, R-148, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md, proposal
   Status: new
 
 #### Module: tunings
@@ -439,8 +441,8 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 #### Module: practice tools
 ##### Feature: metronome
-- **PRA-1** A metronome from 40 to 240 beats a minute, set by number or by tapping, with the first beat stressed and its own loudness (proposal 2).
-  Source: R-126, proposal
+- **PRA-1** A metronome from 40 to 240 beats a minute, set by number or by tapping, with the first beat stressed and its own loudness (proposal 2). Each beat can also be seen, the first one stronger.
+  Source: R-126, R-145, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md, proposal
   Status: new
 - **PRA-2** The click is not in recordings, unless the player wants it.
   Source: R-131, proposal
@@ -526,8 +528,8 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 - **PRF-2** This time varies by 1 ms at best and never by more than 3 ms while playing.
   Source: R-53, R-55, proposal
   Status: new
-- **PRF-3** No gap in the sound in ten minutes of playing six strings with the full chain.
-  Source: R-55, proposal
+- **PRF-3** No gap in the sound in ten minutes of playing six strings with the full chain on Radek's phone, the only one this is promised for so far. Before it is promised for others, the weakest one is named and tried. Buffer and sample rate fit the phone.
+  Source: R-55, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md, proposal
   Status: new
 - **PRF-4** The neck is playable within two seconds after the first tap on the icon; a longer wait for sound files is shown.
   Source: existing app/src/main/java/com/myguitar/app/MainActivity.kt, proposal
@@ -535,6 +537,9 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 - **PRF-5** Movement on the screen runs at 60 pictures a second while six fingers play.
   Source: existing app/src/main/java/com/myguitar/app/PlayScreen.kt, proposal
   Status: change
+- **PRF-6** Loading, saving and waiting never happen in the function that delivers the sound.
+  Source: R-147, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md
+  Status: new
 
 ### 3.5 Logical database requirements
 - **DAT-1** The app keeps everything on the phone and sends nothing itself: settings, own sounds, own chords, own files, recordings, exercises. The phone's own backup, if the player uses it, may copy what APP-4 names. What the player saved is kept until they delete it.
@@ -562,8 +567,8 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 - **STD-1** A list names every part, sound file, font and picture of others with version, licence and source, and a script refuses a part that is missing from it.
   Source: existing app/src/main/assets/licences.txt, R-49, proposal
   Status: change
-- **STD-2** Parts named after real gear or artists carry the note that the brands belong to others.
-  Source: R-97
+- **STD-2** Parts named after real gear or artists carry the note that the brands belong to others and that their makers have nothing to do with the app.
+  Source: R-97, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md
   Status: new
 - **STD-3** The files of the build hold no amp model or cabinet from TONE3000 and none without a clear licence.
   Source: existing app/src/main/assets/licences.txt, R-98, R-101
@@ -633,8 +638,8 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Status: change
 
 #### Safety
-- **SAF-1** The first start does not change the phone's volume. No switch and no choice of a sound changes the loudness by more than 6 dB at once; sliders move it smoothly.
-  Source: R-67, proposal
+- **SAF-1** The app never changes the phone's volume. No switch and no choice of a sound changes the loudness by more than 6 dB at once; sliders move it smoothly.
+  Source: R-67, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md, proposal
   Status: new
 - **SAF-2** The phone's own count of listening and its warnings go on working; the app does not get around them.
   Source: R-68
@@ -678,6 +683,5 @@ Weak points, as they stood at the approval:
 - EFF-8: whether Electric plays on or stays silent when its amp can't load was asked in December and never answered. The draft keeps what the app does today: it plays on with a message.
 - From January 2027 Google wants to know the maker of installed apps, step by step in all countries (R-89). A free account covers up to 50 phones and needs a payments profile (R-83, R-84). Installing by cable, or a one-time setting on the phone, works without it (R-85, R-86).
 - The requirements of the module midi come from other apps only; Radek has not asked for them (proposal 4).
-- 74 of the 138 quotes were read through a page reader, not found by a script.
-- No list of standard elements for musical instruments exists yet in the framework. A first draft was made from this research and handed over.
+- 9 of the 150 quotes were read through a page reader, not found by a script (`quotes-report.txt`).
 - Law outside Google's rules, such as the EU's Cyber Resilience Act, was read only in a law firm's summary (R-80): it does not cover free software that earns no money.

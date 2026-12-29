@@ -2,7 +2,8 @@
   "change_id": "my-guitar",
   "kind": "existing",
   "sets": [
-    "android"
+    "android",
+    "instrument"
   ],
   "steps": {
     "input": {
@@ -16,6 +17,14 @@
     },
     "questions": {
       "seal": "386254f62157f3cfb5604132cc59eebc09b886db5a80a0d8f65c93a6a76b6d4b"
+    },
+    "specification": {
+      "seal": "ca30d306801c1638ac885b55f25d73f199dbdab1e8eb97872f4f3f59036a2b23",
+      "approval": {
+        "words": "Add all eight",
+        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#eight-points",
+        "date": "2026-12-29"
+      }
     }
   }
 }
