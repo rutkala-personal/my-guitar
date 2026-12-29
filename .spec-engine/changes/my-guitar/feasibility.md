@@ -1,0 +1,78 @@
+# Feasibility: build it, or take a ready part
+
+29 December 2026. Compared for each: fit, licence, cost, upkeep, and what happens when the part disappears. Every part taken is free, fits the GPL 3 and is fetched at one fixed version, so it goes on working when its maker stops. "Read" means that its licence file was opened on this day. None of our other products has a part to reuse.
+
+- strings: sound of a string | take sfizz as an LV2 plugin, if Radek wants recordings | plays recorded notes; its library has an Android build and a test for it. The formula string stays until his yes, and stays for Acoustic, with a recorded wooden body when a free one is found. Not tried here: seven of them at once | BSD 2-Clause, read | none | https://github.com/sfztools/sfizz-plugins
+- strings: pitch and length | build | exists and is tested; the recorded string goes through the same tests
+- fretboard: the neck | build | exists; no ready part plays like this
+- fretboard: playing | build | exists; it is the product
+- chords: chord strings | build | exists
+- chords: change the type | build | exists; new types and keys are rows in a table
+- effects: the chain | take GxPlugins, mda-lv2, neural-amp-modeler-lv2 and zconvo.lv2 | real LV2 plugins, as Radek decided. One plugin reads both kinds of amp model, NAM and AIDA-X, so the AIDA-X plugin is not needed. zconvo plays recorded cabinets and converts their sample rate; ImpulseLoader was left out, because no licence file was found in it. zconvo needs fftw, libsndfile and libsamplerate, built for Android by our script; their licences are still to be read | GPL 3 (Gx, NAM), GPL 2 or later (MDA, zconvo), read | none | https://github.com/brummer10/GxPlugins.lv2
+- effects: when a part fails | build | belongs to our own host
+- audio output: sound at once | take Oboe | in use; Google's own library for sound with little delay | Apache 2.0 | none | https://github.com/google/oboe
+- audio output: with others | build | Android's own functions are enough
+- audio output: never too loud | build | exists; a limiter of a few lines
+- app: settings | build | a JSON file of our own; Android's own store of today is read once
+- app: getting to know it | build | texts and pictures of our own
+- install and update: get it | build | exists as a workflow on GitHub
+- install and update: Google Play | build | texts, forms and a signed bundle; waits for Radek's decision
+- sounds: ready sounds | build | each is a small file that names parts and values
+- sounds: own sounds | build | the same file, written by the app
+- add a plugin: own files | build | Android's file window; the plugins above read the files
+- add a plugin: new plugin programs | build | a list and a build script, as for the two plugins of today
+- tunings: choose a tuning | build | a table of notes
+- recording: record | build | a buffer beside the sound; Android writes WAV and AAC
+- recording: recordings | build | a list and Android's own sharing window
+- practice tools: metronome | build | a counter in the sound engine; nothing else keeps time to the sample
+- practice tools: play along | take Signalsmith Stretch | changes the tempo without the pitch, one header file. Its page says it sounds best from 0.75 to 1.5 times; at 50 percent it will sound worse | MIT, read | none | https://github.com/Signalsmith-Audio/signalsmith-stretch
+- midi: connect devices | build | Android's own MIDI functions
+- companion: exercises | build | small files and the neck that exists
+- companion: teacher | build | open on purpose: decided when the sound is done and Radek has answered its questions
+- USE-1 | build | one layout that places the panel beside or below the neck
+- USE-2 | build | a rule of the shared buttons, checked by a test
+- USE-3 | build | the colours are in one file; a test counts the contrast
+- USE-4 | build | two colour sets of Material 3
+- USE-5 | build | Compose has the functions; the neck needs its own
+- USE-6 | build | exists; messages of the engine become numbers that the app words
+- USE-7 | build | Android's own way back
+- USE-8 | take Material 3 for Compose | in use; the look people know from Android | Apache 2.0 | none | https://developer.android.com/jetpack/androidx/releases/compose-material3
+- USE-9 | build | one shared message line and one shared empty list
+- PRF-1 | build | measured with the clock of the touch and the clock of the output
+- PRF-2 | build | the same measurement over time
+- PRF-3 | build | exists as a count of gaps
+- PRF-4 | build | plugins and recordings load beside the start
+- PRF-5 | build | a measurement on the emulated phone, then on Radek's
+- DAT-1 | build | files in the app's own folder
+- DAT-2 | build | each file has a version number
+- DAT-3 | build | write beside, then rename
+- CON-1 | take lilv, the usual LV2 host library | in use | ISC | none | https://gitlab.com/lv2/lilv
+- CON-2 | build | exists
+- CON-3 | build | a script reads the list of parts
+- STD-1 | build | one list of parts, read by the build and shown in the app
+- STD-2 | build | a text in the same list
+- STD-3 | build | the same script
+- CMT-1 | build | the workflow gets a second emulated phone
+- CMT-2 | build | exists for the plugins; the check covers every library
+- REL-1 | build | a note before a part starts, taken away when it runs
+- REL-2 | build | Android keeps the reason of the last stop
+- REL-3 | build | Google Play counts it; no code of ours reports anything
+- REL-4 | build | partly there
+- SEC-1 | build | the manifest names no permission; Bluetooth comes with midi
+- SEC-2 | build | a script reads the finished app file
+- SEC-3 | build | a check of kind, size and content for each kind of file
+- SEC-4 | build | GitHub's store for secrets; waits for Radek
+- SEC-5 | build | a rule and a test over the log
+- SEC-6 | build | exists
+- SEC-7 | build | the same script as SEC-2
+- MNT-1 | build | exists; the rule on the main branch is to be checked
+- MNT-2 | build | the folders of `design.json`
+- MNT-3 | build | a monthly job opens an issue when a part has a new version
+- FLX-1 | build | tables and small files in place of code
+- SAF-1 | build | a test over all ready sounds
+- SAF-2 | build | nothing to do but to leave Android's functions alone; a test guards it
+- OPS-1 | build | one page in `docs`
+- OPS-2 | build | the workflow can build an older version with a higher number
+- OPS-3 | build | an entry in the monthly job
+- OPS-4 | build | exists; public repositories build free of charge
+- OPS-5 | build | follows from files that can be shared
