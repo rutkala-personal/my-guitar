@@ -1,8 +1,10 @@
 # Software requirements specification: my-guitar
 
-**Approved by Radek on 29 December 2026** ("Yes, approve and merge", on a card in the project; pull request 5). Two things stay open and are not decided by this: whether Electric sounds good enough, and when and where the app is offered later (`questions.md`). The text follows the recommendations there and names the question. The permanent key is put off.
+**Approved by Radek on 29 December 2026** ("Yes, approve and merge", on a card in the project; pull request 5). Two things stay open and are not decided by this: whether Electric sounds good enough, and when and where the app is offered later (`questions.md`). How the string is made is decided since (`decisions.md`); whether it sounds good is still not known. The permanent key is put off.
 
 **Changed on the same day, with Radek's yes** ("Add all eight", `approvals.md`). The framework got a list of standard elements for musical instruments, so the step was opened again and compared with it (`elements.md`). Eight points were added: PRA-1, PRF-3, PRF-6, FRB-18, STR-6, SAF-1, STD-2 and PLG-5. Everything else is as approved before.
+
+**Changed once more on the same day by Claude**, on Radek's words "I want you make all recommended decisions" (`decisions.md`). 29 requirements that rested only on a report of Muse, the tool used before, or on a wrong link are now marked as proposals of Claude; none was dropped. No phone and no way of listening is assumed any more (PRF-1, PRF-3). STR-1, FRB-17 and INS-5 no longer wait for Radek to judge something before a release.
 
 **Four parts were Claude's proposals and are approved with it.** Radek can still change or strike each one. They are marked "proposal 1" to "proposal 4":
 1. Recording what you play, with the last two minutes always kept (module recording).
@@ -21,7 +23,7 @@ It solves one thing: to play and try something out at once, without a guitar, ca
 ### 1.2 Scope
 It does: the neck and its touch, the strings, chords for one hand, amps, cabinets and effects as plugins, ready and own sounds, tunings, recording, practice tools and later a companion that helps to learn.
 It does not: process a connected guitar, need an account, show advertising, sell anything, or send anything over the network.
-What matters most, in this order: usable, free, fast (Radek, 16 December).
+What matters most, in this order: usable, free, fast (as Muse reported on 16 December; kept by Claude).
 
 ### 1.3 Product perspective
 The first playable version exists and is on the main branch. This text extends it to the whole product. It runs alone on the phone. Outside are only Android, headphones or a speaker, files the player picks, and later a MIDI device.
@@ -44,7 +46,7 @@ The first playable version exists and is on the main branch. This text extends i
 
 ### 1.5 User characteristics
 - The player. Plays guitar or wants to, holds the phone sideways, the right hand plays, the left hand switches. Wants sound at once. May do everything in the app; there is no other role.
-- The maintainer. Claude, with Radek's yes for keys, money, publishing and what the product does.
+- The maintainer. Claude, who takes the recommended decision and writes it down. Money, new access such as keys and accounts, permanent deleting and contacting people stay with Radek, and so do facts only Radek knows.
 
 ### 1.6 Limitations
 - Effects come only from VST or LV2 plugins. LV2 plugins are known to run inside an Android app (R-39, R-78); for VST no way was looked for.
@@ -54,16 +56,18 @@ The first playable version exists and is on the main branch. This text extends i
 - The phone's touch alone takes about 20 ms (R-61). Bluetooth headphones add much more (R-60). The app can't remove either.
 
 ### 1.7 Assumptions and dependencies
-- Confirmed by Radek: native Android, offline, free, no sign-in, GPL; the neck on the screen is the instrument; horizontal only; the right hand plays.
+- In Radek's own words or choice: the neck on the screen is the instrument; horizontal only; the right hand plays, the left hand switches chords.
+- Reported by Muse and kept by Claude: native Android, offline, free, no sign-in, GPL, effects only from plugins.
+- Not known, so nothing rests on it: which phone Radek has, and how Radek listens.
 - Needed from outside: the plugins and sources named in `scripts/fetch_deps.sh`, the Android build tools, GitHub for building.
 
 ### 1.8 Apportioning of requirements
 Nothing is dropped, only ordered. The backlog holds the order of the single issues.
 - Release 1, built: neck, touch, chords in a key, one amp and cabinet, settings, English and Polish.
-- Release 2, sounds like a guitar: better strings (recordings, if Radek wants them), overdrive and second amp, reverb and delay, ready and own sounds, calls and other apps, measured delay and gaps, no loss of saved work.
-- Release 3, everything on the neck: tunings, visible frets, left-handed, muting, more chords, recording, copy to a new phone, help.
+- Release 2, sounds like a guitar: better strings, overdrive and second amp, reverb and delay, ready and own sounds, calls and other apps, measured delay and gaps, no loss of saved work.
+- Release 3, everything on the neck: tunings, visible frets, left-handed, muting, more chords, recorded strings, recording, copy to a new phone, help.
 - Release 4, your own gear: amp models, recorded cabinets, own files, more pedals, metronome, playing along.
-- Release 5, Google Play, if Radek wants it (Q-2); it needs the permanent key: what the store asks for, screen reader, tablets and small windows, crash reports.
+- Release 5, Google Play (Q-2). It needs an account and the permanent key, which are Radek's to give: what the store asks for, screen reader, tablets and small windows, crash reports.
 - Release 6: exercises, then MIDI, then the teacher with its own questions.
 
 ### 1.9 Definitions
@@ -94,11 +98,11 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 #### Core: strings
 ##### Feature: sound of a string
-- **STR-1** Electric sounds like a real guitar string played with a finger or pick. Radek first plays today's build. If its string is not good enough for him, the notes come from recordings of a real guitar, played by a sampler plugin (Q-1). STR-6 to STR-9 then hold for the new string by the same tests. He hears the old and the new string side by side; the old one goes only after his yes.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-21, R-22, R-26, proposal
+- **STR-1** Electric sounds like a real guitar string played with a finger or pick. The notes come from recordings of a real guitar, played by a sampler plugin. STR-6 to STR-9 hold for the new string by the same tests. Until it passes them, and whenever the recordings can't be loaded, today's string plays.
+  Source: R-21, R-22, R-26, proposal
   Status: new
 - **STR-2** Acoustic sounds like an acoustic guitar with its wooden body, not like a bare string. It gets recorded notes too when a recording with a proven licence is found; until then today's string gets a body.
-  Source: existing app/src/main/cpp/karplus_strong.cpp, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-24, R-25, proposal
+  Source: existing app/src/main/cpp/karplus_strong.cpp, R-24, R-25, proposal
   Status: change
 - **STR-3** Electric gives the amp the plain sound of an electric guitar, as from its cable, so that amps and amp models react as they do to a real guitar.
   Source: existing app/src/main/cpp/plugin_chain.cpp, R-22
@@ -126,7 +130,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 #### Core: fretboard
 ##### Feature: the neck
 - **FRB-1** The neck has six strings and frets 0 to 22, with marks at the usual frets and two at fret 12.
-  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, existing app/src/main/java/com/myguitar/app/PlayScreen.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, existing app/src/main/java/com/myguitar/app/PlayScreen.kt, proposal
   Status: built
 - **FRB-2** Fret 0 keeps its size and place while the rest of the neck moves.
   Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
@@ -135,10 +139,10 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: existing app/src/main/java/com/myguitar/app/PlayScreen.kt
   Status: built
 - **FRB-4** A tap on either end of the small neck moves by one fret; holding it moves on smoothly.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md
+  Source: proposal
   Status: new
 - **FRB-5** The number of visible frets is a setting, 3 to 12, 7 at first. When a choice makes the frets narrower than 48 dp on this phone, the app says so.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-12, R-16, proposal
+  Source: R-12, R-16, proposal
   Status: new
 - **FRB-6** Left-handed: a setting mirrors the neck and the chord buttons.
   Source: R-4, proposal
@@ -148,7 +152,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Status: new
 ##### Feature: playing
 - **FRB-8** A touch on a fret sounds at once; several fingers sound together.
-  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, proposal
   Status: built
 - **FRB-9** A note on a melody string sounds while the finger holds it and stops when it lifts. Open strings, a note left with a quick pull, and chords ring on.
   Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
@@ -174,7 +178,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 - **FRB-16** Muting: a way to play short, dull notes, as with the palm on the bridge, that never takes a touch on fret 0 away from strumming. The gesture is chosen by a trial in the design.
   Source: R-5, R-33, proposal
   Status: new
-- **FRB-17** The amounts for vibrato, bend and pull each have a slider that starts at a middle value and is heard at once. The middle value is set after Radek has played with it.
+- **FRB-17** The amounts for vibrato, bend and pull each have a slider that starts at a middle value and is heard at once. The middle values are Claude's and change when players of the released app find them wrong.
   Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md, proposal
   Status: new
 - **FRB-18** A touch that Android takes back, such as a swipe of the system, ends its note at once and quietly, and no note stays on. It never counts as a stroke.
@@ -227,19 +231,19 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 #### Core: effects
 ##### Feature: the chain
 - **EFF-1** Electric goes through an amp and a cabinet, both real LV2 plugins.
-  Source: existing app/src/main/cpp/plugin_chain.cpp, existing app/src/main/cpp/lv2_host.cpp, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: existing app/src/main/cpp/plugin_chain.cpp, existing app/src/main/cpp/lv2_host.cpp, proposal
   Status: built
 - **EFF-2** The chain is overdrive, amp, cabinet, delay, reverb. Each can be switched off, exchanged for another of its kind, and set. Acoustic uses delay and reverb, not the amp.
-  Source: existing app/src/main/cpp/plugin_chain.cpp, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-39, R-41, proposal
+  Source: existing app/src/main/cpp/plugin_chain.cpp, R-39, R-41, proposal
   Status: change
 - **EFF-3** The parts of the first set: GxSD1 as overdrive, GxPlexi and GxBlueAmp as amps, GxUltraCab as cabinet, and the reverb and delay of MDA.
-  Source: existing app/src/main/cpp/plugin_chain.cpp, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-42
+  Source: existing app/src/main/cpp/plugin_chain.cpp, R-42, proposal
   Status: change
 - **EFF-4** An amp model file of the NAM or AIDA-X kind can take the place of the amp, always followed by a cabinet.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-43, R-96
+  Source: R-43, R-96, proposal
   Status: new
 - **EFF-5** A cabinet can be a recorded one, from a free set whose licence allows shipping it.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-99
+  Source: R-99, proposal
   Status: new
 - **EFF-6** The most used controls of each part are sliders with plain names, with a value and a way back to the start value. The others are under "more".
   Source: existing app/src/main/java/com/myguitar/app/PlayScreen.kt, R-51, R-50, proposal
@@ -248,7 +252,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: proposal
   Status: new
 - **EFF-11** After the first set come GxMicroAmp, then GxSupersonic, GxCreamMachine and the fuzz pedals of the same maker.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md
+  Source: proposal
   Status: new
 ##### Feature: when a part fails
 - **EFF-8** A part that can't load is named on the screen. Electric then plays without it and says so; it never silently plays clean.
@@ -299,10 +303,10 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: existing app/src/main/java/com/myguitar/app/Settings.kt
   Status: built
 - **APP-2** Settings are in groups: guitar, playing, neck, chords, sound, tuning, sounds. Each change is heard at once while you play.
-  Source: existing app/src/main/java/com/myguitar/app/PlayScreen.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, proposal
+  Source: existing app/src/main/java/com/myguitar/app/PlayScreen.kt, proposal
   Status: change
 - **APP-3** Each group has a way back to its start values, which can be undone.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, proposal
+  Source: proposal
   Status: new
 - **APP-4** Own sounds, chords and settings come back on a new phone through the phone's own backup; this is tried on an emulated phone. Own amp models, cabinets and recordings are too large for it: they are named as missing, and can be copied out as files.
   Source: existing app/src/main/AndroidManifest.xml, R-71, proposal
@@ -336,8 +340,8 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: R-83, R-86, R-89, R-90, proposal
   Status: new
 ##### Feature: Google Play
-- **INS-5** When the sounds are in, the app is offered in Google Play (Q-2), free and without advertising.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, proposal
+- **INS-5** When the sounds are in, the app is offered in Google Play (Q-2), free and without advertising. The account and its fee are Radek's to decide; until then it is offered on GitHub only.
+  Source: proposal
   Status: new
 - **INS-6** The build meets what the store asks for: the Android version of the year, a signed bundle, memory pages of 16 KB.
   Source: R-87, R-91
@@ -358,16 +362,16 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 #### Module: sounds
 ##### Feature: ready sounds
 - **SND-1** A list of ready sounds, each a full setting of guitar, chain and playing: at least clean, warm, blues, crunch, hard rock, metal rhythm, lead, funk, country, jazz, reggae, ambient, and acoustic.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, proposal
+  Source: proposal
   Status: new
 - **SND-2** Two of them follow Metallica's rhythm sound and Eric Johnson's lead sound. Their names describe the sound; the text below says what it is modelled on and that the artist has nothing to do with the app.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-97, proposal
+  Source: R-97, proposal
   Status: new
 - **SND-3** One touch changes the sound, also while playing, and the name of the sound is always visible.
   Source: R-94, proposal
   Status: new
 - **SND-4** Any two ready sounds differ by more than 3 dB in at least one octave at equal loudness; a script measures it.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, existing tests/native, proposal
+  Source: existing tests/native, proposal
   Status: new
 ##### Feature: own sounds
 - **SND-5** Save the present setting under a name, rename, delete with a way back, and put favourites first.
@@ -380,7 +384,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 #### Module: add a plugin
 ##### Feature: own files
 - **PLG-1** The player picks amp models (.nam, AIDA-X .json) and cabinet recordings (.wav) through Android's own file window; the app copies them (proposal 3).
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-104, R-105, R-111, proposal
+  Source: R-104, R-105, R-111, proposal
   Status: new
 - **PLG-2** Each file is checked before use. A wrong, broken or too large one is refused with the reason, and nothing changes.
   Source: proposal
@@ -392,17 +396,17 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: R-93, R-98, proposal
   Status: new
 ##### Feature: new plugin programs
-- **PLG-5** A new plugin program comes with an update of the app, never as a file from the player. Radek names it; it must be made for live sound, have a licence that fits GPL 3 and pass the sound tests.
+- **PLG-5** A new plugin program comes with an update of the app, never as a file from the player. Claude chooses it, as the other parts; it must be made for live sound, have a licence that fits GPL 3 and pass the sound tests.
   Source: R-106, R-107, R-108, R-110, R-49, R-148, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md, proposal
   Status: new
 
 #### Module: tunings
 ##### Feature: choose a tuning
 - **TUN-1** Standard, Drop D and DADGAD can be chosen.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-134
+  Source: R-134, proposal
   Status: new
 - **TUN-2** The whole guitar can be tuned up or down by up to 12 semitones.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md
+  Source: proposal
   Status: new
 - **TUN-3** More tunings: half a step down, open D, open G, open E, and an own one with each string set alone.
   Source: R-133, R-135, proposal
@@ -476,20 +480,20 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 #### Module: companion
 ##### Feature: exercises
 - **CMP-1** An exercise shows the next notes on the neck and plays them: play, pause, 40 to 180 beats a minute, and a loop over a part.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md
+  Source: proposal
   Status: new
 - **CMP-2** "Follow me" waits for the player and goes on when the right note is played. The app knows the touched note, so it needs no microphone.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-113, proposal
+  Source: R-113, proposal
   Status: new
 - **CMP-3** The neck moves along with the exercise.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md
+  Source: proposal
   Status: new
 - **CMP-4** Exercises: scales, chord changes, fast licks, and own ones made from a recording. A known solo only when its rights are cleared.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, proposal
+  Source: proposal
   Status: new
 ##### Feature: teacher
 - **CMP-5** A teacher listens to or sees the playing, advises, guides and shows things. It starts only after the sound is done, with its own questions to Radek about the microphone, the network and money.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-114, R-115
+  Source: R-114, R-115, proposal
   Status: new
 
 ### 3.3 Usability requirements
@@ -522,13 +526,13 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Status: change
 
 ### 3.4 Performance requirements
-- **PRF-1** From the moment the app gets a touch to the moment the sound leaves for the speaker: target 10 ms, never more than 20 ms, on Radek's phone with speaker or cable, measured by the app. The finger's way through the glass comes on top.
+- **PRF-1** From the moment the app gets a touch to the moment the sound leaves for the speaker: target 10 ms, never more than 20 ms, with speaker or cable. The app measures it on the phone it runs on and shows it, also when it is more. The finger's way through the glass comes on top. With Bluetooth the sound comes clearly later; the app says so beside the number, and no number is promised for it.
   Source: existing app/src/main/cpp/audio_engine.cpp, R-53, R-54, R-61, R-66, proposal
   Status: change
 - **PRF-2** This time varies by 1 ms at best and never by more than 3 ms while playing.
   Source: R-53, R-55, proposal
   Status: new
-- **PRF-3** No gap in the sound in ten minutes of playing six strings with the full chain on Radek's phone, the only one this is promised for so far. Before it is promised for others, the weakest one is named and tried. Buffer and sample rate fit the phone.
+- **PRF-3** No gap in the sound in ten minutes of playing six strings with the full chain. The app counts the gaps on the phone it runs on and shows them. It is promised for no phone by name; before it is promised for a kind of phone, the weakest one is named and tried. Buffer and sample rate fit the phone.
   Source: R-55, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md, proposal
   Status: new
 - **PRF-4** The neck is playable within two seconds after the first tap on the icon; a longer wait for sound files is shown.
@@ -554,13 +558,13 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 ### 3.6 Design constraints
 - **CON-1** Effects come only from VST or LV2 plugins.
-  Source: existing app/src/main/cpp/lv2_host.cpp, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: existing app/src/main/cpp/lv2_host.cpp, proposal
   Status: built
 - **CON-2** Native Android app, offline, free, without sign-in, advertising or purchases.
-  Source: existing app/src/main/AndroidManifest.xml, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: existing app/src/main/AndroidManifest.xml, proposal
   Status: built
 - **CON-3** The app and all its parts may be passed on under GPL 3.
-  Source: existing app/src/main/assets/licences.txt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: existing app/src/main/assets/licences.txt, proposal
   Status: built
 
 ### 3.7 Standards compliance
@@ -664,23 +668,23 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 ## 4. Verification
 - Strings, effects, loudness: sound tests on a computer with the real plugins (`tests/native`) measure pitch, length, clicks, level and difference between sounds.
-- Whether it sounds good: only Radek's ear, side by side. No number stands for it here.
+- Whether it sounds good: no number stands for it here. Radek judges it in the released app.
 - Neck, chords, tunings, exercises: touch and chord tests with exact fingers and expected notes.
 - Settings, files, recordings, languages, state, going back: a scripted run on an emulated phone, on the oldest and the newest Android.
-- Delay, gaps, power: measured by the app on Radek's phone. An emulated phone can't show them.
+- Delay, gaps, power: measured by the app on a real phone, whichever it is. An emulated phone can't show them.
 - Permissions, network, licences, page size: scripts over each built file.
 - Screen reader, contrast, target size: the accessibility check of Android, then one try by hand.
 
 ## 5. Supporting information
 Weak points, as they stood at the approval:
 - STR-1 rests on one free recording of an electric guitar that nobody here has heard yet. How many strokes of different strength it holds is not known. For the acoustic guitar no free recording with a proven licence was found.
-- How much power amp models need on Radek's phone is not measured (EFF-4, EFF-9).
+- How much power amp models need on a real phone is not measured (EFF-4, EFF-9).
 - The numbers in STR-4, EFF-7, AUD-3, AUD-8, SND-4, PRF-1 to PRF-5, REL-3 and SAF-1 are Claude's proposals, not findings.
 - FRB-16, CHD-6 and CHD-9 are ways to play that nobody has tried on glass; each needs a trial in the design.
-- APP-2 changes something Radek had passed on 16 and 19 December: settings that wait for "Apply". Now each change is heard at once.
+- APP-2 changes something Radek had passed on 16 and 19 December, as Muse reported: settings that wait for "Apply". Now each change is heard at once.
 - REC-2 is stated as wanted by players of other apps; Radek has not asked for it.
-- SND-2: Radek asked for sounds named Metallica and Eric Johnson. The draft moves the names from the title to the text below it, because of their rights.
-- EFF-8: whether Electric plays on or stays silent when its amp can't load was asked in December and never answered. The draft keeps what the app does today: it plays on with a message.
+- SND-2: as Muse reported, sounds named Metallica and Eric Johnson were asked for. The draft moves the names from the title to the text below it, because of their rights.
+- EFF-8: whether Electric plays on or stays silent when its amp can't load was asked in December and, as Muse reported, never answered. The draft keeps what the app does today: it plays on with a message.
 - From January 2027 Google wants to know the maker of installed apps, step by step in all countries (R-89). A free account covers up to 50 phones and needs a payments profile (R-83, R-84). Installing by cable, or a one-time setting on the phone, works without it (R-85, R-86).
 - The requirements of the module midi come from other apps only; Radek has not asked for them (proposal 4).
 - 9 of the 150 quotes were read through a page reader, not found by a script (`quotes-report.txt`).
