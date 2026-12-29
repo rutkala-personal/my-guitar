@@ -130,20 +130,20 @@ class HandsTest {
     @Test
     fun leavingAnotherFingerSoundsItsFret() {
         down(1, 4, 5)
-        down(2, 4, 8)
+        down(2, 4, 7)
         now += 300
-        up(2, 4, 8)
+        up(2, 4, 7)
         up(1, 4, 5)
-        assertEquals(listOf("4:5", "4:8", "4:5", "4 off"), log)
+        assertEquals(listOf("4:5", "4:7", "4:5", "4 off"), log)
         assertTrue(hardness[2] < hardness[1])
     }
 
     @Test
     fun anOldFingerThatLiftsLateDoesNotCutTheNewNote() {
-        down(1, 4, 8)
+        down(1, 4, 7)
         down(2, 4, 5)
-        up(1, 4, 8)
-        assertEquals(listOf("4:8", "4:5"), log)
+        up(1, 4, 7)
+        assertEquals(listOf("4:7", "4:5"), log)
     }
 
     @Test
