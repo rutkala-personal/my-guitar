@@ -1,18 +1,12 @@
-Quote check of the framework on research.md, first run on GitHub, 29 December 2026: https://github.com/rutkala-personal/my-guitar/actions/runs/52621734692
+Quote check of the framework on research.md, on GitHub, 29 December 2026: https://github.com/rutkala-personal/my-guitar/actions/runs/52622261444
 
-not checked: R-6: cannot read application/pdf: https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf
+not checked: R-6: fetch failed: https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf
 not checked: R-10: cannot read application/pdf: https://www.medien.ifi.lmu.de/pubdb/publications/pub/essl2010pressuremusic/essl2010pressuremusic.pdf
-not checked: R-11: cannot read application/pdf: https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf
-not checked: R-19: 403: https://sourceforge.net/app/real-guitar-free/android/
-not checked: R-20: 403: https://sourceforge.net/app/real-guitar-free/android/
+not checked: R-11: fetch failed: https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf
 not checked: R-25: 403: https://www.kvraudio.com/forum/viewtopic.php?p=9179000
 not checked: R-149: 403: https://www.iso.org/standard/3601.html
 not checked: R-46: fetch failed: https://dafx.de/paper-archive/2024/papers/DAFx24_paper_78.pdf
 not checked: R-53: cannot read application/pdf: https://andrewmcpherson.org/instrumentslab-data/data/andrew/jack_am2016.pdf
 not checked: R-54: cannot read application/pdf: https://andrewmcpherson.org/instrumentslab-data/data/andrew/jack_am2016.pdf
-not checked: R-61: 429: https://android-developers.googleblog.com/2021/03/an-update-on-androids-audio-latency.html?hl=en
 not checked: R-120: 403: https://help.ableton.com/hc/en-us/articles/360000776450-Capture-MIDI
-R-9: the quoted words are not on the page: https://pmc.ncbi.nlm.nih.gov/articles/PMC4108333/
-R-23: the quoted words are not on the page: https://en.wikipedia.org/wiki/Guitar_tunings
-R-99: the quoted words are not on the page: https://tone3000.com/policy
-150 findings, 3 faults, 12 not checked
+150 findings, 0 faults, 9 not checked
