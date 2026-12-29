@@ -1,6 +1,6 @@
 # Architecture: my-guitar
 
-**Approved by Radek on 29 December 2026** ("Yes, approve and merge", on a card in the project; pull request 6). As that card said, a second Claude then checked it; its technical corrections are in this text and the screens are unchanged. What it found missing on the screens is in section 11 and waits for Radek. Building is not part of this approval. The text follows the approved specification `01_SRS.md`. All screens are in `screens.html`; open it in a browser. What is built and what is taken is in `feasibility.md`. The folders and what may use what are in `design.json`.
+**Approved by Radek on 29 December 2026** ("Yes, approve and merge", on a card in the project; pull request 6). As that card said, a second Claude then checked it; its technical corrections are in this text. Later the same day the specification got eight more points ("Add all eight", `approvals.md`); the beat marks and the points under "Rules of the sound thread" come from there. The controls it found missing on the screens were added as Radek chose on a second card ("Add them as drawn", `approvals.md`). Building is not part of this approval. The text follows the approved specification `01_SRS.md`. All screens are in `screens.html`; open it in a browser. What is built and what is taken is in `feasibility.md`. The folders and what may use what are in `design.json`.
 
 ## 1. Introduction and Goals
 What the app must do is in `01_SRS.md`. The order of what matters, from Radek: usable, free, fast. The design is led by three qualities:
@@ -106,6 +106,13 @@ One Android app file, built by GitHub from the main branch and offered there, as
 
 ## 8. Crosscutting Concepts
 
+### Rules of the sound thread
+- Files, waiting, memory requests and other one-time work never run in it (PRF-6). A test build stops when one of them does.
+- The stream takes the sample rate the phone gives, and its buffer is a small multiple of the block the phone asks for; it grows when a gap is counted (PRF-3). The promise of no gaps holds for Radek's phone until the weakest other one is named and tried.
+- A touch taken back sends its own command that ends the note with a short fade. The engine knows the finger of each held note, so a held note can't stay on without one; open strings and chords ring on as before (FRB-18, FRB-9).
+- The app never calls Android's functions that set the volume; a script looks for them in each build (SAF-1).
+- Only plugins that say in their own file that they are made for live sound (`hardRTCapable`) are taken; a script checks it (PLG-5).
+
 ### Screens and states
 All are drawn in `screens.html`. The panel covers the right 57 percent; the left part of the neck stays playable. On a tablet held upright or in a narrow window the panel sits below the neck.
 
@@ -122,6 +129,16 @@ All are drawn in `screens.html`. The panel covers the right 57 percent; the left
 | MIDI devices | MID | "Nothing connected" | "Searching" | a device that left is named |
 | Exercises | CMP | own ones: "Make one from a recording" | none | a broken file is left out and named |
 | Help, About, first hints | APP | none | none | none |
+
+What the pictures alone do not say:
+- Effects: with Acoustic the first three parts are grey. With an amp model the cabinet can be exchanged but not switched off (EFF-4).
+- Chords: the type comes from the key, from the key with sevenths, or the last button stays (CHD-7).
+- Sounds, recordings and files have a menu behind three dots: rename, send or share, copy out, delete with a way back (SND-5, REC-6, PLG-3). A ready sound can only get a star and be sent. "Open a file" brings in a sound (SND-6).
+- Effects, Chords, Neck, Tuning, Playing and Practice have "Back to the start" (APP-3).
+- While the metronome runs, small marks show each beat, the first one larger (PRA-1): on the button under the neck, and in Practice while the panel covers that button. A mark lights when its click leaves the speaker, by the time stamp of the output, not when the click is computed.
+- The warning about narrow frets depends on the size of the phone, not on a number of frets (FRB-5).
+- After a crash nothing is sent before the player taps "Share a report" and chooses where to (REL-2).
+- On a phone smaller than the one drawn, Chords, Tuning and More scroll (USE-2).
 
 Every button has a touch area of at least 48 dp, also where its picture is smaller. The neck is offered to a screen reader as six strings with a fret value each: swipe up and down changes the fret, a double tap plays.
 
@@ -176,12 +193,6 @@ The numbers are in `01_SRS.md`, 3.4. How each is measured:
 A trial answers one question and is thrown away. None has been made: building has not started. The two gestures in trials 3 and 4 are first ideas.
 
 Debt taken over: the engine words its errors in English; `PlayScreen.kt` holds screen, touch and settings in one file of 641 lines. Both are resolved when the files move into their folders. The stream, the chain, the host and the limiter are mono; they become stereo before delay and reverb are added, and the limiter uses one gain for both sides. The string stops at 60 Hz; for tunings its lowest pitch becomes 35 Hz (TUN-2 reaches 36.7 Hz), and the tests of STR-6 and STR-7 run there too.
-
-**Missing on the approved screens.** The specification asks for these, the pictures do not show them. Radek decides whether they are added as described:
-1. Effects: the choice between Electric and Acoustic. Chords: the key with sevenths, or the last button stays (APP-2, CHD-7).
-2. Lists: rename, delete, send or copy out, and open a file (SND-5, SND-6, PLG-3, REC-6). A way back to the start in every group (APP-3). The loudness of the metronome (PRA-1).
-3. Rows and buttons 48 dp apart, so some panels scroll (USE-2).
-4. With an amp model the cabinet can't be switched off (EFF-4). The warning about narrow frets depends on the phone, not on the number 12 (FRB-5). The line after a crash gets a button "Share" (REL-2).
 
 ## 12. Glossary
 The words are in `01_SRS.md`, 1.9. In addition: **tap**, something that listens to the finished sound; **part**, one plugin in one of the five places of the chain; **panel**, what slides over the right side of the neck.

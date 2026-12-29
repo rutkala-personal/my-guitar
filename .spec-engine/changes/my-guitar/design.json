@@ -7,7 +7,9 @@
         "tests/native/strings",
         "app/src/main/java/com/myguitar/strings",
         "app/src/main/assets/strings",
-        "strings_pack"
+        "strings_pack",
+        "app/src/main/cpp/karplus_strong.h",
+        "app/src/main/cpp/karplus_strong.cpp"
       ],
       "mayImport": [
         "effects"
@@ -38,7 +40,13 @@
         "tests/native/effects",
         "app/src/main/java/com/myguitar/effects",
         "app/src/test/java/com/myguitar/effects",
-        "app/src/main/assets/cabinets"
+        "app/src/main/assets/cabinets",
+        "app/src/main/assets/parts.json",
+        "app/src/main/cpp/lv2_host.h",
+        "app/src/main/cpp/lv2_host.cpp",
+        "app/src/main/cpp/lv2_host_lilv.cpp",
+        "app/src/main/cpp/plugin_chain.h",
+        "app/src/main/cpp/plugin_chain.cpp"
       ],
       "mayImport": []
     },
@@ -51,7 +59,11 @@
         "tests/native/CMakeLists.txt",
         "tests/native/run.sh",
         "app/src/main/java/com/myguitar/output",
-        "app/src/test/java/com/myguitar/output"
+        "app/src/test/java/com/myguitar/output",
+        "app/src/main/cpp/audio_engine.h",
+        "app/src/main/cpp/audio_engine.cpp",
+        "app/src/main/cpp/jni_bridge.cpp",
+        "tests/native/engine_test.cpp"
       ],
       "mayImport": [
         "strings",
