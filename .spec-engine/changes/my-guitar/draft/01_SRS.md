@@ -1,6 +1,14 @@
 # Software requirements specification: my-guitar
 
-**Draft of 29 December 2026. Radek has not approved it.** It follows Claude's recommendations on the six open questions in `questions.md`; those places name the question.
+**Draft of 29 December 2026. Radek has not approved it.** Two questions are open (`questions.md`): how the strings sound, and where the app is offered. The draft follows the recommendations there and names the question.
+
+**Four parts are Claude's proposals, not Radek's decisions.** A yes to this specification covers them; he can change or strike each one. They are marked "proposal 1" to "proposal 4":
+1. Recording what you play, with the last two minutes always kept (module recording).
+2. A metronome, and playing along with a sound file of your own (module practice tools).
+3. You add amp models and cabinet recordings as files; a new plugin program comes with an update of the app (module add a plugin).
+4. MIDI to other music devices, late (module midi).
+
+Smaller proposals inside the other parts have "proposal" as a source.
 
 ## 1. Introduction
 
@@ -50,10 +58,10 @@ The first playable version exists and is on the main branch. This text extends i
 ### 1.8 Apportioning of requirements
 Nothing is dropped, only ordered. The backlog holds the order of the single issues.
 - Release 1, built: neck, touch, chords in a key, one amp and cabinet, settings, English and Polish.
-- Release 2, sounds like a guitar: strings from recordings, overdrive and second amp, reverb and delay, ready and own sounds, calls and other apps, permanent key, measured delay and gaps, no loss of saved work.
+- Release 2, sounds like a guitar: better strings (recordings, if Radek wants them), overdrive and second amp, reverb and delay, ready and own sounds, calls and other apps, measured delay and gaps, no loss of saved work.
 - Release 3, everything on the neck: tunings, visible frets, left-handed, muting, more chords, recording, copy to a new phone, help.
 - Release 4, your own gear: amp models, recorded cabinets, own files, more pedals, metronome, playing along.
-- Release 5, Google Play: what the store asks for, screen reader, tablets and small windows, crash reports.
+- Release 5, Google Play, if Radek wants it (Q-2); it needs the permanent key: what the store asks for, screen reader, tablets and small windows, crash reports.
 - Release 6: exercises, then MIDI, then the teacher with its own questions.
 
 ### 1.9 Definitions
@@ -84,7 +92,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 #### Core: strings
 ##### Feature: sound of a string
-- **STR-1** Electric sounds like a real guitar string played with a finger or pick: its notes come from recordings of a real guitar, played by a sampler plugin (Q-1). STR-6 to STR-9 hold for the new string by the same tests. Radek hears the old and the new string side by side; the old one goes only after his yes.
+- **STR-1** Electric sounds like a real guitar string played with a finger or pick. Radek first plays today's build. If its string is not good enough for him, the notes come from recordings of a real guitar, played by a sampler plugin (Q-1). STR-6 to STR-9 then hold for the new string by the same tests. He hears the old and the new string side by side; the old one goes only after his yes.
   Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-21, R-22, R-26, proposal
   Status: new
 - **STR-2** Acoustic sounds like an acoustic guitar with its wooden body, not like a bare string. It gets recorded notes too when a recording with a proven licence is found; until then today's string gets a body.
@@ -316,13 +324,13 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 - **INS-1** Only a change of the main branch that passed every test gives an app file. It installs on a phone with Android 8 or newer and a 64-bit ARM processor, and stays available.
   Source: existing .github/workflows/android.yml, existing app/build.gradle.kts, proposal
   Status: change
-- **INS-2** The app is signed with one permanent key, so an update goes over the old version and keeps everything. Creating the key needs Radek's yes.
+- **INS-2** The app is signed with one permanent key, so an update goes over the old version and keeps everything. Radek put this off on 29 December; until he takes it up again, an update needs the old app removed first, and the settings are lost.
   Source: existing README.md, R-81
   Status: new
 - **INS-3** Every version has a higher number than the one before.
   Source: existing app/build.gradle.kts, R-82
   Status: built
-- **INS-4** Until Google Play, Radek installs the app from a link on GitHub (Q-2), and this goes on working under Google's check of app makers.
+- **INS-4** Until Google Play, the app is offered on GitHub, as now (Q-2), and installing from there goes on working under Google's check of app makers.
   Source: R-83, R-86, R-89, R-90, proposal
   Status: new
 ##### Feature: Google Play
@@ -369,7 +377,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 #### Module: add a plugin
 ##### Feature: own files
-- **PLG-1** The player picks amp models (.nam, AIDA-X .json) and cabinet recordings (.wav) through Android's own file window; the app copies them (Q-5).
+- **PLG-1** The player picks amp models (.nam, AIDA-X .json) and cabinet recordings (.wav) through Android's own file window; the app copies them (proposal 3).
   Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/input.md, R-104, R-105, R-111, proposal
   Status: new
 - **PLG-2** Each file is checked before use. A wrong, broken or too large one is refused with the reason, and nothing changes.
@@ -403,10 +411,10 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 #### Module: recording
 ##### Feature: record
-- **REC-1** One button starts and stops a recording. It records what is heard, without a microphone and without a permission: recordings stay in the app's own place and leave it only through sharing (Q-3).
+- **REC-1** One button starts and stops a recording. It records what is heard, without a microphone and without a permission: recordings stay in the app's own place and leave it only through sharing (proposal 1).
   Source: R-117, R-123, proposal
   Status: new
-- **REC-2** The last two minutes of playing are always kept; "keep that" turns them into a recording. They are forgotten when the app is closed.
+- **REC-2** (Proposal 1) The last two minutes of playing are always kept; "keep that" turns them into a recording. They are forgotten when the app is closed.
   Source: R-120, proposal
   Status: new
 - **REC-3** With each recording the playing itself is kept, so it can be heard again with another sound.
@@ -431,7 +439,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 #### Module: practice tools
 ##### Feature: metronome
-- **PRA-1** A metronome from 40 to 240 beats a minute, set by number or by tapping, with the first beat stressed and its own loudness (Q-4).
+- **PRA-1** A metronome from 40 to 240 beats a minute, set by number or by tapping, with the first beat stressed and its own loudness (proposal 2).
   Source: R-126, proposal
   Status: new
 - **PRA-2** The click is not in recordings, unless the player wants it.
@@ -441,7 +449,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: proposal
   Status: new
 ##### Feature: play along
-- **PRA-4** The player picks a sound file from the phone and plays along with it; a part of it can be looped (Q-4).
+- **PRA-4** The player picks a sound file from the phone and plays along with it; a part of it can be looped (proposal 2).
   Source: R-128, R-129, proposal
   Status: new
 - **PRA-5** Its tempo can be changed from 50 to 120 percent without changing its pitch.
@@ -453,7 +461,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 #### Module: midi
 ##### Feature: connect devices
-- **MID-1** The app sends what is played as MIDI by cable or Bluetooth (Q-6), each string on its own channel, so bends stay right.
+- **MID-1** The app sends what is played as MIDI by cable or Bluetooth (proposal 4), each string on its own channel, so bends stay right.
   Source: R-136, R-138, proposal
   Status: new
 - **MID-2** A foot pedal or keyboard that sends MIDI can switch the sound or play notes.
@@ -669,7 +677,7 @@ Weak points of this draft:
 - SND-2: Radek asked for sounds named Metallica and Eric Johnson. The draft moves the names from the title to the text below it, because of their rights.
 - EFF-8: whether Electric plays on or stays silent when its amp can't load was asked in December and never answered. The draft keeps what the app does today: it plays on with a message.
 - From January 2027 Google wants to know the maker of installed apps, step by step in all countries (R-89). A free account covers up to 50 phones and needs a payments profile (R-83, R-84). Installing by cable, or a one-time setting on the phone, works without it (R-85, R-86).
-- The requirements of the module midi come from other apps only; Radek has not asked for them (Q-6).
+- The requirements of the module midi come from other apps only; Radek has not asked for them (proposal 4).
 - 74 of the 138 quotes were read through a page reader, not found by a script.
 - No list of standard elements for musical instruments exists yet in the framework. A first draft was made from this research and handed over.
 - Law outside Google's rules, such as the EU's Cyber Resilience Act, was read only in a law firm's summary (R-80): it does not cover free software that earns no money.
