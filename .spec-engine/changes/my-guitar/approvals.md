@@ -44,3 +44,11 @@ Radek chose each answer on a card in the chat of the project. The cards have no 
 - Answer chosen: "Add all eight"
 - Time: 29 December 2026, 22:02 UTC
 - Card: cmsg_01WKGZC9WfokyPnLGcHU68Ry2zZz6uqqVEer2qs6dC6Ssz
+
+## List of work
+
+- Question: "Merge my-guitar's list of work and create its GitHub issues?"
+- On the card: "By your new framework rule, the list of 84 tasks needs only a report, no approval. But you chose to be asked before each merge here."
+- Answer chosen: "Yes, and later tested work too", which the card explained as: "Claude merges tested my-guitar work without asking. You get reports instead."
+- Time: 29 December 2026, 22:27 UTC
+- Card: cmsg_01WKGZC9WfokyPnLGcHU68RyDF7Ta9KCWy9sHVvo4H3CG7
