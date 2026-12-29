@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -110,7 +112,8 @@ fun PlayScreen(
 ) {
     var showSound by rememberSaveable { mutableStateOf(false) }
     var showChords by rememberSaveable { mutableStateOf(false) }
-    var held by remember { mutableStateOf<ChordType?>(null) }
+    // Written by the touches themselves, so a tap shorter than a picture counts.
+    val pressed = remember { mutableStateListOf<ChordType>() }
     MaterialTheme(colorScheme = colours) {
         Column(
             Modifier
@@ -127,7 +130,7 @@ fun PlayScreen(
             ) {
                 if (chords.strings > 0) {
                     ChordButtons(
-                        chords, onChords, held, onHeld = { held = it }, Modifier.weight(1f),
+                        chords, onChords, pressed, Modifier.weight(1f),
                     )
                 }
                 TextButton(onClick = { showChords = true }) {
@@ -141,7 +144,7 @@ fun PlayScreen(
                 TextButton(onClick = { showSound = true }) { Text(stringResource(R.string.sound)) }
             }
             Problem(status, sound.electric)
-            Fretboard(position, chords, held, strings, onStrum, Modifier.weight(1f).fillMaxWidth())
+            Fretboard(position, chords, pressed, strings, onStrum, Modifier.weight(1f).fillMaxWidth())
             NeckStrip(position, onPosition)
         }
         if (showSound) {
@@ -161,13 +164,11 @@ fun PlayScreen(
 private fun ChordButtons(
     chords: ChordSettings,
     onChords: (ChordSettings) -> Unit,
-    held: ChordType?,
-    onHeld: (ChordType?) -> Unit,
+    pressed: MutableList<ChordType>,
     modifier: Modifier,
 ) {
     val byHand = chords.source == ChordSource.CHOSEN
-    val currentHeld by rememberUpdatedState(held)
-    val currentOnHeld by rememberUpdatedState(onHeld)
+    val held = pressed.lastOrNull()
     val currentOnChords by rememberUpdatedState(onChords)
     val currentChords by rememberUpdatedState(chords)
     Row(modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -192,15 +193,14 @@ private fun ChordButtons(
                     .pointerInput(type) {
                         awaitEachGesture {
                             awaitFirstDown()
-                            currentOnHeld(type)
+                            pressed += type
                             keep()
                             try {
                                 do {
                                     val event = awaitPointerEvent()
                                 } while (event.changes.any { it.pressed })
                             } finally {
-                                // Another button may have been pressed since.
-                                if (currentHeld == type) currentOnHeld(null)
+                                pressed -= type
                             }
                         }
                     },
@@ -241,7 +241,7 @@ private fun Problem(status: SoundStatus?, electric: Boolean) {
 private fun Fretboard(
     position: Int,
     chords: ChordSettings,
-    held: ChordType?,
+    pressed: List<ChordType>,
     strings: Strings,
     onStrum: (Chord, Float) -> Unit,
     modifier: Modifier,
@@ -252,7 +252,7 @@ private fun Fretboard(
     val currentPosition by rememberUpdatedState(position)
     val currentStrum by rememberUpdatedState(onStrum)
     val currentChords by rememberUpdatedState(chords)
-    val currentHeld by rememberUpdatedState(held)
+    val held = pressed.lastOrNull()
     val pulled = remember { mutableStateMapOf<Int, Float>() } // cents per string
     val hands = remember {
         // Sound first, picture after.
@@ -260,7 +260,7 @@ private fun Fretboard(
             object : Strings {
                 override fun pluck(string: Int, fret: Int, velocity: Float) {
                     if (string < currentChords.strings) {
-                        currentStrum(currentChords.chordAt(string, fret, currentHeld), velocity)
+                        currentStrum(currentChords.chordAt(string, fret, pressed.lastOrNull()), velocity)
                     } else {
                         strings.pluck(string, fret, velocity)
                     }
@@ -499,6 +499,11 @@ private fun SoundDialog(
     val version = remember {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     }
+    var showLicences by rememberSaveable { mutableStateOf(false) }
+    if (showLicences) {
+        LicenceDialog(onClose = { showLicences = false })
+        return
+    }
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
@@ -537,6 +542,27 @@ private fun SoundDialog(
                     Modifier.padding(top = 8.dp),
                     style = MaterialTheme.typography.bodySmall,
                 )
+                TextButton(onClick = { showLicences = true }) {
+                    Text(stringResource(R.string.licences))
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun LicenceDialog(onClose: () -> Unit) {
+    val context = LocalContext.current
+    val lines = remember {
+        context.assets.open("licences.txt").bufferedReader().use { it.readLines() }
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
+        title = { Text(stringResource(R.string.licences)) },
+        text = {
+            LazyColumn {
+                items(lines) { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
         },
     )

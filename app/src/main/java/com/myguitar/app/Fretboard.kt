@@ -95,24 +95,43 @@ data class Point(val x: Float, val y: Float, val millis: Long)
  */
 class Hands(private val sounds: Strings, private val chordStrings: () -> Int = { 0 }) {
 
-    private class Finger(var string: Int, var fret: Int, var from: Point) {
-        val path = ArrayDeque<Point>()
-        val landed = from.millis
-        var centre = from.x
+    private class Finger(var string: Int, var fret: Int, at: Point, board: BoardLayout) {
+        val landed = at.millis
+
+        /** Where the finger rests; vibrato and bends are measured from here. */
+        var from = at
+        var centre = board.fretX(fret) ?: at.x
+        var position = board.position
         var cents = 0f
         var pulledAt: Long? = null
+
+        /** Still on its way after a slide: it has no resting place yet. */
+        var sliding = false
+
+        private val path = ArrayDeque(listOf(at))
+        val last get() = path.last()
 
         fun follow(at: Point) {
             path.addLast(at)
             while (path.size > 2 && at.millis - path[1].millis >= SPEED_MILLIS) path.removeFirst()
         }
 
-        /** Across the strings over the last moment: distance and distance per millisecond. */
-        fun across(): Pair<Float, Float> {
-            val way = abs(path.last().y - path.first().y)
+        fun recentlyAlong(): Float = abs(path.last().x - path.first().x)
+
+        /**
+         * Pixels per millisecond of a quick move across the string that starts
+         * where the finger rested, or null. Letting a bend back is not a flick.
+         */
+        fun flick(density: Float): Float? {
+            val start = path.first()
+            val way = abs(path.last().y - start.y)
             // A finger that rests reports nothing, so its last point may be old.
-            val time = (path.last().millis - path.first().millis).coerceIn(1, SPEED_MILLIS)
-            return way to way / time
+            val time = (path.last().millis - start.millis).coerceIn(1, SPEED_MILLIS)
+            val speed = way / time
+            return speed.takeIf {
+                way >= FLICK_WAY * density && speed >= FLICK_SPEED * density &&
+                    way > recentlyAlong() && abs(start.y - from.y) <= STILL_ACROSS * density
+            }
         }
     }
 
@@ -122,28 +141,30 @@ class Hands(private val sounds: Strings, private val chordStrings: () -> Int = {
     /** The finger that ends the note on each string when it lifts; none for an open string. */
     private val owner = arrayOfNulls<Finger>(Guitar.STRINGS)
 
-    fun heldFret(string: Int): Int = holding(string)?.fret ?: 0
-
     private fun holding(string: Int): Finger? =
         fingers.values.filter { it.string == string && it.fret > 0 }.maxByOrNull { it.fret }
 
     fun down(id: Long, at: Point, board: BoardLayout) {
         density = board.density
         val spot = board.spotAt(at.x, at.y)
-        val finger = Finger(spot.string, spot.fret, at)
-        finger.follow(at)
-        finger.centre = board.fretX(spot.fret) ?: at.x
+        val finger = Finger(spot.string, spot.fret, at, board)
         fingers[id] = finger
         touch(finger, TAP)
     }
 
     fun move(id: Long, at: Point, board: BoardLayout) {
         val finger = fingers[id] ?: return
+        val before = finger.last
         finger.follow(at)
+        if (finger.position != board.position) {
+            // The other hand moved the neck; the finger keeps its note.
+            finger.position = board.position
+            finger.centre = at.x
+        }
         when {
             finger.fret == 0 -> strum(finger, at, board)
             finger.string < chordStrings() -> slideChord(finger, at, board)
-            else -> shape(finger, at, board)
+            else -> shape(finger, before, at, board)
         }
     }
 
@@ -152,18 +173,17 @@ class Hands(private val sounds: Strings, private val chordStrings: () -> Int = {
         finger.follow(at)
         val string = finger.string
         if (finger.fret == 0 || string < chordStrings() || owner[string] !== finger) return
-        val (way, speed) = finger.across()
-        val flicked = way >= FLICK_WAY * density && speed >= FLICK_SPEED * density
+        val flick = finger.flick(density)
         val justPulled = finger.pulledAt?.let { at.millis - it <= RING_ON_MILLIS } ?: false
         val next = holding(string)
         owner[string] = next
         when {
             next != null -> {
                 next.cents = 0f
-                sounds.pluck(string, next.fret, if (flicked) hardness(speed) else LEGATO)
+                sounds.pluck(string, next.fret, if (flick != null) hardness(flick) else LEGATO)
             }
             justPulled -> Unit
-            flicked -> sounds.pluck(string, finger.fret, hardness(speed))
+            flick != null -> sounds.pluck(string, finger.fret, hardness(flick))
             else -> sounds.release(string)
         }
     }
@@ -188,57 +208,88 @@ class Hands(private val sounds: Strings, private val chordStrings: () -> Int = {
         sounds.pluck(string, holder?.fret ?: 0, velocity)
     }
 
+    /** The string under the finger. The border between two strings gives way a little. */
+    private fun stringAt(finger: Finger, at: Point, board: BoardLayout): Int =
+        if (abs(at.y - board.stringY(finger.string)) <= GIVE_WAY * board.rowHeight) finger.string
+        else board.spotAt(at.x, at.y).string
+
+    /** The same for frets, so vibrato does not slide. */
+    private fun fretAt(finger: Finger, at: Point, board: BoardLayout): Int {
+        val half = (if (finger.fret == 0) board.openWidth else board.fretWidth) / 2
+        val stays = half + (GIVE_WAY - 0.5f) * board.fretWidth
+        return if (abs(at.x - finger.centre) <= stays) finger.fret else board.spotAt(at.x, at.y).fret
+    }
+
     private fun strum(finger: Finger, at: Point, board: BoardLayout) {
-        val spot = board.spotAt(at.x, at.y)
-        if (spot.fret > 0) {
-            land(finger, spot, at, board)
+        val string = stringAt(finger, at, board)
+        val fret = fretAt(finger, at, board)
+        if (fret > 0) {
+            land(finger, Spot(string, fret), at, board)
             touch(finger, TAP)
             return
         }
         // A fast finger skips strings between two touch events.
-        while (finger.string != spot.string) {
-            finger.string += if (spot.string > finger.string) 1 else -1
+        while (finger.string != string) {
+            finger.string += if (string > finger.string) 1 else -1
             touch(finger, STRUM)
         }
     }
 
     private fun slideChord(finger: Finger, at: Point, board: BoardLayout) {
-        val spot = board.spotAt(at.x, at.y)
-        val string = spot.string.coerceAtMost(chordStrings() - 1)
-        if (string == finger.string && spot.fret == finger.fret) return
-        land(finger, Spot(string, spot.fret), at, board)
+        val string = stringAt(finger, at, board).coerceAtMost(chordStrings() - 1)
+        val fret = fretAt(finger, at, board)
+        if (string == finger.string && fret == finger.fret) return
+        land(finger, Spot(string, fret), at, board)
         touch(finger, TAP)
     }
 
-    private fun shape(finger: Finger, at: Point, board: BoardLayout) {
-        val spot = board.spotAt(at.x, at.y)
-        // The edge of a fret gives way a little, so vibrato does not slide.
-        if (spot.fret != finger.fret && abs(at.x - finger.centre) > SLIDE_AT * board.fretWidth) {
-            land(finger, Spot(finger.string, spot.fret), at, board)
+    private fun shape(finger: Finger, before: Point, at: Point, board: BoardLayout) {
+        val fret = fretAt(finger, at, board)
+        if (fret != finger.fret) {
+            land(finger, Spot(finger.string, fret), at, board)
             touch(finger, TAP)
             return
         }
         if (owner[finger.string] !== finger) return
-        val along = (at.x - finger.from.x) / density
-        val across = (at.y - finger.from.y) / density
-        val (way, speed) = finger.across()
-        if (finger.pulledAt == null && at.millis - finger.landed <= FLICK_MILLIS &&
-            abs(across) > abs(along) &&
-            way >= FLICK_WAY * density && speed >= FLICK_SPEED * density
-        ) {
-            finger.pulledAt = at.millis
-            finger.cents = 0f
-            sounds.pluck(finger.string, finger.fret, hardness(speed))
-            return
+        settle(finger, before, at)
+        val pulledAt = finger.pulledAt
+        if (pulledAt == null && at.millis - finger.landed <= FLICK_MILLIS) {
+            finger.flick(density)?.let { speed ->
+                finger.pulledAt = at.millis
+                finger.from = finger.from.copy(y = at.y)
+                finger.cents = 0f
+                sounds.pluck(finger.string, finger.fret, hardness(speed))
+                return
+            }
         }
-        val vibrato = beyond(along, 3f) * CENTS_ALONG
-        val bend =
-            if (finger.pulledAt != null) 0f
-            else beyond(abs(across), 4f) * WHOLE_TONE / (board.rowHeight / density)
-        val cents = vibrato.coerceIn(-MOST_VIBRATO, MOST_VIBRATO) + bend.coerceAtMost(MOST_BEND)
+        // Where a pull ends is where the next bend starts.
+        if (pulledAt != null && before.millis - pulledAt < RING_ON_MILLIS) {
+            finger.from = finger.from.copy(y = if (at.millis - pulledAt < RING_ON_MILLIS) at.y else before.y)
+        }
+        val along = beyond((at.x - finger.from.x) / density, STILL_ALONG) * CENTS_ALONG
+        val across = beyond(abs(at.y - finger.from.y) / density, STILL_ACROSS)
+        val bend = across * WHOLE_TONE / (board.rowHeight / density - STILL_ACROSS)
+        val cents = along.coerceIn(-MOST_VIBRATO, MOST_VIBRATO) + bend.coerceAtMost(MOST_BEND)
         if (abs(cents - finger.cents) >= 1f || (cents == 0f && finger.cents != 0f)) {
             finger.cents = cents
             sounds.bend(finger.string, finger.fret, cents)
+        }
+    }
+
+    /** A sliding finger rests where it stops, slows down or turns back. */
+    private fun settle(finger: Finger, before: Point, at: Point) {
+        if (!finger.sliding) return
+        val turned = (at.x - before.x) * (before.x - finger.from.x) < 0
+        when {
+            at.millis - before.millis >= REST_MILLIS -> {
+                finger.from = before
+                finger.sliding = false
+            }
+            turned || finger.recentlyAlong() < STILL_ALONG * density -> {
+                finger.from = at
+                finger.sliding = false
+            }
+            else -> finger.from = before
         }
     }
 
@@ -250,6 +301,8 @@ class Hands(private val sounds: Strings, private val chordStrings: () -> Int = {
         finger.from = at
         finger.centre = board.fretX(spot.fret) ?: at.x
         finger.cents = 0f
+        finger.pulledAt = null
+        finger.sliding = true
     }
 
     private fun beyond(way: Float, still: Float): Float =
@@ -273,7 +326,12 @@ class Hands(private val sounds: Strings, private val chordStrings: () -> Int = {
         const val RING_ON_MILLIS = 150L
         const val SPEED_MILLIS = 50L
 
-        const val SLIDE_AT = 0.65f
+        const val REST_MILLIS = 40L
+
+        /** Part of a row or fret, from its middle, before the finger leaves it. */
+        const val GIVE_WAY = 0.65f
+        const val STILL_ALONG = 3f
+        const val STILL_ACROSS = 4f
         const val CENTS_ALONG = 4f
         const val MOST_VIBRATO = 80f
         /** Cents for a drag across the distance between two strings. */

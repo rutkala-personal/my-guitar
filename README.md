@@ -5,7 +5,7 @@ A guitar on an Android phone: touch the frets, strum, and hear it clean or throu
 What it must do and what is still open: [specification](.spec-engine/changes/my-guitar/initial-spec.md).
 
 ## Install
-Open the newest finished run of [Android app](../../actions/workflows/android.yml) (sign in to GitHub), download `my-guitar-app` under Artifacts, unzip it on the phone and open the `.apk`. It needs Android 8 or newer and an arm64 phone.
+Open the newest finished run of [Android app on main](../../actions/workflows/android.yml?query=branch%3Amain+event%3Apush) (sign in to GitHub), download `my-guitar-app` under Artifacts, unzip it on the phone and open the `.apk`. It needs Android 8 or newer and an arm64 phone.
 
 ## Build it yourself
 You need Linux, JDK 17, Gradle 8.7, meson, ninja, pkg-config and the Android SDK with NDK 28.2.13676358, with `ANDROID_HOME` and `ANDROID_NDK_HOME` set.
@@ -30,4 +30,4 @@ gradle :app:assembleRelease        # app/build/outputs/apk/release/
 Android updates an app only when both builds have the same key. The build server takes the key from the repository secrets `SIGNING_KEY_BASE64` (a PKCS12 file with the alias `my-guitar`) and `SIGNING_KEY_PASSWORD`. Without them each build gets a throwaway key and the old app must be uninstalled first. The key never goes into this repository: it is public.
 
 ## Licence
-GPL-3.0-or-later, see [LICENSE](LICENSE). It bundles GxBlueAmp and GxUltraCab by brummer10 (GPL-3.0), lilv, serd, sord, sratom, zix and LV2 (ISC), and Oboe (Apache-2.0).
+GPL-3.0-or-later, see [LICENSE](LICENSE). It bundles GxBlueAmp and GxUltraCab by brummer10 (GPL-3.0), lilv, serd, sord, sratom, zix and LV2 (ISC), and Oboe (Apache-2.0). The app shows all licence texts, from `app/src/main/assets/licences.txt`.

@@ -1,6 +1,10 @@
 #include "audio_engine.h"
 
 #include <algorithm>
+#include <cstdint>
+#ifdef __SSE2__
+#include <immintrin.h>
+#endif
 #include <cmath>
 
 #ifdef __ANDROID__
@@ -257,7 +261,20 @@ void AudioEngine::applyTouches() {
     queueRead_.store(read, std::memory_order_release);
 }
 
+// Fading filters end in numbers so small that some processors handle them many
+// times slower. The audio thread treats them as zero.
+static void flushTinyNumbers() {
+#if defined(__aarch64__)
+    std::uint64_t fpcr;
+    asm volatile("mrs %0, fpcr" : "=r"(fpcr));
+    asm volatile("msr fpcr, %0" : : "r"(fpcr | (std::uint64_t{1} << 24)));
+#elif defined(__SSE2__)
+    _mm_setcsr(_mm_getcsr() | 0x8040);
+#endif
+}
+
 void AudioEngine::render(float* out, int numFrames) {
+    flushTinyNumbers();
     if (knobsChanged_.exchange(false) && amp_) {
         for (std::size_t i = 0; i < kAmpKnobs.size(); ++i) {
             amp_->setParam(kAmpKnobs[i], knobs_[i].load());

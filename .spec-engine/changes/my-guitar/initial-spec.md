@@ -10,7 +10,7 @@ Decided by Radek: a native Android app, offline, free, no sign-in; effects only 
 | :--- | :--- | :--- |
 | P-1 | Shows a neck with six strings in standard tuning and frets 0 to 22. Seven frets are visible; fret 0 always is. **Assumed** | touch tests |
 | P-2 | Touching a fret plays it; several fingers play at once | touch tests; phone, by hand |
-| P-3 | Sliding along a string plays every fret the finger reaches | touch tests |
+| P-3 | Sliding along a string plays every fret the finger reaches, and ends in tune | touch tests |
 | P-4 | Fret 0 is where you strum: a string touched or crossed there sounds with the highest fret held on it, or open. No separate strum area; the frets from 1 up use that space (Radek, 29 Dec 2026) | touch tests |
 | M-1 | A note on a melody string sounds while the finger holds it, fading like on a guitar, and stops when the finger lifts (Radek, 29 Dec 2026). Open strings ring on. **Assumed** | touch tests; sound tests |
 | M-2 | Moving the finger a little both ways along the string is vibrato (Radek, 29 Dec 2026) | touch tests; sound tests |
@@ -37,6 +37,7 @@ Decided by Radek: a native Android app, offline, free, no sign-in; effects only 
 | A-3 | The sound settings and the place on the neck are kept after closing the app | phone check |
 | A-4 | English, and Polish on a Polish phone. **Assumed** | phone, by hand |
 | A-5 | No permissions | manifest |
+| A-6 | The licences of everything inside, and where the source is, can be read in the app | phone check |
 
 "Sound tests" are `tests/native`, "touch tests" and "chord tests" `app/src/test`, "phone check" `tests/phone` on an emulated phone.
 
@@ -47,8 +48,14 @@ Decided by Radek: a native Android app, offline, free, no sign-in; effects only 
 - "Acoustic" is a plain string without the body of an acoustic guitar.
 
 ## Open, for Radek
-1. Whether v1 is accepted, after he has played it on his phone.
-2. Where the app is offered: GitHub, F-Droid, Google Play.
+1. Where the app is offered: GitHub, F-Droid, Google Play.
+2. How it feels and sounds: the amounts for vibrato, bends and pulls, and whether Electric sounds good.
+
+## Decided by Claude
+Radek's rule of 29 Dec 2026 leaves technical decisions and merging tested work to Claude.
+- **The old v1 (the app before this version) is closed as not accepted.** Replaced by this version, because a mistake had switched its amp and cabinet off, only 3 of its 11 tickets are named in this repository, and nearly all its code is replaced. It stays in the git history.
+- **Pull request 1 is reviewed by a second Claude before it is merged**, because it is large. It found faults in slides, chords, pulls and chord buttons; all are fixed and tested.
+- **The action updates of pull request 3 are made in pull request 1**, because both change the same workflow and only the new one stays. Gradle's cache is set to its open source version; the new default is not open source.
 
 ## Later, not started
 More plugins (GxSD1, GxPlexi, NAM, AIDA-X, reverb and delay) and adding one's own plugin, from the old README of 19 Dec 2026. Their order comes from the research and his answers.

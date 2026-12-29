@@ -85,7 +85,7 @@ class HandsTest {
 
     @Test
     fun slowDragToTheNextStringBendsAWholeToneUp() {
-        for (way in listOf(54f, -54f)) {
+        for (way in listOf(50f, -50f)) {
             bends.clear()
             down(1, 3, 7)
             now += 300
@@ -154,6 +154,89 @@ class HandsTest {
     }
 
     @Test
+    fun aSlideEndsInTuneAndVibratoStartsThere() {
+        for (rest in listOf(10, 300)) {
+            for ((from, to) in listOf(5 to 7, 7 to 5)) {
+                bends.clear()
+                down(1, 4, from)
+                drag(1, 4, from, along = (to - from) * board.fretWidth, millis = 400)
+                now += rest
+                hands.move(1, at(4, to, along = 0.5f), board)
+                now += 60
+                hands.move(1, at(4, to), board)
+                assertTrue("$bends", bends.isEmpty() || bends.last() == 0f)
+                now += 60
+                hands.move(1, at(4, to, along = 13f), board)
+                assertEquals(40f, bends.last(), 4f)
+                up(1, 4, to)
+            }
+        }
+    }
+
+    @Test
+    fun aFingerThatPulledCanBendAfterwards() {
+        down(1, 3, 7)
+        drag(1, 3, 7, across = 20f, millis = 40)
+        now += 600
+        bends.clear()
+        for (i in 1..40) {
+            now += 10
+            hands.move(1, at(3, 7, across = 20f + i * 50f / 40), board)
+        }
+        assertEquals(200f, bends.last(), 6f)
+    }
+
+    @Test
+    fun lettingABendBackFastIsNotAFlick() {
+        down(1, 3, 5)
+        now += 300
+        drag(1, 3, 5, across = 50f, millis = 400)
+        now += 100
+        for (across in listOf(35f, 18f, 0f)) {
+            now += 10
+            hands.move(1, at(3, 5, across = across), board)
+        }
+        up(1, 3, 5)
+        assertEquals(listOf("3:5", "3 off"), log)
+    }
+
+    @Test
+    fun leavingWithAFlickPlaysHarderAndRingsOn() {
+        down(1, 3, 5)
+        now += 500
+        drag(1, 3, 5, across = 30f, millis = 40)
+        up(1, 3, 5, across = 30f)
+        assertEquals(listOf("3:5", "3:5"), log)
+        assertTrue(hardness[1] > hardness[0])
+    }
+
+    @Test
+    fun aFingerOnABorderDoesNotFlutter() {
+        chordStrings = 2
+        val border = (board.stringY(0) + board.stringY(1)) / 2
+        for ((id, x) in listOf(1L to board.fretX(5)!!, 2L to board.fretX(0)!!)) {
+            log.clear()
+            hands.down(id, Point(x, border, now), board)
+            for (i in 1..20) {
+                now += 10
+                hands.move(id, Point(x, border + if (i % 2 == 0) 0.3f else -0.3f, now), board)
+            }
+            assertEquals(1, log.size)
+        }
+    }
+
+    @Test
+    fun movingTheNeckUnderAHeldChordKeepsIt() {
+        chordStrings = 2
+        down(1, 0, 5)
+        for (position in 1..3) {
+            now += 50
+            hands.move(1, at(0, 5, along = 0.2f * position), board.copy(position = position))
+        }
+        assertEquals(listOf("0:5"), log)
+    }
+
+    @Test
     fun strumPlaysTheHeldChordAndLetsOpenStringsRing() {
         down(1, 1, 2)
         down(2, 2, 2)
@@ -199,7 +282,7 @@ class HandsTest {
         val start = Point(dense.fretX(5)!!, dense.stringY(3), now)
         hands.down(1, start, dense)
         now += 400
-        hands.move(1, start.copy(y = start.y + 54f * 3, millis = now), dense)
+        hands.move(1, start.copy(y = start.y + 50f * 3, millis = now), dense)
         assertEquals(200f, bends.last(), 1f)
     }
 }

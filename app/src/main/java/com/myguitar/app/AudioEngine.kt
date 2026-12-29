@@ -1,7 +1,9 @@
 package com.myguitar.app
 
 import android.content.Context
+import android.util.Log
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.Executors
 import kotlin.math.pow
 
@@ -34,8 +36,15 @@ object AudioEngine : Strings {
         val app = context.applicationContext
         control.execute {
             if (!loaded) {
-                nativeLoadPlugins(PluginFiles.prepare(app).absolutePath)
-                loaded = true
+                // Without them, for example on a full phone, the strings still
+                // sound and the screen names what is missing.
+                val folder = try {
+                    PluginFiles.prepare(app).absolutePath
+                } catch (e: IOException) {
+                    Log.e("my-guitar", "plugin files", e)
+                    ""
+                }
+                loaded = nativeLoadPlugins(folder)
             }
             nativeStart()
         }

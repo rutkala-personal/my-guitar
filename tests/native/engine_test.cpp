@@ -108,11 +108,26 @@ void everyFretInTune() {
                 shortest = std::min(shortest, static_cast<double>(last) / rate);
             }
         }
-        check(worst < 2.0, "all 138 positions in tune at " + std::to_string(rate) +
+        check(worst < 1.0, "all 138 positions in tune at " + std::to_string(rate) +
                                " Hz (worst " + num(worst) + " cents)");
         check(shortest > 0.2, "every note rings (shortest stays above a tenth for " +
                                   num(shortest) + " s)");
     }
+}
+
+void lowStringsRingLonger() {
+    double after[2];
+    for (int i = 0; i < 2; ++i) {
+        StringBank bank;
+        bank.init(kRate);
+        const int string = i == 0 ? 0 : 5;
+        bank.pluck(string, kOpen[string] * (i == 0 ? 1 : 2), 0.2f);
+        Sound s(static_cast<std::size_t>(2 * kRate));
+        renderInto([&](float* p, int n) { bank.process(p, n); }, s);
+        after[i] = rms(Sound(s.end() - 9600, s.end())) / rms(Sound(s.begin() + 2400, s.begin() + 12000));
+    }
+    check(after[0] > 2 * after[1], "low strings ring longer (" + num(after[0]) + " against " +
+                                       num(after[1]) + " left after 2 s)");
 }
 
 void newNoteDoesNotClick() {
@@ -170,6 +185,25 @@ void chordsStandBesideTheMelody() {
     for (double hz : aMinor)
         weakest = std::min(weakest, partial(one, 4800, hz) / partial(one, 4800, hz * std::pow(2.0, 1 / 12.0)));
     check(weakest > 5, "a chord sounds all its notes (weakest " + num(weakest) + " times its surroundings)");
+    // The silence before each note, by playing chords of one note more each time.
+    std::size_t before = 0;
+    bool climbs = true;
+    for (int count = 2; count <= 5; ++count) {
+        Sound s[2];
+        for (int i = 0; i < 2; ++i) {
+            StringBank bank;
+            bank.init(kRate);
+            bank.strum(aMinor, count - i, 0.11f);
+            s[i].resize(9600);
+            renderInto([&](float* p, int n) { bank.process(p, n); }, s[i]);
+        }
+        std::size_t start = 0;
+        while (start < 9600 && s[0][start] == s[1][start]) ++start;
+        climbs = climbs && start > before + 240 && start < before + 960;
+        before = start;
+    }
+    check(climbs, "a chord is strummed from low to high (last note after " +
+                      num(1000.0 * static_cast<double>(before) / kRate) + " ms)");
     double left = 0;
     for (int note : {57, 64}) left = std::max(left, partial(chords, 28800, midi(note)) / partial(one, 28800, midi(note)));
     check(left < 0.1, "a new chord ends the old one (" + num(left) + " left)");
@@ -323,17 +357,21 @@ void ampAndCabinetAreHeard(const std::string& dir, const std::string& wavDir) {
     check(std::fabs(loud) < 4, "Electric and Acoustic are about as loud (" + num(loud) + " dB apart)");
 }
 
-void knobWorks(const std::string& dir) {
-    Sound s[2];
-    for (int i = 0; i < 2; ++i) {
-        AudioEngine e;
-        setUp(e, dir, ChainMode::kElectric, true);
-        e.setAmpParam("VOLUME", i == 0 ? 0.2f : 0.9f);
-        render(e, 0.5);
-        e.pluck(1, kOpen[1], 0.2f);
-        s[i] = render(e, 1.0);
+void knobsWork(const std::string& dir) {
+    for (const std::string knob : {"VOLUME", "TONE", "MASTER"}) {
+        Sound s[2];
+        for (int i = 0; i < 2; ++i) {
+            AudioEngine e;
+            setUp(e, dir, ChainMode::kElectric, true);
+            e.setAmpParam(knob, i == 0 ? 0.2f : 0.9f);
+            render(e, 0.5);
+            e.pluck(1, kOpen[1], 0.2f);
+            s[i] = render(e, 1.0);
+        }
+        const double change = knob == "TONE" ? colourDistance(s[0], s[1])
+                                             : 20 * std::log10(rms(s[1]) / rms(s[0]));
+        check(change > 2, "the amp's " + knob + " knob works (" + num(change) + " dB)");
     }
-    check(rms(s[1]) > rms(s[0]) * 1.5, "the amp's volume knob works");
 }
 
 void harderIsLouder(const std::string& dir) {
@@ -409,11 +447,12 @@ int main(int argc, char** argv) {
     const std::string dir = argv[1];
     missingPluginsAreNamed();  // first: the plugin host keeps what it has loaded
     everyFretInTune();
+    lowStringsRingLonger();
     newNoteDoesNotClick();
     chordsStandBesideTheMelody();
     fingersOnTheString();
     ampAndCabinetAreHeard(dir, argc > 2 ? argv[2] : "");
-    knobWorks(dir);
+    knobsWork(dir);
     harderIsLouder(dir);
     switchingDoesNotClick(dir);
     audioThreadNeverAllocates(dir);

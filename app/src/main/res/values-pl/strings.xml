@@ -15,7 +15,7 @@
     <string name="missing_plugins">Tryb Elektryczna jest niepełny: %1$s</string>
     <string name="measured">Opóźnienie dźwięku w telefonie: %1$d ms. Przerwy w dźwięku: %2$d.</string>
     <string name="not_measured">Opóźnienie dźwięku: jeszcze nie zmierzone. Przerwy w dźwięku: %1$d.</string>
-    <string name="about">Wersja %1$s. Wolne oprogramowanie na licencji GPL 3. Autorem wzmacniacza GxBlueAmp i kolumny GxUltraCab jest brummer10 (Guitarix).</string>
+    <string name="about">Wersja %1$s. Wolne oprogramowanie na licencji GPL 3. Autorem wzmacniacza GxBlueAmp i kolumny GxUltraCab jest brummer10 (Guitarix). Kod źródłowy: github.com/rutkala-personal/my-guitar</string>
     <string name="chords">Akordy</string>
     <string name="key_minor">%1$s-moll</string>
     <string name="key_major">%1$s-dur</string>
@@ -31,4 +31,5 @@
     <string name="major">Dur</string>
     <string name="tonic">Dźwięk tonacji</string>
     <string name="chord_names">Pokaż nazwy akordów na gryfie</string>
+    <string name="licences">Licencje i kod źródłowy</string>
 </resources>

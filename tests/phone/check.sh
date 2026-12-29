@@ -54,6 +54,20 @@ shot() {
     echo "SHOT-BEGIN $1"; base64 -w 2000 "$shots/$1.jpg"; echo "SHOT-END $1"
   fi
 }
+# How many sounds of the app Android is playing now; silence of ours counts too.
+playing() {
+  local pid
+  pid=$(adb shell pidof $app)
+  grep -cE "AudioPlaybackConfiguration.*/$pid .*state:started" <<< "$(adb shell dumpsys audio)" || true
+}
+neck_strip() { # a picture of the small neck
+  local x y x2 y2
+  read -r x y x2 y2 <<< "$(screen | grep 'content-desc="Place on the neck' | grep -oE 'bounds="[^"]+"' | grep -oE '[0-9]+' | tr '\n' ' ')"
+  adb exec-out screencap -p > "$shots/full.png"
+  convert "$shots/full.png" -crop "$((x2 - x))x$((y2 - y))+$x+$y" +repage "$shots/$1.png"
+  echo "$((x + (x2 - x) * 7 / 10)) $((y + (y2 - y) / 2))"
+}
+differs() { [ "$(compare -metric AE "$shots/$1.png" "$shots/$2.png" null: 2>&1 | cut -d' ' -f1 | cut -d. -f1)" != 0 ]; }
 alive() { [ -n "$(adb shell pidof $app)" ] || fail "the app is not running"; }
 open() { adb shell am start -W -n $app/.MainActivity >/dev/null; }
 
@@ -83,6 +97,10 @@ tap_text Sound
 see 'text="Tone"' "the sound settings open"
 screen | grep -oE 'text="(Sound delay|Version)[^"]+"' || true
 shot settings
+tap_text "Licences and source code"
+see 'text="[^"]*GNU General Public License' "the licences can be read"
+tap_text Close
+sleep 1
 tap_text Close
 
 # A slow drag on the B string: a bend.
@@ -97,15 +115,31 @@ sleep 1
 shot sevenths
 alive
 
+[ "$(playing)" -gt 0 ] || fail "Android does not see the app playing"
 adb shell input keyevent HOME
-sleep 2
+sleep 3
+[ "$(playing)" -eq 0 ] || fail "the sound goes on after leaving the app"
+echo "ok: leaving the app stops the sound"
 open
 see 'content-desc="Fretboard' "the app comes back"
+sleep 2
+[ "$(playing)" -gt 0 ] || fail "the sound does not come back"
+echo "ok: the sound comes back"
+
+at=$(neck_strip neck-before)
+# shellcheck disable=SC2086
+adb shell input tap $at
+sleep 1
+neck_strip neck-moved > /dev/null
+differs neck-before neck-moved || fail "the small neck does not move the place"
 adb shell am force-stop $app
 open
 see 'content-desc="Fretboard' "the app starts again"
 sleep 3
 not_see 'Trying again|Starting the sound|not complete' "the sound works after a restart"
+neck_strip neck-after > /dev/null
+if differs neck-moved neck-after; then fail "the place on the neck was not remembered"; fi
+echo "ok: the place on the neck was remembered"
 screen | grep -E 'text="Electric"|checked="true"|selected="true"' | cut -c1-400
 grep -qE '(checked|selected)="true"[^/]*(/>)?[^/]*text="Electric"|text="Electric"[^>]*(checked|selected)="true"' <<< "$(screen | tr -d '\n')" \
   && echo "ok: Electric was remembered" || fail "Electric was not remembered"
