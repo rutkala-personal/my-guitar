@@ -77,13 +77,13 @@ AND-24 asks for upright too. On phones the app is horizontal only: Radek, 29 Dec
 - INSTR-02 | FRB-19
 - INSTR-03 | FRB-12, FRB-13, FRB-14, STR-4
 - INSTR-04 | PRF-1, PRF-2
-- INSTR-05 | PRF-3, STR-9, EFF-7
-- INSTR-06 | PRF-3, REC-4, EFF-7
+- INSTR-05 | PRF-3, STR-9, EFF-7, EFF-10
+- INSTR-06 | PRF-3, REC-4, EFF-7, SEC-2
 - INSTR-07 | AUD-2
 - INSTR-08 | AUD-3, AUD-9
 - INSTR-09 | AUD-4
 - INSTR-10 | AUD-6, REC-8
-- INSTR-11 | AUD-7, SAF-1, SAF-2
+- INSTR-11 | AUD-7, AUD-8, SAF-1, SAF-2
 - INSTR-12 | PRA-1, REC-5, CMP-2
 - INSTR-13 | STR-6, TUN-2
 - INSTR-14 | TUN-1, TUN-3
