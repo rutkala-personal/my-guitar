@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name" translatable="false">my-guitar</string>
+    <string name="electric">Electric</string>
+    <string name="cabinet">Cabinet</string>
+    <string name="sound">Sound</string>
+    <string name="amp_volume">Amp volume</string>
+    <string name="tone">Tone</string>
+    <string name="master">Master</string>
+    <string name="close">Close</string>
+    <string name="electric_only">These work in Electric.</string>
+    <string name="fretboard_description">Fretboard. Touch a fret to play it, hold frets and slide over fret 0 to strum.</string>
+    <string name="neck_description">Place on the neck</string>
+    <string name="neck_position">Frets %1$d to %2$d</string>
+    <string name="starting">Starting the sound…</string>
+    <string name="sound_error">%1$s. Trying again.</string>
+    <string name="missing_plugins">Electric is not complete: %1$s</string>
+    <string name="measured">Sound delay in the phone: %1$d ms. Gaps in the sound: %2$d.</string>
+    <string name="not_measured">Sound delay: not measured yet. Gaps in the sound: %1$d.</string>
+    <string name="about">Version %1$s. Free software under the GPL 3. The amp GxBlueAmp and the cabinet GxUltraCab are by brummer10 (Guitarix). Source code: github.com/rutkala-personal/my-guitar</string>
+    <string name="chords">Chords</string>
+    <string name="key_minor">%1$s minor</string>
+    <string name="key_major">%1$s major</string>
+    <string name="chord_strings">Lowest strings that play chords</string>
+    <string name="none">None</string>
+    <string name="chord_source">Chord type</string>
+    <string name="source_key">From the key</string>
+    <string name="source_sevenths">From the key, with sevenths</string>
+    <string name="source_chosen">The button I tapped last</string>
+    <string name="hold_hint">Hold a chord button with the left hand to use its type while you hold it.</string>
+    <string name="key">Key</string>
+    <string name="minor">Minor</string>
+    <string name="major">Major</string>
+    <string name="tonic">Key note</string>
+    <string name="chord_names">Show chord names on the neck</string>
+    <string name="licences">Licences and source code</string>
+</resources>

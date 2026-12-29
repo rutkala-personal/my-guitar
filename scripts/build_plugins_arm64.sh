@@ -42,7 +42,8 @@ fi
 
 API=26
 PREFIX="$PWD/build/lv2-prefix"
-OUT="$PWD/app/src/main/assets/plugins"
+OUT="$PWD/app/src/main/assets/plugins"            # descriptions (.ttl)
+LIBS="$PWD/app/src/main/jniLibs/arm64-v8a"        # programs, installed read-only
 TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
 CC="$TC/bin/aarch64-linux-android${API}-clang"
 CXX="$TC/bin/aarch64-linux-android${API}-clang++"
@@ -52,7 +53,7 @@ for tool in "$CC" "$CXX" "$READELF" "$NM" "$TC/bin/llvm-ar" "$TC/bin/llvm-strip"
   [ -x "$tool" ] || { echo "ERROR: required NDK tool missing or not executable: $tool"; exit 1; }
 done
 export PATH="$TC/bin:$PATH"
-mkdir -p "$PREFIX" "$OUT" "$PWD/build"
+mkdir -p "$PREFIX" "$OUT" "$LIBS" "$PWD/build"
 
 # --- 0. Sources must be present (fetch_deps.sh) ---
 for d in GxPlugins.lv2 lv2 zix serd sord sratom lilv; do
@@ -212,7 +213,7 @@ build_plugin() {
     -I"$dir" -I"$dir/dsp" -I"$dir/plugin" \
     -shared -static-libstdc++ \
     -Wl,--gc-sections -Wl,-z,noexecstack -Wl,-z,max-page-size=16384 -Wl,--no-undefined \
-    "$dir/plugin/$src" -lm -llog -o "$outdir/$so"
+    "$dir/plugin/$src" -lm -llog -o "$LIBS/lib$so"
   cp "$dir/plugin/manifest.ttl" "$outdir/manifest.ttl"
   cp "$dir/plugin/"*.ttl "$outdir/" 2>/dev/null || true
   # Verify manifest declares the built binary.
@@ -268,18 +269,9 @@ verify_elf() {
   echo "  ELF64 AArch64 + lv2_descriptor + 16 KB alignment ($load_count LOAD segments) OK"
 }
 
-for so in "$OUT"/GxBlueAmp.lv2/*.so "$OUT"/GxUltraCab.lv2/*.so; do
+for so in "$LIBS"/libgx_blueamp.so "$LIBS"/libgx_ultracab.so; do
   verify_elf "$so"
 done
 
-ls -R "$OUT"
-echo "OK: GxBlueAmp + GxUltraCab built and verified for arm64-v8a in $OUT"
-{
-  echo "# Plugin build — recorded at build time"
-  echo "# Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "GxPlugins.lv2 $(git -C third_party/GxPlugins.lv2 rev-parse HEAD 2>/dev/null || echo unknown)"
-  echo "GxBlueAmp.lv2 $(git -C third_party/GxPlugins.lv2/GxBlueAmp.lv2 rev-parse HEAD 2>/dev/null || echo unknown)"
-  echo "GxUltraCab.lv2 $(git -C third_party/GxPlugins.lv2/GxUltraCab.lv2 rev-parse HEAD 2>/dev/null || echo unknown)"
-  echo "lilv $(git -C third_party/lilv rev-parse HEAD 2>/dev/null || echo unknown)"
-  echo "NDK $NDK"
-} > third_party/VERSIONS.md
+ls -R "$OUT" "$LIBS"
+echo "OK: GxBlueAmp + GxUltraCab built and verified for arm64-v8a"

@@ -1,83 +1,66 @@
-// JNI bridge — implements the native methods declared in AudioEngine.kt.
-// Keep this thin: no allocation, no file I/O here; the engine owns state.
+// JNI side of AudioEngine.kt. Thin: the engine owns all state.
 #include <jni.h>
 
+#include <algorithm>
 #include <string>
-#include <vector>
 
 #include "audio_engine.h"
 
 namespace {
-myguitar::AudioEngine g_engine;
+myguitar::AudioEngine& engine() {
+    static myguitar::AudioEngine instance;
+    return instance;
 }
 
-extern "C" {
-
-JNIEXPORT jboolean JNICALL
-Java_com_myguitar_app_AudioEngine_nativeLoadPlugins(JNIEnv* env, jobject,
-                                                    jstring pluginDir) {
-    if (!pluginDir) return JNI_FALSE;
-    const char* chars = env->GetStringUTFChars(pluginDir, nullptr);
-    if (!chars) return JNI_FALSE;
-    std::string dir(chars);
-    env->ReleaseStringUTFChars(pluginDir, chars);
-    return g_engine.loadPlugins(dir) ? JNI_TRUE : JNI_FALSE;
+std::string toString(JNIEnv* env, jstring text) {
+    if (text == nullptr) return {};
+    const char* chars = env->GetStringUTFChars(text, nullptr);
+    if (chars == nullptr) return {};
+    std::string result(chars);
+    env->ReleaseStringUTFChars(text, chars);
+    return result;
 }
+}  // namespace
 
-JNIEXPORT jboolean JNICALL
-Java_com_myguitar_app_AudioEngine_nativeStart(JNIEnv*, jobject) {
-    return g_engine.start() ? JNI_TRUE : JNI_FALSE;
+#define JNI(type, name) \
+    extern "C" JNIEXPORT type JNICALL Java_com_myguitar_app_AudioEngine_##name
+
+JNI(jboolean, nativeLoadPlugins)(JNIEnv* env, jobject, jstring dir) {
+    return engine().loadPlugins(toString(env, dir));
 }
-
-JNIEXPORT void JNICALL
-Java_com_myguitar_app_AudioEngine_nativeStop(JNIEnv*, jobject) {
-    g_engine.stop();
+JNI(jboolean, nativeStart)(JNIEnv*, jobject) { return engine().start(); }
+JNI(void, nativeStop)(JNIEnv*, jobject) { engine().stop(); }
+JNI(void, nativeRefresh)(JNIEnv*, jobject) { engine().refresh(); }
+JNI(void, nativePluck)(JNIEnv*, jobject, jint string, jdouble hz, jfloat velocity) {
+    engine().pluck(string, hz, velocity);
 }
-
-JNIEXPORT void JNICALL
-Java_com_myguitar_app_AudioEngine_nativePluck(JNIEnv*, jobject, jint stringIndex,
-                                              jdouble frequencyHz,
-                                              jfloat velocity) {
-    g_engine.pluck(static_cast<int>(stringIndex),
-                   static_cast<double>(frequencyHz),
-                   static_cast<float>(velocity));
+JNI(void, nativeBend)(JNIEnv*, jobject, jint string, jdouble hz) {
+    engine().bend(string, hz);
 }
-
-JNIEXPORT void JNICALL
-Java_com_myguitar_app_AudioEngine_nativeSetCabBypassed(JNIEnv*, jobject,
-                                                       jboolean bypassed) {
-    g_engine.setCabBypassed(bypassed == JNI_TRUE);
+JNI(void, nativeRelease)(JNIEnv*, jobject, jint string) { engine().release(string); }
+JNI(void, nativeStrum)(JNIEnv* env, jobject, jdoubleArray notes, jfloat velocity) {
+    jdouble hz[myguitar::StringBank::kChordVoices];
+    const jint count =
+        std::min<jint>(env->GetArrayLength(notes), myguitar::StringBank::kChordVoices);
+    env->GetDoubleArrayRegion(notes, 0, count, hz);
+    engine().strum(hz, count, velocity);
 }
-
-JNIEXPORT jint JNICALL
-Java_com_myguitar_app_AudioEngine_nativeLatencyMs(JNIEnv*, jobject) {
-    return g_engine.measuredLatencyMs();
+JNI(void, nativeSetElectric)(JNIEnv*, jobject, jboolean on) {
+    engine().setMode(on ? myguitar::ChainMode::kElectric
+                        : myguitar::ChainMode::kDry);
 }
-
-JNIEXPORT void JNICALL
-Java_com_myguitar_app_AudioEngine_nativeSetElectric(JNIEnv*, jobject,
-                                                    jboolean electric) {
-    g_engine.setMode(electric == JNI_TRUE ? myguitar::ChainMode::kElectric
-                                          : myguitar::ChainMode::kDry);
+JNI(void, nativeSetCabinet)(JNIEnv*, jobject, jboolean on) {
+    engine().setCabBypassed(!on);
 }
-
-JNIEXPORT void JNICALL
-Java_com_myguitar_app_AudioEngine_nativeSetIr(JNIEnv* env, jobject,
-                                              jfloatArray ir) {
-    const jsize n = env->GetArrayLength(ir);
-    std::vector<float> vec(static_cast<std::size_t>(n));
-    env->GetFloatArrayRegion(ir, 0, n, vec.data());
-    g_engine.setIr(vec);
+JNI(void, nativeSetAmpParam)(JNIEnv* env, jobject, jstring symbol, jfloat value) {
+    engine().setAmpParam(toString(env, symbol), value);
 }
-
-JNIEXPORT jint JNICALL
-Java_com_myguitar_app_AudioEngine_nativeXrunCount(JNIEnv*, jobject) {
-    return g_engine.xrunCount();
+JNI(jboolean, nativeIsRunning)(JNIEnv*, jobject) { return engine().isRunning(); }
+JNI(jint, nativeXrunCount)(JNIEnv*, jobject) { return engine().xrunCount(); }
+JNI(jint, nativeLatencyMs)(JNIEnv*, jobject) { return engine().latencyMs(); }
+JNI(jstring, nativeError)(JNIEnv* env, jobject) {
+    return env->NewStringUTF(engine().error().c_str());
 }
-
-JNIEXPORT jstring JNICALL
-Java_com_myguitar_app_AudioEngine_nativeStatusText(JNIEnv* env, jobject) {
-    return env->NewStringUTF(g_engine.statusText().c_str());
+JNI(jstring, nativeMissing)(JNIEnv* env, jobject) {
+    return env->NewStringUTF(engine().chainStatus().error.c_str());
 }
-
-}  // extern "C"

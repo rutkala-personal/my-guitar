@@ -1,75 +1,35 @@
 #!/usr/bin/env bash
-# fetch_deps.sh — fetch + record native dependency sources (dev machine / CI).
-# Run from the repo root of this project. Requires: git, cmake, ninja.
-# This script only CLONES sources and records exact commits in
-# third_party/VERSIONS.md. It does not build anything.
+# Fetches the source code the sound engine is built from, each at one fixed
+# commit, into third_party/. To take a newer version, change the commit here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p third_party
-: "${ANDROID_NDK_HOME:?Set ANDROID_NDK_HOME to NDK 28.2.13676358}"
 
-echo "== LV2 headers (header-only) =="
-if [ ! -d "third_party/lv2" ]; then
-  git clone "https://gitlab.com/lv2/lv2.git" third_party/lv2
-fi
-
-echo "== zix / serd / sord / sratom (dependency order, as GuitarRackCraft) =="
-for repo in zix serd sord; do
-  if [ ! -d "third_party/$repo" ]; then
-    git clone "https://gitlab.com/drobilla/$repo.git" "third_party/$repo"
+fetch() { # folder, address, commit
+  local dir="third_party/$1"
+  if [ "$(git --git-dir="$dir/.git" rev-parse HEAD 2>/dev/null)" = "$3" ]; then
+    return
   fi
-done
-# sratom lives under the lv2 group, NOT drobilla — cloning it from
-# drobilla fails with "could not read Username for 'https://gitlab.com'".
-if [ ! -d "third_party/sratom" ]; then
-  git clone "https://gitlab.com/lv2/sratom.git" third_party/sratom
-fi
+  echo "== $1 $3"
+  rm -rf "$dir"
+  git init -q "$dir"
+  git -C "$dir" remote add origin "$2"
+  git -C "$dir" fetch -q --depth 1 origin "$3"
+  git -C "$dir" -c advice.detachedHead=false checkout -q FETCH_HEAD
+}
 
-echo "== GuitarRackCraft (GPLv3, reference + lilv patches) =="
-# Clone before copying patches so patches are actually found on first run.
-if [ ! -d "third_party/GuitarRackCraft" ]; then
-  git clone "https://github.com/Varcain/GuitarRackCraft" third_party/GuitarRackCraft
-fi
+fetch lv2 https://gitlab.com/lv2/lv2.git 3c57dae600a5ad8d05acd53ee3490f7d91cb7be6
+fetch zix https://gitlab.com/drobilla/zix.git 3a026cd65b26eba0c8c60c7f8fdaa9acd97ba4b6
+fetch serd https://gitlab.com/drobilla/serd.git 3c7e7b1c1376083c4236e95f13e4f495dfb2e5cc
+fetch sord https://gitlab.com/drobilla/sord.git 4b5232bb91e7f2f1b84df384494d073fabbcd312
+fetch sratom https://gitlab.com/lv2/sratom.git 9e8ee84eed502e6030ce8bb49694fd28542b08fc
+# This fork builds for Android; the original does not.
+fetch lilv https://github.com/atsushieno/lilv 15bd526f078b3183b6db494e04367903a9f26743
+fetch GuitarRackCraft https://github.com/Varcain/GuitarRackCraft 024da31825e3016ecfb1e8ced20719f5524b8e5d
+# The two plugins are submodules, so this commit fixes their versions too.
+fetch GxPlugins.lv2 https://github.com/brummer10/GxPlugins.lv2 19df03e5e1be1a97bf3c60c66a0d3f830c0f35b9
 
-echo "== lilv (atsushieno Android fork only — upstream lilv has no Android branch) =="
-if [ ! -d "third_party/lilv" ]; then
-  git clone --branch android --recurse-submodules "https://github.com/atsushieno/lilv" third_party/lilv
-else
-  git -C third_party/lilv submodule update --init --recursive
-fi
+git -C third_party/lilv submodule update -q --init --recursive --depth 1
+git -C third_party/GxPlugins.lv2 submodule update -q --init --depth 1 GxBlueAmp.lv2 GxUltraCab.lv2
 
-echo "== lilv patches (GuitarRackCraft 3rd_party/patches/lilv, if present) =="
-if [ -d "third_party/GuitarRackCraft/3rd_party/patches/lilv" ]; then
-  mkdir -p third_party/patches/lilv
-  cp third_party/GuitarRackCraft/3rd_party/patches/lilv/*.patch third_party/patches/lilv/ 2>/dev/null || true
-  ls -la third_party/patches/lilv
-else
-  echo "NOTE: no GuitarRackCraft lilv patches directory found."
-fi
-
-echo "== GxPlugins.lv2 (GPL-3.0, clone without recursive submodules, init only GxBlueAmp + GxUltraCab) =="
-if [ ! -d "third_party/GxPlugins.lv2" ]; then
-  git clone "https://github.com/brummer10/GxPlugins.lv2" third_party/GxPlugins.lv2
-fi
-git -C third_party/GxPlugins.lv2 submodule update --init GxBlueAmp.lv2 GxUltraCab.lv2
-
-# Fail loudly if either required plugin submodule is missing.
-for sub in GxBlueAmp.lv2 GxUltraCab.lv2; do
-  if [ ! -d "third_party/GxPlugins.lv2/$sub/plugin" ]; then
-    echo "ERROR: submodule third_party/GxPlugins.lv2/$sub/plugin missing after init"
-    exit 1
-  fi
-done
-
-{
-  echo "# Vendored dependency versions — recorded at fetch time"
-  echo "# Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  for d in third_party/*/; do
-    [ -d "$d/.git" ] && echo "$d $(git -C "$d" rev-parse HEAD) $(git -C "$d" describe --tags 2>/dev/null || true)"
-  done
-  for sub in GxBlueAmp.lv2 GxUltraCab.lv2; do
-    echo "third_party/GxPlugins.lv2/$sub $(git -C "third_party/GxPlugins.lv2/$sub" rev-parse HEAD 2>/dev/null || echo unknown)"
-  done
-} > third_party/VERSIONS.md
-cat third_party/VERSIONS.md
-echo "Done. Next: ./scripts/build_plugins_arm64.sh"
+mkdir -p third_party/patches/lilv
+cp third_party/GuitarRackCraft/3rd_party/patches/lilv/*.patch third_party/patches/lilv/

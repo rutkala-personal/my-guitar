@@ -1,7 +1,11 @@
-// Karplus-Strong plucked string — the DRY source only.
-// It is the string, not the amp. The amp/cab come from LV2 plugins
-// (GxBlueAmp / GxUltraCab) via lv2_host; this file must not grow an
-// "electric" waveshaper. Keep it clean, keep it the string.
+// Plucked string: the DRY source only. The amp and cabinet are LV2 plugins
+// (see lv2_host.h); this file must not grow an "electric" waveshaper.
+//
+// Extended Karplus-Strong: a delay line, a gentle low-pass (high partials die
+// first, as on a real string) and a read position between two samples, solved
+// for the exact period, so every fret is in tune and a bend glides. The loop
+// gain comes from a wanted ring time instead of a fixed factor, so high notes
+// ring too.
 #pragma once
 
 #include <cstddef>
@@ -9,51 +13,84 @@
 
 namespace myguitar {
 
-// One plucked string. Sample-rate independent; call trigger() to pluck.
 class PluckedString {
 public:
-    static constexpr double kMinFrequencyHz = 20.0;
+    static constexpr double kMinFrequencyHz = 60.0;
+    // Peak of the hardest pluck before the amp.
+    static constexpr float kMaxPluckVelocity = 0.4f;
 
-    PluckedString() = default;
-
-    // Allocates ring buffer capacity once for down to kMinFrequencyHz.
-    // Safe to call off the audio thread or when sample rate changes.
-    void init(double frequencyHz, int sampleRate);
-    // Re-tune without allocating (audio-thread safe after init()).
-    void setFrequency(double frequencyHz, int sampleRate);
-    // Pluck with velocity (clamped to [0, kMaxPluckVelocity]).
-    void trigger(float velocity = 1.0f);
-    // Render n samples, adding into out (out is NOT cleared).
+    // Allocates. Call off the audio thread, or while the stream is stopped.
+    void init(int sampleRate, unsigned int seed);
+    // Audio thread: no allocation. A new pluck replaces the ringing note; what
+    // the old note still held fades out over a few milliseconds (no click).
+    void pluck(double frequencyHz, float velocity);
+    // Audio thread: moves the ringing note to this pitch, without a new pluck.
+    void bend(double frequencyHz);
+    // Audio thread: the finger lifts and the string dies away quickly.
+    void release();
+    // Audio thread: ends the note at once, with the same short fade.
+    void mute();
+    // Adds n samples into out.
     void process(float* out, int n);
-    bool isActive() const { return active_; }
+    bool isActive() const { return active_ || tail_ != 0.0f; }
 
-    // Step 2 pluck cap: keep dry excitation peak <= 0.2 before the amp.
-    static constexpr float kMaxPluckVelocity = 0.2f;
+    // Seconds until the note has fallen by 60 dB.
+    static double ringSeconds(double frequencyHz);
 
 private:
-    std::vector<float> ring_;
-    std::size_t len_ = 0;
-    std::size_t pos_ = 0;
-    float decay_ = 0.996f;  // per-sample loop gain; natural decay.
-    float blend_ = 0.5f;    // Karplus-Strong averaging factor.
+    double delayFor(double frequencyHz) const;
+    void setDelay(double delay);
+    void tune(double frequencyHz);
+    void excite(float velocity);
+    float nextNoise();
+
+    std::vector<float> line_;
+    std::vector<float> burst_;
+    int sampleRate_ = 48000;
+    std::size_t write_ = 0;
+    std::size_t whole_ = 2;    // delay_ = whole_ + a part covered by taps_
+    double delay_ = 2.0;
+    double delayTarget_ = 2.0;
+    float taps_[4] = {0.0f, 1.0f, 0.0f, 0.0f};
+    double glideCoeff_ = 0.0;
+    double frequencyHz_ = 110.0;
+    float loopGain_ = 0.0f;
+    float loopGainTarget_ = 0.0f;
+    float gainCoeff_ = 0.0f;
+    float damp_ = 0.0f;       // low-pass: (1-damp)*x[n] + damp*x[n-1]
+    float lpPrev_ = 0.0f;
+    float lastOut_ = 0.0f;
+    float tail_ = 0.0f;
+    float tailCoeff_ = 0.0f;
+    std::size_t quiet_ = 0;
     bool active_ = false;
-    // Deterministic pseudo-random excitation (no rand() on audio thread).
-    unsigned int seed_ = 0x1234567u;
+    unsigned int seed_ = 1u;
 };
 
-// Voice pool: 6 strings, polyphonic, re-pluck replaces the previous note
-// on the same string (MOD-SOUND-001 Gherkin behaviour).
+// Six strings, string 0 is the low E, and one chord beside them. The chord has
+// its own voices, so it never cuts a melody note off; a new chord replaces it.
 class StringBank {
 public:
     static constexpr int kNumStrings = 6;
-    void init(int sampleRate);
-    // stringIndex 0..5, frequency in Hz.
-    void pluck(int stringIndex, double frequencyHz, float velocity = 1.0f);
-    void process(float* out, int n);  // out is cleared, then filled.
-    void stopAll();
+    static constexpr int kChordVoices = 6;
+    void init(int sampleRate);  // allocates and silences
+    void pluck(int stringIndex, double frequencyHz, float velocity);
+    void bend(int stringIndex, double frequencyHz);
+    void release(int stringIndex);
+    // Plays the notes one after another, kStrumSeconds apart.
+    void strum(const double* frequenciesHz, int count, float velocity);
+    void process(float* out, int n);  // overwrites out
 
 private:
+    static constexpr double kStrumSeconds = 0.009;
+    struct Waiting {
+        int frames = -1;  // until the note starts; -1 = nothing waits
+        double frequencyHz = 0.0;
+        float velocity = 0.0f;
+    };
     PluckedString strings_[kNumStrings];
+    PluckedString chord_[kChordVoices];
+    Waiting waiting_[kChordVoices];
     int sampleRate_ = 48000;
 };
 

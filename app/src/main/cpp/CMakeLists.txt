@@ -1,18 +1,17 @@
-# myguitar_audio — native sound engine (C++17, Oboe, lilv optional).
-# Builds on Android via Gradle/NDK. The Linux host test uses its own
-# CMakeLists.txt in native/host-test/ and does NOT use this file.
+# myguitar_audio: the sound engine (C++17, Oboe, lilv).
+# Builds on Android via Gradle/NDK. tests/native has its own CMakeLists.txt.
 cmake_minimum_required(VERSION 3.22.1)
 project(myguitar_audio)
-
-option(MYGUITAR_WITH_LILV "Link lilv LV2 host (needs vendored lilv/serd/sord)" OFF)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(myguitar_audio SHARED
     audio_engine.cpp
     jni_bridge.cpp
     karplus_strong.cpp
     lv2_host.cpp
+    lv2_host_lilv.cpp
     plugin_chain.cpp
-    convolver.cpp
 )
 
 target_include_directories(myguitar_audio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -25,26 +24,14 @@ target_link_libraries(myguitar_audio
     log
 )
 
-if(MYGUITAR_WITH_LILV)
-    # lilv stack built by scripts/build_plugins_arm64.sh into
-    # <project>/build/lv2-prefix (liblilv-0.a, libserd-0.a,
-    # libsord-0.a, libsratom-0.a, libzix-0.a + lv2 headers).
-    target_sources(myguitar_audio PRIVATE lv2_host_lilv.cpp)
-    target_compile_definitions(myguitar_audio PRIVATE MYGUITAR_WITH_LILV)
-    target_include_directories(myguitar_audio PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/include/lilv-0
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/include/serd-0
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/include/sord-0
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/include/sratom-0
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/include/zix-0
-    )
-    target_link_libraries(myguitar_audio
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/lib/liblilv-0.a
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/lib/libsratom-0.a
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/lib/libsord-0.a
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/lib/libserd-0.a
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix/lib/libzix-0.a
-        dl
-    )
-endif()
+# LV2 host libraries, built by scripts/build_plugins_arm64.sh.
+set(LV2 ${CMAKE_CURRENT_SOURCE_DIR}/../../../../build/lv2-prefix)
+target_compile_definitions(myguitar_audio PRIVATE MYGUITAR_WITH_LILV)
+target_include_directories(myguitar_audio PRIVATE ${LV2}/include)
+foreach(name lilv sratom sord serd zix)
+    target_include_directories(myguitar_audio PRIVATE ${LV2}/include/${name}-0)
+endforeach()
+foreach(name lilv sratom sord serd zix)
+    target_link_libraries(myguitar_audio ${LV2}/lib/lib${name}-0.a)
+endforeach()
+target_link_libraries(myguitar_audio dl)

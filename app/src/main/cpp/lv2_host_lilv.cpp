@@ -6,7 +6,6 @@
 // process() does no allocation, no file I/O, no locking — it just runs
 // the instantiated plugin on the pre-allocated scratch buffers.
 // Control ports are set from their TTL defaults at instantiate time;
-// AudioEngine sets BYPASS=0 on GxBlueAmp / GxUltraCab after instantiate.
 // GxUltraCab is STEREO (2 inputs / 2 outputs): the host feeds the same
 // mono signal to both inputs and mixes both outputs (average) back
 // to mono, so a mono guitar chain works with a stereo cab.
@@ -264,7 +263,6 @@ public:
                 (isInput ? audioIn : audioOut).push_back(i);
             } else if (isControl) {
                 // Start all controls at TTL defaults. Caller overrides
-                // BYPASS=0 on GxBlueAmp / GxUltraCab after instantiate.
                 LilvNode* def = nullptr;
                 LilvNode* min = nullptr;
                 LilvNode* max = nullptr;

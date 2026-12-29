@@ -1,17 +1,25 @@
-// Plugin chain — see plugin_chain.h for the honesty rules.
 #include "plugin_chain.h"
 
 #include <algorithm>
 #include <cmath>
 
 namespace myguitar {
+namespace {
+float approach(float now, float target, float step) {
+    return now < target ? std::min(target, now + step)
+                        : std::max(target, now - step);
+}
+}  // namespace
 
 void PluginChain::init(int sampleRate) {
-    sampleRate_ = sampleRate > 0 ? sampleRate : 48000;
-    convolver_.reset();
+    const float rate = static_cast<float>(sampleRate > 0 ? sampleRate : 48000);
+    wet_.assign(kBlock, 0.0f);
+    cabWet_.assign(kBlock, 0.0f);
+    electricMix_ = mode_.load() == ChainMode::kElectric ? 1.0f : 0.0f;
+    cabMix_ = cabBypassed_.load() ? 0.0f : 1.0f;
+    mixStep_ = 1.0f / (kSwitchSec * rate);
     limiterGain_ = 1.0f;
-    limiterReleaseCoeff_ = std::exp(
-        -1.0f / (kLimiterReleaseSec * static_cast<float>(sampleRate_)));
+    limiterRelease_ = std::exp(-1.0f / (kLimiterReleaseSec * rate));
 }
 
 void PluginChain::setLoadError(const std::string& error) {
@@ -20,83 +28,72 @@ void PluginChain::setLoadError(const std::string& error) {
 }
 
 void PluginChain::applyLimiter(float* data, int n) {
-    // Immediate-attack gain limiter at -1 dBFS, no makeup gain.
-    // Replaces the tanh placeholder limiter so peaks are caught without
-    // waveshaping distortion below threshold.
+    // Immediate attack, no make-up gain: nothing passes the ceiling and
+    // everything below it is left alone.
     for (int i = 0; i < n; ++i) {
-        float x = data[i];
+        const float x = data[i];
         if (!std::isfinite(x)) {
             data[i] = 0.0f;
             continue;
         }
-        const float absX = std::fabs(x);
-        const float targetGain =
-            absX > kLimiterCeiling ? (kLimiterCeiling / absX) : 1.0f;
-        if (targetGain < limiterGain_) {
-            limiterGain_ = targetGain;  // immediate attack
-        } else {
-            limiterGain_ =
-                targetGain + limiterReleaseCoeff_ * (limiterGain_ - targetGain);
-        }
-        data[i] = x * limiterGain_;
+        const float level = std::fabs(x);
+        const float target =
+            level > kLimiterCeiling ? kLimiterCeiling / level : 1.0f;
+        limiterGain_ = target < limiterGain_
+                           ? target
+                           : target + limiterRelease_ * (limiterGain_ - target);
+        data[i] = x * std::min(limiterGain_, target);
     }
 }
 
 void PluginChain::process(float* data, int n) {
-    const ChainMode mode = mode_.load(std::memory_order_acquire);
-    if (mode == ChainMode::kDry) {
-        applyLimiter(data, n);
+    if (wet_.empty()) {
+        std::fill(data, data + n, 0.0f);
+        return;
+    }
+    for (int done = 0; done < n; done += kBlock) {
+        processBlock(data + done, std::min(kBlock, n - done));
+    }
+    applyLimiter(data, n);
+}
+
+void PluginChain::processBlock(float* data, int n) {
+    Lv2Plugin* amp = amp_.load();
+    Lv2Plugin* cab = cab_.load();
+    const float electric = mode_.load() == ChainMode::kElectric ? 1.0f : 0.0f;
+    const float cabOn = cabBypassed_.load() ? 0.0f : 1.0f;
+
+    // With no amp there is no electric sound: stay dry, status() says why.
+    if (amp == nullptr) {
+        for (int i = 0; i < n; ++i) data[i] *= kDryGain;
         return;
     }
 
-    // Electric: real LV2 amp and cab only. When either plugin is missing,
-    // pass audio dry for that slot (placeholder fallback disabled) and
-    // report the missing plugin in status().
-    Lv2Plugin* amp = amp_.load(std::memory_order_acquire);
-    if (amp != nullptr) {
-        for (int i = 0; i < n; ++i) data[i] *= kPreAmpGain;  // -12 dB
-        amp->process(data, n);
-        for (int i = 0; i < n; ++i) data[i] *= kPostAmpGain;  // -6 dB
-    }
+    // Both plugins always run, so a switch starts from their real state.
+    for (int i = 0; i < n; ++i) wet_[i] = data[i] * kPreAmpGain;
+    amp->process(wet_.data(), n);
+    std::copy(wet_.begin(), wet_.begin() + n, cabWet_.begin());
+    if (cab != nullptr) cab->process(cabWet_.data(), n);
 
-    if (!cabBypassed_.load(std::memory_order_acquire)) {
-        Lv2Plugin* cab = cab_.load(std::memory_order_acquire);
-        if (cab != nullptr) {
-            cab->process(data, n);
-            for (int i = 0; i < n; ++i) data[i] *= kPostCabGain;  // -6 dB
-        }
+    for (int i = 0; i < n; ++i) {
+        cabMix_ = approach(cabMix_, cabOn, mixStep_);
+        electricMix_ = approach(electricMix_, electric, mixStep_);
+        const float bare = wet_[i] * kNoCabGain;
+        const float boxed = cab != nullptr ? cabWet_[i] * kElectricGain : bare;
+        const float wet = bare + cabMix_ * (boxed - bare);
+        const float dry = data[i] * kDryGain;
+        data[i] = dry + electricMix_ * (wet - dry);
     }
-
-    applyLimiter(data, n);
 }
 
 ChainStatus PluginChain::status() const {
     ChainStatus s;
-    s.mode = mode_.load(std::memory_order_acquire);
-    Lv2Plugin* amp = amp_.load(std::memory_order_acquire);
-    Lv2Plugin* cab = cab_.load(std::memory_order_acquire);
-    s.ampLoaded = amp != nullptr;
-    s.cabLoaded = cab != nullptr;
-    s.ampName = amp != nullptr ? amp->name() : "";
-    s.cabName = cab != nullptr ? cab->name() : "";
-
-    std::string extraError;
-    {
-        std::lock_guard<std::mutex> lock(errorMutex_);
-        extraError = loadError_;
-    }
-
+    s.mode = mode_.load();
+    s.ampLoaded = amp_.load() != nullptr;
+    s.cabLoaded = cab_.load() != nullptr;
     if (!s.ampLoaded || !s.cabLoaded) {
-        std::string missing;
-        if (!s.ampLoaded) missing += "GxBlueAmp";
-        if (!s.cabLoaded) {
-            if (!missing.empty()) missing += ", ";
-            missing += "GxUltraCab";
-        }
-        if (s.mode == ChainMode::kElectric) {
-            s.error = "missing: " + missing + " (passing dry audio)";
-            if (!extraError.empty()) s.error += " — " + extraError;
-        }
+        std::lock_guard<std::mutex> lock(errorMutex_);
+        s.error = loadError_;
     }
     return s;
 }
