@@ -4,7 +4,7 @@
 
 **Changed on the same day, with Radek's yes** ("Add all eight", `approvals.md`). The framework got a list of standard elements for musical instruments, so the step was opened again and compared with it (`elements.md`). Eight points were added: PRA-1, PRF-3, PRF-6, FRB-18, STR-6, SAF-1, STD-2 and PLG-5. Everything else is as approved before.
 
-**Changed once more on the same day by Claude**, on Radek's words "I want you make all recommended decisions" (`decisions.md`). 29 requirements that rested only on a report of Muse, the tool used before, or on a wrong link are now marked as proposals of Claude; none was dropped. No phone and no way of listening is assumed any more (PRF-1, PRF-3). STR-1, FRB-17 and INS-5 no longer wait for Radek to judge something before a release.
+**Changed once more on the same day by Claude** (`decisions.md`). Radek has not approved this changed text, so the step stays open. 31 requirements that rested only on a report of Muse, the tool used before, on a wrong link, or on more than Radek had said are now marked as proposals of Claude; none was dropped. No phone and no way of listening is assumed any more (PRF-1, PRF-3). STR-1, FRB-17 and INS-5 no longer wait for Radek to judge something before a release.
 
 **Four parts were Claude's proposals and are approved with it.** Radek can still change or strike each one. They are marked "proposal 1" to "proposal 4":
 1. Recording what you play, with the last two minutes always kept (module recording).
@@ -115,13 +115,13 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Status: change
 ##### Feature: pitch and length
 - **STR-6** Every fret of every string is in tune within 1 cent, with A at 440 Hz.
-  Source: existing tests/native, existing app/src/main/cpp/karplus_strong.cpp, R-149, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68Ry2zZz6uqqVEer2qs6dC6Ssz, existing tests/native, existing app/src/main/cpp/karplus_strong.cpp, R-149
   Status: built
 - **STR-7** A held note fades by itself, low strings longer than high ones.
-  Source: existing tests/native, existing app/src/main/cpp/karplus_strong.cpp, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyQ3kz4qeYj34HZomTVbzd1u, existing tests/native, existing app/src/main/cpp/karplus_strong.cpp
   Status: built
 - **STR-8** Bends and vibrato move the pitch without a new stroke, a click or a step.
-  Source: existing app/src/main/cpp/karplus_strong.cpp, existing tests/native, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyQ3kz4qeYj34HZomTVbzd1u, existing app/src/main/cpp/karplus_strong.cpp, existing tests/native
   Status: built
 - **STR-9** A string plays one note at a time; the new one replaces the old one without a click.
   Source: existing app/src/main/cpp/karplus_strong.cpp, existing tests/native
@@ -133,7 +133,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, existing app/src/main/java/com/myguitar/app/PlayScreen.kt, proposal
   Status: built
 - **FRB-2** Fret 0 keeps its size and place while the rest of the neck moves.
-  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyGUKf2gTkWGk2Bti6BFh5yu, existing app/src/main/java/com/myguitar/app/Fretboard.kt
   Status: built
 - **FRB-3** A small neck below shows where you are; dragging it moves the neck.
   Source: existing app/src/main/java/com/myguitar/app/PlayScreen.kt
@@ -155,22 +155,22 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, proposal
   Status: built
 - **FRB-9** A note on a melody string sounds while the finger holds it and stops when it lifts. Open strings, a note left with a quick pull, and chords ring on.
-  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyQ3kz4qeYj34HZomTVbzd1u, existing app/src/main/java/com/myguitar/app/Fretboard.kt
   Status: built
 - **FRB-10** Crossing the strings on fret 0 strums them, each with the highest fret held on it, or open.
-  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyGUKf2gTkWGk2Bti6BFh5yu, existing app/src/main/java/com/myguitar/app/Fretboard.kt
   Status: built
 - **FRB-11** Sliding along a string plays each fret on the way and ends in tune, however fast the slide. Today a very fast slide skips some.
   Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, proposal
   Status: change
 - **FRB-12** A small move both ways along the string is vibrato.
-  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md, R-2
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyQ3kz4qeYj34HZomTVbzd1u, existing app/src/main/java/com/myguitar/app/Fretboard.kt, R-2
   Status: built
 - **FRB-13** Dragging slowly across the string bends the note up, never down: a whole tone for the distance to the next string, three semitones at most.
-  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md, R-9, R-1, proposal
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyQ3kz4qeYj34HZomTVbzd1u, existing app/src/main/java/com/myguitar/app/Fretboard.kt, R-9, R-1, proposal
   Status: built
 - **FRB-14** A tap with a quick pull is louder, the more the faster.
-  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md, R-10
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyQ3kz4qeYj34HZomTVbzd1u, existing app/src/main/java/com/myguitar/app/Fretboard.kt, R-10
   Status: built
 - **FRB-15** Lifting one of two fingers on a string sounds the other one softly, like a pull-off.
   Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt
@@ -179,10 +179,10 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: R-5, R-33, proposal
   Status: new
 - **FRB-17** The amounts for vibrato, bend and pull each have a slider that starts at a middle value and is heard at once. The middle values are Claude's and change when players of the released app find them wrong.
-  Source: owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md, proposal
+  Source: proposal
   Status: new
 - **FRB-18** A touch that Android takes back, such as a swipe of the system, ends its note at once and quietly, and no note stays on. It never counts as a stroke.
-  Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, R-15, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68Ry2zZz6uqqVEer2qs6dC6Ssz, existing app/src/main/java/com/myguitar/app/Fretboard.kt, R-15
   Status: change
 - **FRB-19** While you play, the edges of the screen belong to the neck; the system's own swipes need a second swipe.
   Source: existing app/src/main/java/com/myguitar/app/MainActivity.kt, R-7, R-14
@@ -194,13 +194,13 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 #### Core: chords
 ##### Feature: chord strings
 - **CHD-1** The lowest two strings play whole chords; the touched note is the root. None or three can be chosen in the settings.
-  Source: existing app/src/main/java/com/myguitar/app/Chords.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyVPVctNijky3fru29rryHSD, existing app/src/main/java/com/myguitar/app/Chords.kt
   Status: built
 - **CHD-2** In the chosen key each fret plays the chord of that key, A minor at first.
-  Source: existing app/src/main/java/com/myguitar/app/Chords.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md, R-30
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyVPVctNijky3fru29rryHSD, existing app/src/main/java/com/myguitar/app/Chords.kt, R-30
   Status: built
 - **CHD-3** When the type comes from the key, a fret outside the key plays root and fifth. Its name is always dimmed.
-  Source: existing app/src/main/java/com/myguitar/app/Chords.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyQ3kz4qeYj34HZomTVbzd1u, existing app/src/main/java/com/myguitar/app/Chords.kt
   Status: built
 - **CHD-4** Each chord fret shows its name; this can be switched off.
   Source: existing app/src/main/java/com/myguitar/app/PlayScreen.kt
@@ -213,7 +213,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Status: new
 ##### Feature: change the type
 - **CHD-7** The left hand holds one of nine buttons and changes the type while it holds. Two other ways: the key with sevenths, or the last button stays.
-  Source: existing app/src/main/java/com/myguitar/app/Chords.kt, existing app/src/main/java/com/myguitar/app/PlayScreen.kt, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md, proposal
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyVPVctNijky3fru29rryHSD, existing app/src/main/java/com/myguitar/app/Chords.kt, existing app/src/main/java/com/myguitar/app/PlayScreen.kt, proposal
   Status: built
 - **CHD-8** The buttons can be exchanged for others: at least sus2, add9, 6, m6, 9, 7sus4, augmented and diminished seventh.
   Source: R-34, R-37, proposal
@@ -397,7 +397,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Status: new
 ##### Feature: new plugin programs
 - **PLG-5** A new plugin program comes with an update of the app, never as a file from the player. Claude chooses it, as the other parts; it must be made for live sound, have a licence that fits GPL 3 and pass the sound tests.
-  Source: R-106, R-107, R-108, R-110, R-49, R-148, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md, proposal
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68Ry2zZz6uqqVEer2qs6dC6Ssz, R-106, R-107, R-108, R-110, R-49, R-148, proposal
   Status: new
 
 #### Module: tunings
@@ -446,7 +446,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 #### Module: practice tools
 ##### Feature: metronome
 - **PRA-1** A metronome from 40 to 240 beats a minute, set by number or by tapping, with the first beat stressed and its own loudness (proposal 2). Each beat can also be seen, the first one stronger.
-  Source: R-126, R-145, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md, proposal
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68Ry2zZz6uqqVEer2qs6dC6Ssz, R-126, R-145, proposal
   Status: new
 - **PRA-2** The click is not in recordings, unless the player wants it.
   Source: R-131, proposal
@@ -498,7 +498,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 ### 3.3 Usability requirements
 - **USE-1** Horizontal only on phones. On tablets, open foldables and in small windows, where Android no longer allows this, the neck uses the space it gets and stays playable.
-  Source: existing app/src/main/AndroidManifest.xml, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/first-version.md, R-75
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyVPVctNijky3fru29rryHSD, existing app/src/main/AndroidManifest.xml, R-75
   Status: change
 - **USE-2** Buttons and sliders are at least 48 dp. The strings may be closer together, because six of them share the height of the screen; a touch between two strings plays the nearer one.
   Source: existing app/src/main/java/com/myguitar/app/PlayScreen.kt, R-12, proposal
@@ -533,7 +533,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: R-53, R-55, proposal
   Status: new
 - **PRF-3** No gap in the sound in ten minutes of playing six strings with the full chain. The app counts the gaps on the phone it runs on and shows them. It is promised for no phone by name; before it is promised for a kind of phone, the weakest one is named and tried. Buffer and sample rate fit the phone.
-  Source: R-55, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md, proposal
+  Source: R-55, proposal
   Status: new
 - **PRF-4** The neck is playable within two seconds after the first tap on the icon; a longer wait for sound files is shown.
   Source: existing app/src/main/java/com/myguitar/app/MainActivity.kt, proposal
@@ -542,7 +542,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: existing app/src/main/java/com/myguitar/app/PlayScreen.kt, proposal
   Status: change
 - **PRF-6** Loading, saving and waiting never happen in the function that delivers the sound.
-  Source: R-147, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68Ry2zZz6uqqVEer2qs6dC6Ssz, R-147
   Status: new
 
 ### 3.5 Logical database requirements
@@ -572,7 +572,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
   Source: existing app/src/main/assets/licences.txt, R-49, proposal
   Status: change
 - **STD-2** Parts named after real gear or artists carry the note that the brands belong to others and that their makers have nothing to do with the app.
-  Source: R-97, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68Ry2zZz6uqqVEer2qs6dC6Ssz, R-97
   Status: new
 - **STD-3** The files of the build hold no amp model or cabinet from TONE3000 and none without a clear licence.
   Source: existing app/src/main/assets/licences.txt, R-98, R-101
@@ -643,7 +643,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 
 #### Safety
 - **SAF-1** The app never changes the phone's volume. No switch and no choice of a sound changes the loudness by more than 6 dB at once; sliders move it smoothly.
-  Source: R-67, owner https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md, proposal
+  Source: owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68Ry2zZz6uqqVEer2qs6dC6Ssz, R-67, proposal
   Status: new
 - **SAF-2** The phone's own count of listening and its warnings go on working; the app does not get around them.
   Source: R-68
