@@ -26,6 +26,13 @@
         "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/decisions.md",
         "date": "2026-12-29"
       }
+    },
+    "design": {
+      "seal": "f0f62e8de01c8dcb6fd30d8ea9ba82eb17b94d6ee441f54edefa3c5428257b1d",
+      "report": {
+        "link": "https://claude.ai/artifact/Ke9DoPBMA6W7pEqCog3rsU",
+        "date": "2026-12-29"
+      }
     }
   }
 }

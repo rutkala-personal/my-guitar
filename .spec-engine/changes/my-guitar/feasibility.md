@@ -2,13 +2,13 @@
 
 29 December 2026. Compared for each: fit, licence, cost, upkeep, and what happens when the part disappears. Every part taken is free, fits the GPL 3 and is fetched at one fixed version, so it goes on working when its maker stops. "Read" means that its licence file was opened on this day. None of our other products has a part to reuse.
 
-- strings: sound of a string | take sfizz as an LV2 plugin, if Radek wants recordings | plays recorded notes; its library has an Android build and a test for it. The formula string stays until his yes, and stays for Acoustic, with a recorded wooden body when a free one is found. Not tried here: seven of them at once | BSD 2-Clause, read | none | https://github.com/sfztools/sfizz-plugins
+- strings: sound of a string | take sfizz as an LV2 plugin | plays recorded notes; its library has an Android build and a test for it. The formula string stays until the recorded one passes the same tests, plays when recordings can't be loaded, and stays for Acoustic, with a recorded wooden body when a free one is found. Not tried here: seven of them at once | BSD 2-Clause, read | none | https://github.com/sfztools/sfizz-plugins
 - strings: pitch and length | build | exists and is tested; the recorded string goes through the same tests
 - fretboard: the neck | build | exists; no ready part plays like this
 - fretboard: playing | build | exists; it is the product
 - chords: chord strings | build | exists
 - chords: change the type | build | exists; new types and keys are rows in a table
-- effects: the chain | take GxPlugins, mda-lv2, neural-amp-modeler-lv2 and zconvo.lv2 | real LV2 plugins, as Radek decided. One plugin reads both kinds of amp model, NAM and AIDA-X, so the AIDA-X plugin is not needed. zconvo plays recorded cabinets and converts their sample rate; ImpulseLoader was left out, because no licence file was found in it. zconvo needs fftw, libsndfile and libsamplerate, built for Android by our script; their licences are still to be read | GPL 3 (Gx, NAM), GPL 2 or later (MDA, zconvo), read | none | https://github.com/brummer10/GxPlugins.lv2
+- effects: the chain | take GxPlugins, mda-lv2, neural-amp-modeler-lv2 and zconvo.lv2 | real LV2 plugins (CON-1). One plugin reads both kinds of amp model, NAM and AIDA-X, so the AIDA-X plugin is not needed. zconvo plays recorded cabinets and converts their sample rate; ImpulseLoader was left out, because no licence file was found in it. zconvo needs fftw, libsndfile and libsamplerate, built for Android by our script; their licences are still to be read | GPL 3 (Gx, NAM), GPL 2 or later (MDA, zconvo), read | none | https://github.com/brummer10/GxPlugins.lv2
 - effects: when a part fails | build | belongs to our own host
 - audio output: sound at once | take Oboe | in use; Google's own library for sound with little delay | Apache 2.0 | none | https://github.com/google/oboe
 - audio output: with others | build | Android's own functions are enough
@@ -16,7 +16,7 @@
 - app: settings | build | a JSON file of our own; Android's own store of today is read once
 - app: getting to know it | build | texts and pictures of our own
 - install and update: get it | build | exists as a workflow on GitHub
-- install and update: Google Play | build | texts, forms and a signed bundle; waits for Radek's decision
+- install and update: Google Play | build | texts, forms and a signed bundle; waits for an account and a fee, which are Radek's to decide
 - sounds: ready sounds | build | each is a small file that names parts and values
 - sounds: own sounds | build | the same file, written by the app
 - add a plugin: own files | build | Android's file window; the plugins above read the files
@@ -42,7 +42,7 @@
 - PRF-2 | build | the same measurement over time
 - PRF-3 | build | exists as a count of gaps
 - PRF-4 | build | plugins and recordings load beside the start
-- PRF-5 | build | a measurement on the emulated phone, then on Radek's
+- PRF-5 | build | a measurement on the emulated phone, then on a real one
 - PRF-6 | build | helper threads load and save; a test build stops when the sound thread waits or asks for memory
 - DAT-1 | build | files in the app's own folder
 - DAT-2 | build | each file has a version number
