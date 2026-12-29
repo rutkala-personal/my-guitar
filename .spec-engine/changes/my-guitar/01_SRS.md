@@ -1,8 +1,8 @@
 # Software requirements specification: my-guitar
 
-**Draft of 29 December 2026. Radek has not approved it.** Two questions are open (`questions.md`): how the strings sound, and where the app is offered. The draft follows the recommendations there and names the question.
+**Approved by Radek on 29 December 2026** ("Yes, approve and merge", on a card in the project; pull request 5). Two things stay open and are not decided by this: whether Electric sounds good enough, and when and where the app is offered later (`questions.md`). The text follows the recommendations there and names the question. The permanent key is put off.
 
-**Four parts are Claude's proposals, not Radek's decisions.** A yes to this specification covers them; he can change or strike each one. They are marked "proposal 1" to "proposal 4":
+**Four parts were Claude's proposals and are approved with it.** Radek can still change or strike each one. They are marked "proposal 1" to "proposal 4":
 1. Recording what you play, with the last two minutes always kept (module recording).
 2. A metronome, and playing along with a sound file of your own (module practice tools).
 3. You add amp models and cabinet recordings as files; a new plugin program comes with an update of the app (module add a plugin).
@@ -667,7 +667,7 @@ Nothing is dropped, only ordered. The backlog holds the order of the single issu
 - Screen reader, contrast, target size: the accessibility check of Android, then one try by hand.
 
 ## 5. Supporting information
-Weak points of this draft:
+Weak points, as they stood at the approval:
 - STR-1 rests on one free recording of an electric guitar that nobody here has heard yet. How many strokes of different strength it holds is not known. For the acoustic guitar no free recording with a proven licence was found.
 - How much power amp models need on Radek's phone is not measured (EFF-4, EFF-9).
 - The numbers in STR-4, EFF-7, AUD-3, AUD-8, SND-4, PRF-1 to PRF-5, REL-3 and SAF-1 are Claude's proposals, not findings.

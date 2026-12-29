@@ -13,6 +13,17 @@
     },
     "research": {
       "seal": "e3e7618bf98a7a6330d55c45482451e53104f682dc9cc8f6fa5cef8a8f50857f"
+    },
+    "questions": {
+      "seal": "d03baf8feb270e7bac8378507e53b4c03f8a95f9aaff467496172a321a16f190"
+    },
+    "specification": {
+      "seal": "593b0baa7d465ef6072f85636ce84830bce4deace9022b06c7ee21189fbeec02",
+      "approval": {
+        "words": "Yes, approve and merge",
+        "link": "https://github.com/rutkala-personal/my-guitar/pull/5",
+        "date": "2026-12-29"
+      }
     }
   }
 }
