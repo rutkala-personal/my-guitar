@@ -120,9 +120,20 @@ alive
 
 [ "$(playing)" -gt 0 ] || fail "Android does not see the app playing"
 adb shell input keyevent HOME
-sleep 3
-[ "$(playing)" -eq 0 ] || fail "the sound goes on after leaving the app"
-echo "ok: leaving the app stops the sound"
+# Android tells an app that it left the screen once the next screen is ready,
+# after 10 seconds at the latest. A slow emulator can need most of that.
+left=$SECONDS
+until [ "$(playing)" -eq 0 ]; do
+  if [ $((SECONDS - left)) -gt 15 ]; then
+    adb shell dumpsys activity activities | grep -A25 "$app/.MainActivity" | grep -iE 'state=|stopped=|visible' | head -8 || true
+    fail "the sound goes on after leaving the app"
+  fi
+  sleep 1
+done
+echo "ok: leaving the app stops the sound (after $((SECONDS - left)) s)"
+sleep 3 # the app looks after a lost output every second; now it must not
+[ "$(playing)" -eq 0 ] || fail "the sound came back while the app was away"
+echo "ok: it stays off"
 open
 see 'content-desc="Fretboard' "the app comes back"
 sleep 2
