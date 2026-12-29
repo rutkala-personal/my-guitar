@@ -1,6 +1,6 @@
 # Approvals of the owner
 
-Radek chose each answer on a card in the chat of the project. The cards have no public address, so their questions and answers are written here. Claude copied them.
+Radek chose each answer on a card in the chat of the project. The chat is private, so the questions and answers are written here. Claude copied them. A link to an answer is the address of the project with the id of the card or message behind it; it was not tried whether it opens the card or only the project.
 
 ## What is played
 

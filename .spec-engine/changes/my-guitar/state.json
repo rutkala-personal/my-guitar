@@ -17,14 +17,6 @@
     },
     "questions": {
       "seal": "386254f62157f3cfb5604132cc59eebc09b886db5a80a0d8f65c93a6a76b6d4b"
-    },
-    "specification": {
-      "seal": "bb0ad80241f5991ac43de18399d503cab038e6b1bdd3ce425809e7a7d685fced",
-      "approval": {
-        "words": "I want you make all recommended decisions",
-        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#decisions-of-claude",
-        "date": "2026-12-29"
-      }
     }
   }
 }
