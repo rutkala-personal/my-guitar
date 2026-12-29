@@ -35,9 +35,7 @@ see() {
   done
   fail "$2"
 }
-not_# grep -q stops reading early, which would fail the pipe: so no pipes into it.
-shows() { grep -qE "$1" <<< "$(screen)"; }
-see() { if shows "$1"; then fail "$2"; else echo "ok: $2"; fi; }
+not_see() { if shows "$1"; then fail "$2"; else echo "ok: $2"; fi; }
 tap_text() {
   local b
   b=$(screen | grep -E "text=\"$1\"" | grep -oE 'bounds="[^"]+"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ') || true
