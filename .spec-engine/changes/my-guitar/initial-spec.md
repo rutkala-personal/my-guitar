@@ -5,7 +5,7 @@ From the review alone (`input.md`), before the research. It names every module a
 ## Module: fretboard
 The neck on the screen and what the fingers do on it: tap, hold, strum on fret 0, slide, vibrato, bend and pull. A small neck moves the visible part.
 
-Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, existing app/src/main/java/com/myguitar/app/PlayScreen.kt, owner https://github.com/rutkala-personal/my-guitar/blob/7e03de99c2dd64fd2d2f5c8be2f6667dda70b598/.spec-engine/changes/my-guitar/initial-spec.md
+Source: existing app/src/main/java/com/myguitar/app/Fretboard.kt, existing app/src/main/java/com/myguitar/app/PlayScreen.kt, owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyGUKf2gTkWGk2Bti6BFh5yu
 
 ## Module: strings
 The sound of the string itself: in tune, with a natural length, softer or harder.
@@ -15,12 +15,12 @@ Source: existing app/src/main/cpp/karplus_strong.cpp, existing README.md
 ## Module: chords
 Whole chords from the lowest strings, in a key, and several ways to change their type while playing.
 
-Source: existing app/src/main/java/com/myguitar/app/Chords.kt, owner https://github.com/rutkala-personal/my-guitar/blob/7e03de99c2dd64fd2d2f5c8be2f6667dda70b598/.spec-engine/changes/my-guitar/initial-spec.md
+Source: existing app/src/main/java/com/myguitar/app/Chords.kt, owner https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyVPVctNijky3fru29rryHSD
 
 ## Module: effects
 What makes it electric: overdrive, amp, cabinet, reverb and delay, all as plugins, and their settings.
 
-Source: existing app/src/main/cpp/plugin_chain.cpp, existing app/src/main/cpp/lv2_host.cpp, owner https://github.com/rutkala-personal/my-guitar/blob/7e03de99c2dd64fd2d2f5c8be2f6667dda70b598/.spec-engine/changes/my-guitar/initial-spec.md
+Source: existing app/src/main/cpp/plugin_chain.cpp, existing app/src/main/cpp/lv2_host.cpp
 
 ## Module: audio output
 Sound at once and without gaps, with headphones, calls and other apps, never too loud.
