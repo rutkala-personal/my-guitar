@@ -2,8 +2,7 @@
   "change_id": "my-guitar",
   "kind": "existing",
   "sets": [
-    "android",
-    "instrument"
+    "android"
   ],
   "steps": {
     "input": {
@@ -13,26 +12,7 @@
       "seal": "0e53ef0eb454bfcaf3ce7e6485650da4a39a943a749fac4b34c864605fa8e80f"
     },
     "research": {
-      "seal": "e3e7618bf98a7a6330d55c45482451e53104f682dc9cc8f6fa5cef8a8f50857f"
-    },
-    "questions": {
-      "seal": "d03baf8feb270e7bac8378507e53b4c03f8a95f9aaff467496172a321a16f190"
-    },
-    "specification": {
-      "seal": "593b0baa7d465ef6072f85636ce84830bce4deace9022b06c7ee21189fbeec02",
-      "approval": {
-        "words": "Yes, approve and merge",
-        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#specification",
-        "date": "2026-12-29"
-      }
-    },
-    "design": {
-      "seal": "df9d00171409cd7e419bbcb18b40e7859c4ed29f352dfe99ed45973fca51af8e",
-      "approval": {
-        "words": "Yes, approve and merge",
-        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#design",
-        "date": "2026-12-29"
-      }
+      "seal": "1f663f7368c4a0ba7c46c777e93da02822bd466322d6002f12751bc9f0fbd4de"
     }
   }
 }

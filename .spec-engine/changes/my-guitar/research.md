@@ -3,7 +3,7 @@
 29 December 2026. Three to nine sources for each module and topic, each with the exact words, a link and the day. What follows from them is in `01_SRS.md`.
 
 How it was checked:
-* A script opened every page it could reach and looked for the exact words. The pages of apple.com, tone3000.com, support.google.com, freepats.zenvoid.org and others refuse scripts here; their quotes were read through a page reader only. They are **not checked by a script**: R-1, R-2, R-3, R-4, R-5, R-6, R-9, R-10, R-11, R-16, R-17, R-18, R-22, R-23, R-24, R-25, R-26, R-149, R-29, R-30, R-31, R-32, R-33, R-34, R-35, R-36, R-37, R-38, R-40, R-41, R-45, R-46, R-49, R-50, R-53, R-54, R-60, R-61, R-67, R-68, R-70, R-79, R-80, R-88, R-92, R-93, R-95, R-98, R-99, R-101, R-102, R-103, R-108, R-110, R-112, R-113, R-114, R-115, R-116, R-117, R-119, R-120, R-121, R-122, R-127, R-128, R-129, R-132, R-133, R-134, R-135, R-136, R-137, R-139, R-143. The report of the script is in `quotes-report.txt`.
+* A script opens every page and looks for the exact words. It runs on GitHub whenever this file changes (`quotes.yml`). Its last report, `quotes-report.txt`, names each quote whose page it could not read; those were read through a page reader only.
 * A second Claude, which did not write this file, tried to disprove every line. Nothing was invented. 13 lines were dropped as empty or outdated, 6 quotes were corrected, 17 lines got another topic and about 30 new ones were added.
 * Links to developer.android.com carry `hl=en`: without it the site answers in changing languages, and the same quote is found once and missed the next time.
 * R-139 to R-150 were added after the list for musical instruments was accepted: practice for MIDI, and elements the first research did not cover. No second Claude has read them.
@@ -27,7 +27,7 @@ How to read some lines:
 - R-6 | fretboard | practice | "Criticisms of the touch sensor from this group repeatedly focused on the lack of an anchor" | https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf | 2026-12-29
 - R-7 | fretboard | practice | "Games must make sure to only exclude these areas when necessary, such as during gameplay." | https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav?hl=en | 2026-12-29
 - R-8 | fretboard | practice | "When it comes to haptic feedback on mobile devices, less is more." | https://developer.android.com/develop/ui/views/haptics/haptics-principles?hl=en | 2026-12-29
-- R-9 | fretboard | practice | "the net effect is always to raise pitch relative to an unbent string" | https://pmc.ncbi.nlm.nih.gov/articles/PMC4108333/ | 2026-12-29
+- R-9 | fretboard | practice | "thus bending always acts to increase pitch" | https://pmc.ncbi.nlm.nih.gov/articles/PMC4108333/ | 2026-12-29
 - R-10 | fretboard | practice | "Currently available commodity hardware does not offer direct pressure sensing on the screen." | https://www.medien.ifi.lmu.de/pubdb/publications/pub/essl2010pressuremusic/essl2010pressuremusic.pdf | 2026-12-29
 - R-11 | fretboard | practice | "Their hands would often drift away from the sensing area if they were not visually monitoring it." | https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf | 2026-12-29
 - R-12 | fretboard | standard | "Ensure all touch targets are at least 48 dp, even if this extends past the UI" | https://developer.android.com/design/ui/mobile/guides/foundations/accessibility?hl=en | 2026-12-29
@@ -43,7 +43,7 @@ How to read some lines:
 - R-20 | strings | product | "12-string guitar tone" | https://sourceforge.net/app/real-guitar-free/android/ | 2026-12-29
 - R-21 | strings | product | "Sfizz can be used most easily within an LV2 host such as [Carla] or [Ardour]." | https://raw.githubusercontent.com/sfztools/sfizz/develop/README.md | 2026-12-29
 - R-22 | strings | product | "FSBS Electric Guitar Direct" | https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html | 2026-12-29
-- R-23 | strings | practice | "the guitar's standard tuning consists of the following notes: E2–A2–D3–G3–B3–E4" | https://en.wikipedia.org/wiki/Guitar_tunings | 2026-12-29
+- R-23 | strings | practice | "defines the string pitches as E (82.41 Hz), A (110 Hz), D (146.83 Hz), G (196 Hz), B (246.94 Hz), and E (329.63 Hz)" | https://en.wikipedia.org/wiki/Guitar_tunings | 2026-12-29
 - R-24 | strings | practice | "which is needed for coupling to the surrounding air" | https://ccrma.stanford.edu/~jos/pasp05/Commuted_Synthesis_Strings.html | 2026-12-29
 - R-25 | strings | practice | "The Rhodes and acoustic guitar are CC0 for sure because I released them." | https://www.kvraudio.com/forum/viewtopic.php?p=9179000 | 2026-12-29
 - R-26 | strings | standard | "Creative Commons CC0 1.0" | https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html | 2026-12-29
@@ -141,7 +141,7 @@ How to read some lines:
 - R-96 | sounds | practice | "a cabinet simulator via impulse response files, which runs after the Amp Model." | https://raw.githubusercontent.com/AidaDSP/AIDA-X/main/README.md | 2026-12-29
 - R-97 | sounds | practice | "The product names modeled in this software are trademarks of their respective companies that do not endorse and are not associated or affiliated with this simulation." | https://raw.githubusercontent.com/brummer10/GxPlugins.lv2/master/README.md | 2026-12-29
 - R-98 | sounds | standard | "Do not preload catalog content onto devices or bundle it with your product without written permission from TONE3000." | https://www.tone3000.com/api/terms | 2026-12-29
-- R-99 | sounds | standard | "Openly licensed IRs: impulse responses released under a license that allows sharing." | https://tone3000.com/policy | 2026-12-29
+- R-99 | sounds | standard | "impulse responses released under a license that allows sharing" | https://tone3000.com/policy | 2026-12-29
 - R-100 | sounds | standard | "named sets of control values and possibly other state." | https://raw.githubusercontent.com/lv2/lv2/main/lv2/presets.lv2/presets.meta.ttl | 2026-12-29
 - R-101 | sounds | standard | "You may not package, bundle, or redistribute tones obtained from TONE3000" | https://www.tone3000.com/terms | 2026-12-29
 - R-102 | sounds | layout | "Easy preset sharing via email or iCloud" | https://apps.apple.com/us/app/id1064769019?l=en-us | 2026-12-29

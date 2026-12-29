@@ -1,79 +1,18 @@
-Quote check of the framework (commit a9009c8) on research.md, 29 December 2026.
-"fetch failed" and 403 mean that the page did not open from this machine; it says nothing about the quote.
+Quote check of the framework on research.md, first run on GitHub, 29 December 2026: https://github.com/rutkala-personal/my-guitar/actions/runs/52621734692
 
-not checked: R-1: fetch failed: https://support.apple.com/guide/garageband-iphone/chs39282a88/ios
-not checked: R-2: fetch failed: https://apps.apple.com/us/app/id1064769019?l=en-us
-not checked: R-3: fetch failed: https://apps.apple.com/us/app/-/id1148690279
-not checked: R-4: fetch failed: https://apps.apple.com/app/357828853
-not checked: R-5: fetch failed: https://apps.apple.com/us/app/-/id1148690279
-not checked: R-6: fetch failed: https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf
-not checked: R-9: fetch failed: https://pmc.ncbi.nlm.nih.gov/articles/PMC4108333/
-not checked: R-10: fetch failed: https://www.medien.ifi.lmu.de/pubdb/publications/pub/essl2010pressuremusic/essl2010pressuremusic.pdf
-not checked: R-11: fetch failed: https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf
-not checked: R-16: fetch failed: https://apps.apple.com/us/app/-/id1148690279
-not checked: R-17: fetch failed: https://support.apple.com/guide/garageband-iphone/chs39282a88/ios
-not checked: R-18: fetch failed: https://apps.apple.com/us/app/id1064769019?l=en-us
-not checked: R-22: fetch failed: https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html
-not checked: R-23: fetch failed: https://en.wikipedia.org/wiki/Guitar_tunings
-not checked: R-24: fetch failed: https://ccrma.stanford.edu/~jos/pasp05/Commuted_Synthesis_Strings.html
-not checked: R-25: fetch failed: https://www.kvraudio.com/forum/viewtopic.php?p=9179000
-not checked: R-26: fetch failed: https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html
-not checked: R-149: fetch failed: https://www.iso.org/standard/3601.html
-not checked: R-29: fetch failed: https://support.apple.com/guide/garageband-iphone/chs39282a88/ios
-not checked: R-30: fetch failed: https://apps.apple.com/us/app/id1064769019?l=en-us
-not checked: R-31: fetch failed: https://support.apple.com/guide/garageband-iphone/chsab9d1c4c/ios
-not checked: R-32: fetch failed: https://support.apple.com/guide/garageband-iphone/chsab9d1c4c/ios
-not checked: R-33: fetch failed: https://support.apple.com/guide/garageband-iphone/chs39282a88/ios
-not checked: R-34: fetch failed: https://apps.apple.com/us/app/-/id1148690279
-not checked: R-35: fetch failed: https://viva.pressbooks.pub/openmusictheory/chapter/chord-symbols/
-not checked: R-36: fetch failed: https://viva.pressbooks.pub/openmusictheory/chapter/chord-symbols/
-not checked: R-37: fetch failed: https://support.apple.com/guide/garageband-iphone/chsab9d1c4c/ios
-not checked: R-38: fetch failed: https://support.apple.com/guide/garageband-iphone/chs39282a88/ios
-not checked: R-40: fetch failed: https://apps.apple.com/us/app/id1064769019?l=en-us
-not checked: R-41: fetch failed: https://apps.apple.com/us/app/-/id373750924
-not checked: R-45: fetch failed: https://djshaji.github.io/amp-rack/faqs.html
+not checked: R-6: cannot read application/pdf: https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf
+not checked: R-10: cannot read application/pdf: https://www.medien.ifi.lmu.de/pubdb/publications/pub/essl2010pressuremusic/essl2010pressuremusic.pdf
+not checked: R-11: cannot read application/pdf: https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf
+not checked: R-19: 403: https://sourceforge.net/app/real-guitar-free/android/
+not checked: R-20: 403: https://sourceforge.net/app/real-guitar-free/android/
+not checked: R-25: 403: https://www.kvraudio.com/forum/viewtopic.php?p=9179000
+not checked: R-149: 403: https://www.iso.org/standard/3601.html
 not checked: R-46: fetch failed: https://dafx.de/paper-archive/2024/papers/DAFx24_paper_78.pdf
-not checked: R-49: fetch failed: https://www.gnu.org/licenses/old-licenses/gpl-2.0-faq
-not checked: R-50: fetch failed: https://support.apple.com/guide/garageband-iphone/chs39282a88/ios
-not checked: R-53: fetch failed: https://andrewmcpherson.org/instrumentslab-data/data/andrew/jack_am2016.pdf
-not checked: R-54: fetch failed: https://andrewmcpherson.org/instrumentslab-data/data/andrew/jack_am2016.pdf
-not checked: R-60: fetch failed: https://www.soundguys.com/android-bluetooth-latency-22732/
-not checked: R-61: fetch failed: https://android-developers.googleblog.com/2021/03/an-update-on-androids-audio-latency.html?hl=en
-not checked: R-67: fetch failed: https://who.int/publications/i/item/9789241515276
-not checked: R-68: fetch failed: https://source.android.com/docs/core/audio/sound-dose
-not checked: R-70: fetch failed: https://apps.apple.com/us/app/id1064769019?l=en-us
-not checked: R-79: fetch failed: https://www.f-droid.org/en/docs/Inclusion_Policy/
-not checked: R-80: fetch failed: https://cms.law/en/hun/legal-updates/eu-commission-clarifies-how-cyber-resilience-act-applies-to-software-open-source-and-cloud
-not checked: R-88: fetch failed: https://www.f-droid.org/en/docs/Inclusion_Policy/
-not checked: R-92: fetch failed: https://support.google.com/googleplay/android-developer/answer/14151465?hl=en
-not checked: R-93: fetch failed: https://tone3000.com/plugin
-not checked: R-95: fetch failed: https://djshaji.github.io/amp-rack/faqs.html
-not checked: R-98: fetch failed: https://www.tone3000.com/api/terms
-not checked: R-99: fetch failed: https://tone3000.com/policy
-not checked: R-101: fetch failed: https://www.tone3000.com/terms
-not checked: R-102: fetch failed: https://apps.apple.com/us/app/id1064769019?l=en-us
-not checked: R-103: fetch failed: https://apps.apple.com/us/app/id1064769019?l=en-us
-not checked: R-108: fetch failed: https://www.f-droid.org/en/docs/Inclusion_Policy/
-not checked: R-110: fetch failed: https://support.google.com/googleplay/android-developer/answer/16559646?hl=en
-not checked: R-112: fetch failed: https://apps.apple.com/app/id1476695335
-not checked: R-113: fetch failed: https://apps.apple.com/app/id1476695335
-not checked: R-114: fetch failed: https://www.guitarworld.com/features/simply-guitar-vs-yousician
-not checked: R-115: fetch failed: https://apps.apple.com/us/app/-/id1148690279
-not checked: R-116: fetch failed: https://www.guitarworld.com/features/simply-guitar-vs-yousician
-not checked: R-117: fetch failed: https://apps.apple.com/us/app/-/id1148690279
-not checked: R-119: fetch failed: https://apps.apple.com/us/app/-/id373750924
-not checked: R-120: fetch failed: https://help.ableton.com/hc/en-us/articles/360000776450-Capture-MIDI
-not checked: R-121: fetch failed: https://apps.apple.com/us/app/koala-sampler-beat-maker/id1449584007
-not checked: R-122: fetch failed: https://apps.apple.com/us/app/-/id1148690279
-not checked: R-127: fetch failed: https://apps.apple.com/us/app/-/id373750924
-not checked: R-128: fetch failed: https://apps.apple.com/us/app/-/id1148690279
-not checked: R-129: fetch failed: https://apps.apple.com/us/app/id1064769019?l=en-us
-not checked: R-132: fetch failed: https://apps.apple.com/us/app/id1064769019?l=en-us
-not checked: R-133: fetch failed: https://apps.apple.com/us/app/-/id1148690279
-not checked: R-134: fetch failed: https://en.wikipedia.org/wiki/Guitar_tunings
-not checked: R-135: fetch failed: https://en.wikipedia.org/wiki/Guitar_tunings
-not checked: R-136: fetch failed: https://apps.apple.com/us/app/id1064769019?l=en-us
-not checked: R-137: fetch failed: https://apps.apple.com/us/app/-/id1148690279
-not checked: R-139: fetch failed: https://www.midi.org/midi-articles/midi-polyphonic-expression-mpe
-not checked: R-143: fetch failed: https://groups.google.com/g/android-midi/c/RdxL54PFJuw
-150 findings, 0 faults, 75 not checked
+not checked: R-53: cannot read application/pdf: https://andrewmcpherson.org/instrumentslab-data/data/andrew/jack_am2016.pdf
+not checked: R-54: cannot read application/pdf: https://andrewmcpherson.org/instrumentslab-data/data/andrew/jack_am2016.pdf
+not checked: R-61: 429: https://android-developers.googleblog.com/2021/03/an-update-on-androids-audio-latency.html?hl=en
+not checked: R-120: 403: https://help.ableton.com/hc/en-us/articles/360000776450-Capture-MIDI
+R-9: the quoted words are not on the page: https://pmc.ncbi.nlm.nih.gov/articles/PMC4108333/
+R-23: the quoted words are not on the page: https://en.wikipedia.org/wiki/Guitar_tunings
+R-99: the quoted words are not on the page: https://tone3000.com/policy
+150 findings, 3 faults, 12 not checked
