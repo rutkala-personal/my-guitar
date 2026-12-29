@@ -52,3 +52,14 @@ Radek chose each answer on a card in the chat of the project. The cards have no 
 - Answer chosen: "Yes, and later tested work too", which the card explained as: "Claude merges tested my-guitar work without asking. You get reports instead."
 - Time: 29 December 2026, 22:27 UTC
 - Card: cmsg_01WKGZC9WfokyPnLGcHU68RyDF7Ta9KCWy9sHVvo4H3CG7
+
+## Where the owner's requirements come from
+
+Checked on 29 December 2026: 51 requirements name the owner as a source. Radek approved all of them with the specification. Many links there lead to `input.md` or `first-version.md`, which Claude wrote, so this list says what stands behind each.
+
+- Chosen on a card, 8: STR-6, FRB-18, PLG-5, PRA-1, PRF-3, PRF-6, STD-2, SAF-1.
+- Written by Radek in the chat of the project on 29 December, 14: STR-7, STR-8, FRB-2, FRB-9, FRB-10, FRB-12, FRB-13, FRB-14, FRB-17, CHD-1, CHD-2, CHD-3, CHD-7, USE-1. Amounts and details in them, such as "none" in CHD-1 or the dimmed name in CHD-3, are Claude's.
+- Only reported by Muse, the tool used before, 23: STR-1, FRB-4, FRB-5, EFF-3, EFF-4, EFF-5, EFF-11, APP-2, APP-3, INS-5, SND-1, SND-2, PLG-1, TUN-1, TUN-2, CMP-1, CMP-2, CMP-3, CMP-4, CMP-5, CON-1, CON-2, CON-3.
+- Wrong link, 6: STR-2, FRB-1, FRB-8, EFF-1, EFF-2, SND-4. The linked text does not show that Radek asked for them. Their source is the approval of the specification above. The links are corrected when the specification is opened next.
+
+Never asked: which phone Radek has (PRF-1 and PRF-3 are promised for it), and whether he listens through the speaker, a cable or Bluetooth (PRF-1 holds for speaker and cable only).
