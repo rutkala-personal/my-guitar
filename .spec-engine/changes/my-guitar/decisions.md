@@ -32,8 +32,4 @@ None is dropped: none costs money, and the later ones hold up nothing.
 
 ## 29 December 2026: open questions
 
-`questions.md` shows how these stood before; this is newer.
-
-- Q-1 (does Electric sound good, and are recordings wanted?) is decided as in STR-1. Whether it sounds good is not known.
-- Q-2 (where is the app offered?): GitHub now. Google Play needs an account and money and waits for Radek.
-- FRB-17: the middle values for vibrato, bend and pull are Claude's until a player of the released app finds them wrong.
+Q-1 and Q-2 are decided in `questions.md`. The page Playing says beside the measured delay that Bluetooth adds more. The middle values for vibrato, bend and pull (FRB-17) are Claude's until a player of the released app finds them wrong.

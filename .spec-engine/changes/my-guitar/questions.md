@@ -1,16 +1,18 @@
-# Questions for Radek
+# Open questions
 
-Nothing here holds up the specification: Radek approved it on 29 December with Q-1 and Q-2 named as open. It covers both outcomes, so neither is recorded as answered. The questions below came afterwards and are answered. All answers with the full questions are in `approvals.md`.
+Each ends with Radek's answer, with a decision of Claude, or as unknown. The full questions of the cards are in `approvals.md`, the reasons of the decisions in `decisions.md`.
 
+- Q-1 | strings | Should the strings of Electric come from recordings of a real guitar? | not in: input, research
+  Decided: yes, in release 3; until the recorded string passes the tests, and when the recordings can't be loaded, today's string plays | the string made by a formula is the weakest part of the sound, and a free recording exists (R-21, R-22, R-26)
+- Q-2 | install and update | Where is the app offered? | not in: input, research
+  Decided: on GitHub now, in Google Play after the sounds are in | GitHub costs nothing and is there. Google Play needs an account and a fee, which are Radek's to give (R-92), so INS-5 waits for that
 - Q-3 | app | Add the missing controls to the screens? | not in: input, research
-  Answer: "Add them as drawn" | https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#controls-missing-on-the-screens
+  Answer: "Add them as drawn" | https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68RyLZNznZrB9rMPY3bFpTE7jd
 - Q-4 | audio output | Add the eight points that the list for musical instruments asks for? | not in: input, research
-  Answer: "Add all eight" | https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#eight-points
-
-## Open, to be decided later
-
-* Q-1, strings: Play today's build first: does Electric sound good? If not, should its strings come from recordings of a real guitar?
-  Why it is asked: on 19 December you said "No, it is bad quality of effect" about a version whose sound came from a formula alone, without plugins. Today the amp and cabinet are plugins, but the string still comes from a formula of the same family. You have not judged today's sound yet.
-  Recommended: if it is not good, yes. A free recording of a real electric guitar without an amp exists (R-22, R-26); it goes through a sampler plugin (R-21) and then through the amp plugin. Vibrato, bends and pulls stay. The recording is a file of about 76 MB by its page, so the app gets clearly larger. For Acoustic no free recording with a proven licence was found yet. You hear both strings and choose before the old one goes.
-* Q-2, install and update: Where is the app offered later: GitHub, F-Droid or Google Play?
-  Recommended: on GitHub, as now, until the sounds are in; then Google Play too, which was the plan on 16 December. Google Play needs a developer account of yours, and 12 testers for 14 days if the account is personal and new (R-92). F-Droid adds nothing for you and wants everything built from source.
+  Answer: "Add all eight" | https://claude.ai/code/project/chan_01WKGZC9WfokyPnLGcHU68Ry#cmsg_01WKGZC9WfokyPnLGcHU68Ry2zZz6uqqVEer2qs6dC6Ssz
+- Q-5 | audio output | Which phone does Radek play on? | not in: input, research
+  Unknown: no phone is named, and nothing is promised for one. The app measures the delay and counts the gaps on the phone it runs on
+- Q-6 | audio output | How does Radek listen: speaker, cable or Bluetooth? | not in: input, research
+  Unknown: no way of listening is assumed. The number for the delay holds for speaker and cable, and the app says that Bluetooth comes later
+- Q-7 | strings | Does Electric sound good to Radek? | not in: input, research
+  Unknown: nothing says that it sounds good. Radek judges it in the released app
