@@ -19,25 +19,10 @@
       "seal": "386254f62157f3cfb5604132cc59eebc09b886db5a80a0d8f65c93a6a76b6d4b"
     },
     "specification": {
-      "seal": "ca30d306801c1638ac885b55f25d73f199dbdab1e8eb97872f4f3f59036a2b23",
+      "seal": "bb0ad80241f5991ac43de18399d503cab038e6b1bdd3ce425809e7a7d685fced",
       "approval": {
-        "words": "Add all eight",
-        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#eight-points",
-        "date": "2026-12-29"
-      }
-    },
-    "design": {
-      "seal": "d485822f6badcbec5ff1b44976f19ec10de786a419b6195a9630767a898e38aa",
-      "approval": {
-        "words": "Add them as drawn",
-        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#controls-missing-on-the-screens",
-        "date": "2026-12-29"
-      }
-    },
-    "backlog": {
-      "seal": "9ca7b39a9d63ddea872f6efb343fdfca301d8025f5d03454230172ff9d515de8",
-      "report": {
-        "link": "https://claude.ai/artifact/BtMfshLFUs7SwQiBnASALc",
+        "words": "I want you make all recommended decisions",
+        "link": "https://github.com/rutkala-personal/my-guitar/blob/main/.spec-engine/changes/my-guitar/approvals.md#decisions-of-claude",
         "date": "2026-12-29"
       }
     }
