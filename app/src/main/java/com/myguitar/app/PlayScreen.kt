@@ -5,9 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +21,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -40,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -53,7 +59,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
@@ -77,6 +86,8 @@ private val colours = darkColorScheme(
 )
 private val wood = Color(0xFF3A2519)
 private val nutWood = Color(0xFF4A3426)
+private val chordRow = Color(0xFF4B3018)
+private val chordTint = Color(0x33F2B36B)
 private val wire = Color(0xFFB9B2A8)
 private val dot = Color(0x66E8DCC8)
 private val stringColour = Color(0xFFE3D6BE)
@@ -88,12 +99,17 @@ private class Ringing(val fret: Int, val since: Long)
 fun PlayScreen(
     sound: Sound,
     onSound: (Sound) -> Unit,
+    chords: ChordSettings,
+    onChords: (ChordSettings) -> Unit,
     position: Int,
     onPosition: (Int) -> Unit,
     status: SoundStatus?,
     onPluck: (string: Int, fret: Int, velocity: Float) -> Unit,
+    onStrum: (chord: Chord, velocity: Float) -> Unit,
 ) {
     var showSound by rememberSaveable { mutableStateOf(false) }
+    var showChords by rememberSaveable { mutableStateOf(false) }
+    var held by remember { mutableStateOf<ChordType?>(null) }
     MaterialTheme(colorScheme = colours) {
         Column(
             Modifier
@@ -103,37 +119,108 @@ fun PlayScreen(
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            TopBar(sound, onSound, onMore = { showSound = true })
+            Row(
+                Modifier.fillMaxWidth().height(48.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (chords.strings > 0) {
+                    ChordButtons(
+                        chords, onChords, held, onHeld = { held = it }, Modifier.weight(1f),
+                    )
+                }
+                TextButton(onClick = { showChords = true }) {
+                    Text(if (chords.strings > 0) keyName(chords.key) else stringResource(R.string.chords))
+                }
+                FilterChip(
+                    selected = sound.electric,
+                    onClick = { onSound(sound.copy(electric = !sound.electric)) },
+                    label = { Text(stringResource(R.string.electric)) },
+                )
+                TextButton(onClick = { showSound = true }) { Text(stringResource(R.string.sound)) }
+            }
             Problem(status, sound.electric)
-            Fretboard(position, onPluck, Modifier.weight(1f).fillMaxWidth())
+            Fretboard(position, chords, held, onPluck, onStrum, Modifier.weight(1f).fillMaxWidth())
             NeckStrip(position, onPosition)
         }
         if (showSound) {
             SoundDialog(sound, onSound, status, onClose = { showSound = false })
         }
+        if (showChords) {
+            ChordDialog(chords, onChords, onClose = { showChords = false })
+        }
+    }
+}
+
+/**
+ * For the left hand. A button held gives its type to every chord played
+ * meanwhile. When the type is chosen by hand, a tap also keeps it.
+ */
+@Composable
+private fun ChordButtons(
+    chords: ChordSettings,
+    onChords: (ChordSettings) -> Unit,
+    held: ChordType?,
+    onHeld: (ChordType?) -> Unit,
+    modifier: Modifier,
+) {
+    val byHand = chords.source == ChordSource.CHOSEN
+    val currentHeld by rememberUpdatedState(held)
+    val currentOnHeld by rememberUpdatedState(onHeld)
+    val currentOnChords by rememberUpdatedState(onChords)
+    val currentChords by rememberUpdatedState(chords)
+    Row(modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (type in ChordType.entries) {
+            fun keep() {
+                if (currentChords.source == ChordSource.CHOSEN) {
+                    currentOnChords(currentChords.copy(chosen = type))
+                }
+            }
+            val on = held == type || (held == null && byHand && chords.chosen == type)
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (on) colours.primary else colours.secondaryContainer)
+                    .semantics(mergeDescendants = true) {
+                        role = Role.Button
+                        selected = on
+                        onClick { keep(); byHand }
+                    }
+                    .pointerInput(type) {
+                        awaitEachGesture {
+                            awaitFirstDown()
+                            currentOnHeld(type)
+                            keep()
+                            try {
+                                do {
+                                    val event = awaitPointerEvent()
+                                } while (event.changes.any { it.pressed })
+                            } finally {
+                                // Another button may have been pressed since.
+                                if (currentHeld == type) currentOnHeld(null)
+                            }
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    type.button,
+                    color = if (on) colours.onPrimary else colours.onSecondaryContainer,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun TopBar(sound: Sound, onSound: (Sound) -> Unit, onMore: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        FilterChip(
-            selected = !sound.electric,
-            onClick = { onSound(sound.copy(electric = false)) },
-            label = { Text(stringResource(R.string.acoustic)) },
-        )
-        FilterChip(
-            selected = sound.electric,
-            onClick = { onSound(sound.copy(electric = true)) },
-            label = { Text(stringResource(R.string.electric)) },
-        )
-        TextButton(onClick = onMore) { Text(stringResource(R.string.sound)) }
-    }
-}
+private fun keyName(key: Key): String = stringResource(
+    if (key.minor) R.string.key_minor else R.string.key_major, key.nameOf(key.tonic),
+)
 
 /** Silence always has a reason on the screen. */
 @Composable
@@ -152,7 +239,10 @@ private fun Problem(status: SoundStatus?, electric: Boolean) {
 @Composable
 private fun Fretboard(
     position: Int,
+    chords: ChordSettings,
+    held: ChordType?,
     onPluck: (Int, Int, Float) -> Unit,
+    onStrum: (Chord, Float) -> Unit,
     modifier: Modifier,
 ) {
     val ringing = remember { mutableStateListOf<Ringing?>(null, null, null, null, null, null) }
@@ -160,9 +250,17 @@ private fun Fretboard(
     var plucks by remember { mutableLongStateOf(0L) }
     val currentPosition by rememberUpdatedState(position)
     val currentPluck by rememberUpdatedState(onPluck)
+    val currentStrum by rememberUpdatedState(onStrum)
+    val currentChords by rememberUpdatedState(chords)
+    val currentHeld by rememberUpdatedState(held)
     val hands = remember {
         Hands { string, fret, velocity ->
-            currentPluck(string, fret, velocity) // sound first, picture after
+            // Sound first, picture after.
+            if (string < currentChords.strings) {
+                currentStrum(currentChords.chordAt(string, fret, currentHeld), velocity)
+            } else {
+                currentPluck(string, fret, velocity)
+            }
             ringing[string] = Ringing(fret, System.nanoTime())
             plucks++
         }
@@ -177,6 +275,7 @@ private fun Fretboard(
 
     val measurer = rememberTextMeasurer()
     val label = TextStyle(color = wire, fontSize = 12.sp)
+    val chordLabel = TextStyle(color = stringColour, fontSize = 15.sp)
     val description = stringResource(R.string.fretboard_description)
     Canvas(
         modifier
@@ -207,6 +306,11 @@ private fun Fretboard(
     ) {
         val board = BoardLayout(size.width, size.height, position)
         drawNeck(board)
+        drawRect(
+            chordTint,
+            topLeft = Offset(0f, size.height - chords.strings * board.rowHeight),
+            size = Size(size.width, chords.strings * board.rowHeight),
+        )
         for (fret in position + 1..position + Guitar.VISIBLE_FRETS) {
             val text = measurer.measure(fret.toString(), label)
             drawText(
@@ -219,6 +323,30 @@ private fun Fretboard(
         }
         for (string in 0 until Guitar.STRINGS) {
             drawString(board, string, ringing[string], now)
+        }
+        if (chords.names) {
+            for (string in 0 until chords.strings) {
+                for (fret in listOf(0) + (position + 1..position + Guitar.VISIBLE_FRETS)) {
+                    val chord = chords.chordAt(string, fret, held)
+                    val name = measurer.measure(chords.nameOf(chord), chordLabel)
+                    val corner = Offset(
+                        board.fretX(fret)!! - name.size.width / 2f,
+                        board.stringY(string) - name.size.height / 2f,
+                    )
+                    val edge = 4.dp.toPx()
+                    val ring = ringing[string]
+                    val sounding = ring != null && ring.fret == fret && now - ring.since < RING_NANOS
+                    if (!sounding) {
+                        drawRoundRect(
+                            chordRow,
+                            Offset(corner.x - edge, corner.y),
+                            Size(name.size.width + 2 * edge, name.size.height.toFloat()),
+                            CornerRadius(edge),
+                        )
+                    }
+                    drawText(name, topLeft = corner, alpha = if (chord.inKey) 1f else 0.4f)
+                }
+            }
         }
     }
 }
@@ -396,4 +524,69 @@ private fun Knob(name: Int, value: Float, enabled: Boolean, onChange: (Float) ->
     val label = stringResource(name)
     Text(label)
     Slider(value, onChange, Modifier.semantics { contentDescription = label }, enabled)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChordDialog(
+    chords: ChordSettings,
+    onChords: (ChordSettings) -> Unit,
+    onClose: () -> Unit,
+) {
+    @Composable
+    fun <T> Choice(title: Int, options: List<T>, chosen: T, name: @Composable (T) -> String, onChoose: (T) -> Unit) {
+        Text(stringResource(title), Modifier.padding(top = 8.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (option in options) {
+                FilterChip(option == chosen, { onChoose(option) }, { Text(name(option)) })
+            }
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
+        title = { Text(stringResource(R.string.chords)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Choice(
+                    R.string.chord_strings, ChordSettings.STRING_CHOICES, chords.strings,
+                    { if (it == 0) stringResource(R.string.none) else it.toString() },
+                ) { onChords(chords.copy(strings = it)) }
+                Choice(
+                    R.string.chord_source, ChordSource.entries, chords.source,
+                    {
+                        stringResource(
+                            when (it) {
+                                ChordSource.KEY -> R.string.source_key
+                                ChordSource.KEY_SEVENTHS -> R.string.source_sevenths
+                                ChordSource.CHOSEN -> R.string.source_chosen
+                            },
+                        )
+                    },
+                ) { onChords(chords.copy(source = it)) }
+                Text(stringResource(R.string.hold_hint), style = MaterialTheme.typography.bodySmall)
+                Choice(
+                    R.string.key, listOf(true, false), chords.key.minor,
+                    { stringResource(if (it) R.string.minor else R.string.major) },
+                ) { onChords(chords.copy(key = chords.key.copy(minor = it))) }
+                Choice(
+                    R.string.tonic, (0..11).toList(), chords.key.tonic,
+                    { chords.key.copy(tonic = it).run { nameOf(tonic) } },
+                ) { onChords(chords.copy(key = chords.key.copy(tonic = it))) }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(chords.names, role = Role.Switch) {
+                            onChords(chords.copy(names = it))
+                        },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.chord_names))
+                    Switch(chords.names, onCheckedChange = null)
+                }
+            }
+        },
+    )
 }

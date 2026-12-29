@@ -1,6 +1,7 @@
 // JNI side of AudioEngine.kt. Thin: the engine owns all state.
 #include <jni.h>
 
+#include <algorithm>
 #include <string>
 
 #include "audio_engine.h"
@@ -32,6 +33,13 @@ JNI(void, nativeStop)(JNIEnv*, jobject) { engine().stop(); }
 JNI(void, nativeRefresh)(JNIEnv*, jobject) { engine().refresh(); }
 JNI(void, nativePluck)(JNIEnv*, jobject, jint string, jdouble hz, jfloat velocity) {
     engine().pluck(string, hz, velocity);
+}
+JNI(void, nativeStrum)(JNIEnv* env, jobject, jdoubleArray notes, jfloat velocity) {
+    jdouble hz[myguitar::StringBank::kChordVoices];
+    const jint count =
+        std::min<jint>(env->GetArrayLength(notes), myguitar::StringBank::kChordVoices);
+    env->GetDoubleArrayRegion(notes, 0, count, hz);
+    engine().strum(hz, count, velocity);
 }
 JNI(void, nativeSetElectric)(JNIEnv*, jobject, jboolean on) {
     engine().setMode(on ? myguitar::ChainMode::kElectric

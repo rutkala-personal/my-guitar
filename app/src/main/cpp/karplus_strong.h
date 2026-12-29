@@ -23,6 +23,8 @@ public:
     // Audio thread: no allocation. A new pluck replaces the ringing note; what
     // the old note still held fades out over a few milliseconds (no click).
     void pluck(double frequencyHz, float velocity);
+    // Audio thread: ends the note, with the same short fade.
+    void mute();
     // Adds n samples into out.
     void process(float* out, int n);
     bool isActive() const { return active_ || tail_ != 0.0f; }
@@ -54,16 +56,29 @@ private:
     unsigned int seed_ = 1u;
 };
 
-// Six strings that sound together; string 0 is the low E.
+// Six strings, string 0 is the low E, and one chord beside them. The chord has
+// its own voices, so it never cuts a melody note off; a new chord replaces it.
 class StringBank {
 public:
     static constexpr int kNumStrings = 6;
+    static constexpr int kChordVoices = 6;
     void init(int sampleRate);  // allocates and silences
     void pluck(int stringIndex, double frequencyHz, float velocity);
+    // Plays the notes one after another, kStrumSeconds apart.
+    void strum(const double* frequenciesHz, int count, float velocity);
     void process(float* out, int n);  // overwrites out
 
 private:
+    static constexpr double kStrumSeconds = 0.009;
+    struct Waiting {
+        int frames = -1;  // until the note starts; -1 = nothing waits
+        double frequencyHz = 0.0;
+        float velocity = 0.0f;
+    };
     PluckedString strings_[kNumStrings];
+    PluckedString chord_[kChordVoices];
+    Waiting waiting_[kChordVoices];
+    int sampleRate_ = 48000;
 };
 
 }  // namespace myguitar

@@ -131,6 +131,50 @@ void newNoteDoesNotClick() {
               num(one[0]) + ")");
 }
 
+double partial(const Sound& s, std::size_t from, double hz) {
+    double re = 0, im = 0;
+    const std::size_t n = 18000;
+    for (std::size_t i = 0; i < n; ++i) {
+        const double w = 0.5 - 0.5 * std::cos(2 * kPi * static_cast<double>(i) / static_cast<double>(n));
+        re += w * s[from + i] * std::cos(2 * kPi * hz * static_cast<double>(i) / kRate);
+        im += w * s[from + i] * std::sin(2 * kPi * hz * static_cast<double>(i) / kRate);
+    }
+    return 4 * std::sqrt(re * re + im * im) / static_cast<double>(n);
+}
+double midi(int note) { return 440.0 * std::pow(2.0, (note - 69) / 12.0); }
+
+// The same playing with and without melody, chord and a second chord.
+void chordsStandBesideTheMelody() {
+    const double aMinor[5] = {midi(45), midi(52), midi(57), midi(60), midi(64)};
+    const double fMajor[3] = {midi(41), midi(48), midi(53)};
+    const auto play = [&](bool melody, bool chord, bool second) {
+        StringBank bank;
+        bank.init(kRate);
+        Sound s(kRate);
+        const std::size_t half = kBurst * 125;
+        if (melody) bank.pluck(4, midi(71), 0.2f);
+        if (chord) bank.strum(aMinor, 5, 0.11f);
+        for (std::size_t i = 0; i < s.size(); i += kBurst) {
+            if (i == half && second) bank.strum(fMajor, 3, 0.11f);
+            bank.process(&s[i], static_cast<int>(std::min<std::size_t>(kBurst, s.size() - i)));
+        }
+        return s;
+    };
+    const Sound all = play(true, true, true), chords = play(false, true, true),
+                melody = play(true, false, false), one = play(false, true, false);
+    double most = 0;
+    for (std::size_t i = 0; i < all.size(); ++i)
+        most = std::max(most, std::fabs(static_cast<double>(all[i]) - chords[i] - melody[i]));
+    check(most < 1e-5, "chords leave the melody note untouched");
+    double weakest = 1e9;
+    for (double hz : aMinor)
+        weakest = std::min(weakest, partial(one, 4800, hz) / partial(one, 4800, hz * std::pow(2.0, 1 / 12.0)));
+    check(weakest > 5, "a chord sounds all its notes (weakest " + num(weakest) + " times its surroundings)");
+    double left = 0;
+    for (int note : {57, 64}) left = std::max(left, partial(chords, 28800, midi(note)) / partial(one, 28800, midi(note)));
+    check(left < 0.1, "a new chord ends the old one (" + num(left) + " left)");
+}
+
 void setUp(AudioEngine& e, const std::string& dir, ChainMode mode, bool cab) {
     e.setMode(mode);
     e.setCabBypassed(!cab);
@@ -275,6 +319,7 @@ void audioThreadNeverAllocates(const std::string& dir) {
     g_forbidAlloc = true;
     for (int i = 0; i < 2000; ++i) {
         e.pluck(i % 6, kOpen[i % 6] * (1 + i % 3), 0.2f);
+        if (i % 7 == 0) e.strum(kOpen, 3 + i % 4, 0.11f);
         if (i % 50 == 0) e.setAmpParam("TONE", static_cast<float>(i % 100) / 100);
         if (i % 70 == 0) e.setMode(i % 140 ? ChainMode::kElectric : ChainMode::kDry);
         e.render(buffer.data(), kBurst);
@@ -301,6 +346,7 @@ int main(int argc, char** argv) {
     missingPluginsAreNamed();  // first: the plugin host keeps what it has loaded
     everyFretInTune();
     newNoteDoesNotClick();
+    chordsStandBesideTheMelody();
     ampAndCabinetAreHeard(dir, argc > 2 ? argv[2] : "");
     knobWorks(dir);
     switchingDoesNotClick(dir);

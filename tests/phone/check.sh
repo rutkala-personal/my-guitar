@@ -65,7 +65,11 @@ not_see 'Trying again|Starting the sound' "the sound output is open"
 
 read -r l t r b <<< "$(board)"
 adb shell input tap $((l + (r - l) / 2)) $((t + (b - t) / 4)) &
-sleep 0.25; shot portrait; wait
+sleep 0.25; shot melody; wait
+[ $((r - l)) -gt $((b - t)) ] || fail "the app is not horizontal"
+# The lowest string, fret 5: a whole chord.
+adb shell input tap $((l + (r - l) * 69 / 100)) $((b - (b - t) / 12)) &
+sleep 0.25; shot chord; wait
 tap_text Electric
 sleep 2
 not_see 'not complete' "the amp and the cabinet are loaded"
@@ -79,12 +83,13 @@ screen | grep -oE 'text="(Sound delay|Version)[^"]+"' || true
 shot settings
 tap_text Close
 
-adb shell settings put system accelerometer_rotation 0
-adb shell settings put system user_rotation 1
-sleep 3
-read -r l t r b <<< "$(board)"
-adb shell input swipe $((l + 60)) $((t + 20)) $((l + 60)) $((b - 20)) 250
-shot landscape
+tap_text "A minor"
+see 'text="From the key"' "the chord settings open"
+shot chords
+tap_text "From the key, with sevenths"
+tap_text Close
+sleep 1
+shot sevenths
 alive
 
 adb shell input keyevent HOME

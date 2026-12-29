@@ -208,10 +208,29 @@ void AudioEngine::onErrorAfterClose(oboe::AudioStream* stream,
 #endif
 
 void AudioEngine::pluck(int stringIndex, double frequencyHz, float velocity) {
+    if (stringIndex < 0) return;
+    Pluck p;
+    p.stringIndex = stringIndex;
+    p.count = 1;
+    p.frequenciesHz[0] = frequencyHz;
+    p.velocity = velocity;
+    enqueue(p);
+}
+
+void AudioEngine::strum(const double* frequenciesHz, int count, float velocity) {
+    Pluck p;
+    p.stringIndex = kChord;
+    p.count = std::clamp(count, 0, StringBank::kChordVoices);
+    std::copy(frequenciesHz, frequenciesHz + p.count, p.frequenciesHz.begin());
+    p.velocity = velocity;
+    enqueue(p);
+}
+
+void AudioEngine::enqueue(const Pluck& pluck) {
     const std::size_t write = queueWrite_.load(std::memory_order_relaxed);
     const std::size_t next = (write + 1) & (kQueueSize - 1);
     if (next == queueRead_.load(std::memory_order_acquire)) return;  // full
-    queue_[write] = Pluck{stringIndex, frequencyHz, velocity};
+    queue_[write] = pluck;
     queueWrite_.store(next, std::memory_order_release);
 }
 
@@ -220,7 +239,11 @@ void AudioEngine::applyPlucks() {
     const std::size_t write = queueWrite_.load(std::memory_order_acquire);
     while (read != write) {
         const Pluck& p = queue_[read];
-        strings_.pluck(p.stringIndex, p.frequencyHz, p.velocity);
+        if (p.stringIndex == kChord) {
+            strings_.strum(p.frequenciesHz.data(), p.count, p.velocity);
+        } else {
+            strings_.pluck(p.stringIndex, p.frequenciesHz[0], p.velocity);
+        }
         read = (read + 1) & (kQueueSize - 1);
     }
     queueRead_.store(read, std::memory_order_release);

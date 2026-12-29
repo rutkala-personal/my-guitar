@@ -12,8 +12,11 @@ object Guitar {
     /** Standard tuning as MIDI notes; string 0 is the low E. */
     private val open = intArrayOf(40, 45, 50, 55, 59, 64)
 
-    fun frequency(string: Int, fret: Int): Double =
-        440.0 * 2.0.pow((open[string] + fret - 69) / 12.0)
+    fun midi(string: Int, fret: Int): Int = open[string] + fret
+
+    fun frequency(midi: Int): Double = 440.0 * 2.0.pow((midi - 69) / 12.0)
+
+    fun frequency(string: Int, fret: Int): Double = frequency(midi(string, fret))
 
     /** Frets with one dot; fret 12 has two. */
     val dots = setOf(3, 5, 7, 9, 12, 15, 17, 19, 21)

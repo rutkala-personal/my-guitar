@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
         val settings = Settings(this)
         setContent {
             var sound by remember { mutableStateOf(settings.sound) }
+            var chords by remember { mutableStateOf(settings.chords) }
             var position by remember { mutableStateOf(settings.position) }
             PlayScreen(
                 sound = sound,
@@ -43,6 +44,11 @@ class MainActivity : ComponentActivity() {
                     settings.sound = it
                     AudioEngine.apply(it)
                 },
+                chords = chords,
+                onChords = {
+                    chords = it
+                    settings.chords = it
+                },
                 position = position,
                 onPosition = {
                     position = it
@@ -50,6 +56,7 @@ class MainActivity : ComponentActivity() {
                 },
                 status = status,
                 onPluck = AudioEngine::pluck,
+                onStrum = AudioEngine::strum,
             )
         }
         AudioEngine.apply(settings.sound)

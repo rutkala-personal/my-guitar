@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name" translatable="false">my-guitar</string>
-    <string name="acoustic">Acoustic</string>
     <string name="electric">Electric</string>
     <string name="cabinet">Cabinet</string>
     <string name="sound">Sound</string>
@@ -18,4 +17,19 @@
     <string name="measured">Sound delay in the phone: %1$d ms. Gaps in the sound: %2$d.</string>
     <string name="not_measured">Sound delay: not measured yet. Gaps in the sound: %1$d.</string>
     <string name="about">Version %1$s. Free software under the GPL 3. The amp GxBlueAmp and the cabinet GxUltraCab are by brummer10 (Guitarix).</string>
+    <string name="chords">Chords</string>
+    <string name="key_minor">%1$s minor</string>
+    <string name="key_major">%1$s major</string>
+    <string name="chord_strings">Lowest strings that play chords</string>
+    <string name="none">None</string>
+    <string name="chord_source">Chord type</string>
+    <string name="source_key">From the key</string>
+    <string name="source_sevenths">From the key, with sevenths</string>
+    <string name="source_chosen">The button I tapped last</string>
+    <string name="hold_hint">Hold a chord button with the left hand to use its type while you hold it.</string>
+    <string name="key">Key</string>
+    <string name="minor">Minor</string>
+    <string name="major">Major</string>
+    <string name="tonic">Key note</string>
+    <string name="chord_names">Show chord names on the neck</string>
 </resources>

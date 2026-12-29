@@ -13,7 +13,14 @@ Decided by Radek: a native Android app, offline, free, no sign-in; effects only 
 | P-3 | Sliding plays every fret and string the finger reaches | touch tests |
 | P-4 | Fret 0 is where you strum: a string touched or crossed there sounds with the highest fret held on it, or open. No separate strum area; the frets from 1 up use that space (Radek, 29 Dec 2026) | touch tests |
 | P-5 | A small neck below moves the visible part. **Assumed** | phone, by hand |
-| P-6 | Works upright and sideways | phone check |
+| P-6 | Horizontal only (Radek, 29 Dec 2026) | phone check |
+| C-1 | The right hand plays: the thumb plays bass and chords on the lowest strings, the four fingers play melodies on the others, as before (Radek, 29 Dec 2026) | touch tests |
+| C-2 | The two lowest strings, E and A, play chords. None or three can be set instead. The touched note is the root of the chord | chord tests |
+| C-3 | A key is set, A minor at first. Each fret in the key plays the chord the key builds there: Am, B°, C, Dm, Em, F, G (Radek, 29 Dec 2026) | chord tests |
+| C-4 | A fret outside the key plays root and fifth, and its name is dimmed. **Assumed**, asked | chord tests |
+| C-5 | The type can be switched while playing, in more than one way: hold one of nine buttons with the left hand, build the key's chords with sevenths, or keep the last button tapped. **Assumed**: which ways and which nine types | chord tests; phone, by hand |
+| C-6 | A chord sounds from low to high like a short strum. A new chord ends the old one and never cuts a melody note. **Assumed** | sound tests |
+| C-7 | The chord strings show the name of the chord on each fret; this can be switched off. **Assumed** | phone check |
 | S-1 | Every fret of every string is in tune within 1 cent | sound tests |
 | S-2 | A note rings after the finger lifts, longer on low strings; playing it again does not click | sound tests |
 | S-3 | Acoustic is the clean string. Electric goes through GxBlueAmp and GxUltraCab and sounds clearly different | sound tests; ear |
@@ -26,9 +33,10 @@ Decided by Radek: a native Android app, offline, free, no sign-in; effects only 
 | A-4 | English, and Polish on a Polish phone. **Assumed** | phone, by hand |
 | A-5 | No permissions | manifest |
 
-"Sound tests" are `tests/native`, "touch tests" `app/src/test`, "phone check" `tests/phone` on an emulated phone.
+"Sound tests" are `tests/native`, "touch tests" and "chord tests" `app/src/test`, "phone check" `tests/phone` on an emulated phone.
 
 ## Known limits
+- Keys are major and natural minor. In A minor the E chord is Em; E7 needs the "7" button.
 - The neck is one picture with one description, so a blind player can't choose a fret with a screen reader.
 - The delay between touch and sound has no target in numbers. On Radek's phone the sound came at once and did not crackle (29 Dec 2026). The app shows the part it can measure.
 - "Acoustic" is a plain string without the body of an acoustic guitar.

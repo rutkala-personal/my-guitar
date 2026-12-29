@@ -20,6 +20,9 @@ data class SoundStatus(
  */
 object AudioEngine {
     private val control = Executors.newSingleThreadExecutor { Thread(it, "sound-control") }
+    /** Of each note, against a melody note: five notes together are louder. */
+    private const val CHORD_LEVEL = 0.55f
+
     private var loaded = false // only on the control thread
 
     init {
@@ -56,6 +59,11 @@ object AudioEngine {
     fun pluck(string: Int, fret: Int, velocity: Float) =
         nativePluck(string, Guitar.frequency(string, fret), velocity)
 
+    fun strum(chord: Chord, velocity: Float) = nativeStrum(
+        DoubleArray(chord.notes.size) { Guitar.frequency(chord.notes[it]) },
+        velocity * CHORD_LEVEL,
+    )
+
     fun apply(sound: Sound) {
         nativeSetElectric(sound.electric)
         nativeSetCabinet(sound.cabinet)
@@ -69,6 +77,7 @@ object AudioEngine {
     private external fun nativeStop()
     private external fun nativeRefresh()
     private external fun nativePluck(string: Int, frequencyHz: Double, velocity: Float)
+    private external fun nativeStrum(frequenciesHz: DoubleArray, velocity: Float)
     private external fun nativeSetElectric(on: Boolean)
     private external fun nativeSetCabinet(on: Boolean)
     private external fun nativeSetAmpParam(symbol: String, value: Float)

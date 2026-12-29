@@ -99,6 +99,12 @@ void PluckedString::pluck(double frequencyHz, float velocity) {
     active_ = true;
 }
 
+void PluckedString::mute() {
+    tail_ += lastOut_;
+    lastOut_ = 0.0f;
+    active_ = false;
+}
+
 void PluckedString::process(float* out, int n) {
     if (tail_ != 0.0f) {
         for (int i = 0; i < n; ++i) {
@@ -129,8 +135,11 @@ void PluckedString::process(float* out, int n) {
 }
 
 void StringBank::init(int sampleRate) {
+    sampleRate_ = sampleRate;
     unsigned int seed = 0x1234567u;
     for (auto& s : strings_) s.init(sampleRate, seed += 7919u);
+    for (auto& s : chord_) s.init(sampleRate, seed += 7919u);
+    for (auto& w : waiting_) w = Waiting{};
 }
 
 void StringBank::pluck(int stringIndex, double frequencyHz, float velocity) {
@@ -138,9 +147,34 @@ void StringBank::pluck(int stringIndex, double frequencyHz, float velocity) {
     strings_[stringIndex].pluck(frequencyHz, velocity);
 }
 
+void StringBank::strum(const double* frequenciesHz, int count, float velocity) {
+    const auto gap = static_cast<int>(kStrumSeconds * sampleRate_);
+    for (int i = 0; i < kChordVoices; ++i) {
+        if (i < count) {
+            waiting_[i] = Waiting{i * gap, frequenciesHz[i], velocity};
+        } else {
+            waiting_[i] = Waiting{};
+            chord_[i].mute();
+        }
+    }
+}
+
 void StringBank::process(float* out, int n) {
     std::fill(out, out + n, 0.0f);
     for (auto& s : strings_) s.process(out, n);
+    for (int i = 0; i < kChordVoices; ++i) {
+        Waiting& w = waiting_[i];
+        int done = 0;
+        if (w.frames >= n) {
+            w.frames -= n;
+        } else if (w.frames >= 0) {
+            done = w.frames;
+            chord_[i].process(out, done);
+            chord_[i].pluck(w.frequencyHz, w.velocity);
+            w.frames = -1;
+        }
+        chord_[i].process(out + done, n - done);
+    }
 }
 
 }  // namespace myguitar

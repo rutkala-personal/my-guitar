@@ -3,7 +3,7 @@
 // Threads:
 //  - control (one Kotlin executor): loadPlugins, start, stop, refresh. May
 //    block; guarded by controlMutex_ against Oboe's error thread.
-//  - UI: pluck, setMode, setCabBypassed, setAmpParam. Never blocks.
+//  - UI: pluck, strum, setMode, setCabBypassed, setAmpParam. Never blocks.
 //  - audio: render. No lock, no allocation, no file access.
 #pragma once
 
@@ -42,6 +42,8 @@ public:
     void refresh();
 
     void pluck(int stringIndex, double frequencyHz, float velocity);
+    // One chord, lowest note first; at most StringBank::kChordVoices notes.
+    void strum(const double* frequenciesHz, int count, float velocity);
     void setMode(ChainMode mode) { chain_.setMode(mode); }
     void setCabBypassed(bool bypassed) { chain_.setCabBypassed(bypassed); }
     void setAmpParam(const std::string& symbol, float value);
@@ -65,12 +67,15 @@ public:
 
 private:
     struct Pluck {
-        int stringIndex = 0;
-        double frequencyHz = 0.0;
+        int stringIndex = 0;  // kChord: the notes are a chord
+        int count = 0;
+        std::array<double, StringBank::kChordVoices> frequenciesHz{};
         float velocity = 0.0f;
     };
+    static constexpr int kChord = -1;
     static constexpr std::size_t kQueueSize = 64;  // power of 2
 
+    void enqueue(const Pluck& pluck);
     void applyPlucks();
     bool instantiatePlugins(int sampleRate);
     void prepare(int sampleRate);
