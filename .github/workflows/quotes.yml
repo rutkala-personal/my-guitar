@@ -1,0 +1,33 @@
+# Looks for every quote of the research on the page it links to. No AI. A page that does not open proves nothing and is listed.
+name: quotes
+on:
+  push:
+    paths: ['.spec-engine/changes/my-guitar/research.md', '.github/workflows/quotes.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quotes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: rutkala-lab/spec-engine-template
+          ref: 41289e7c6add568531c2ae8439bf912165ac8222 # the same version as in steps.yml
+          path: framework
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: framework
+      - name: Look for the quotes
+        shell: bash # stops with the result of the script, not of tee
+        run: |
+          cd product/.spec-engine/changes/my-guitar
+          node "$GITHUB_WORKSPACE/framework/dist/src/review/quotes.js" --initial initial-spec.md research.md | tee "$RUNNER_TEMP/quotes-report.txt"

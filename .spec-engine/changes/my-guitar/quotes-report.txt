@@ -1,0 +1,12 @@
+Quote check of the framework on research.md, on GitHub, 29 December 2026: https://github.com/rutkala-personal/my-guitar/actions/runs/52622261444
+
+not checked: R-6: fetch failed: https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf
+not checked: R-10: cannot read application/pdf: https://www.medien.ifi.lmu.de/pubdb/publications/pub/essl2010pressuremusic/essl2010pressuremusic.pdf
+not checked: R-11: fetch failed: https://www.nime.org/proceedings/2018/nime2018_paper0063.pdf
+not checked: R-25: 403: https://www.kvraudio.com/forum/viewtopic.php?p=9179000
+not checked: R-149: 403: https://www.iso.org/standard/3601.html
+not checked: R-46: fetch failed: https://dafx.de/paper-archive/2024/papers/DAFx24_paper_78.pdf
+not checked: R-53: cannot read application/pdf: https://andrewmcpherson.org/instrumentslab-data/data/andrew/jack_am2016.pdf
+not checked: R-54: cannot read application/pdf: https://andrewmcpherson.org/instrumentslab-data/data/andrew/jack_am2016.pdf
+not checked: R-120: 403: https://help.ableton.com/hc/en-us/articles/360000776450-Capture-MIDI
+150 findings, 0 faults, 9 not checked
