@@ -2,7 +2,7 @@
 
 A guitar on an Android phone: touch the frets, strum, and hear it clean or through an amp and a cabinet from open source LV2 plugins. Offline, free, no sign-in.
 
-What it must do and what is still open: [specification](.spec-engine/changes/my-guitar/initial-spec.md).
+What it must do and what is still open: [first version](.spec-engine/changes/my-guitar/first-version.md).
 
 ## Install
 Open the newest finished run of [Android app on main](../../actions/workflows/android.yml?query=branch%3Amain+event%3Apush) (sign in to GitHub), download `my-guitar-app` under Artifacts, unzip it on the phone and open the `.apk`. It needs Android 8 or newer and an arm64 phone.
